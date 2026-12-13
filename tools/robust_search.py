@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import glob
 import json
+import subprocess
 import sys
 import time
 import tomllib
@@ -58,10 +59,45 @@ def main() -> None:
     pop = v.get("pop_size", 60)
     seeds = victory_seeds(problem, known, v.get("top_k", pop // 4), workers=v.get("workers", 1))
     print(f"初始族群：{len(known)} 個已知方案中挑最好的 {len(seeds)} 個，其餘隨機")
+    stamp = time.strftime('%Y%m%d_%H%M%S')
+    generations = args.generations or v.get("generations", 40)
+    # Everything the report needs to describe and repeat the run (2026-12-13, user)
+    settings = {"scenario": args.scenario, "seed": args.seed, "pop_size": pop, "generations": generations,
+                "top_k": v.get("top_k", pop // 4), "workers": v.get("workers", 1), "tournament": 2,
+                "crossover_rate": 0.7, "objectives": ["-win_rate", "frames_per_win", "spent", "-army_left"],
+                "pick": "shortest frames per win" if v.get("fail_frames") else prefer,
+                "fail_frames": v.get("fail_frames"), "min_frames": v.get("min_frames", 16000),
+                "max_units": v.get("max_units"), "max_early": v.get("max_early"), "candidates": problem.candidates,
+                "early": problem.early, "combat": cfg.get("combat", {}), "model": "models/build",
+                "commit": subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True,
+                                         text=True).stdout.strip(),
+                "known_plans": len(known), "seeds": [{"army": problem.army(g), "early": problem.early_of(g)} for g in seeds],
+                "games": [g.name for g in games], "started": time.strftime('%Y-%m-%d %H:%M:%S')}
+    gen_csv = ROOT / "results" / f"soviet_vs_hard_robust_{stamp}_generations.csv"
+    gen_csv.write_text("generation,seconds,front_size,best_frames_per_win,its_win_rate,best_win_rate,its_spent,its_ready,its_plan\n",
+                       encoding="utf-8")
+    gen_log = []
     t0 = time.time()
-    res = pareto(problem, pop_size=pop, generations=args.generations or v.get("generations", 40), seed=args.seed,
-                 workers=v.get("workers", 1), seeds=seeds,
-                 on_generation=lambda g, f: print(f"  第 {g:>2} 代  前緣 {len(f)} 個  {time.time() - t0:5.0f}s"))
+
+    def on_generation(g, front):
+        """Per generation: the front's shortest time per win (with its plan) and best win rate,
+        written at once so an interrupted run keeps its convergence curve."""
+        ok = [e for e in front if e.feasible] or front
+        b = min(ok, key=lambda e: e.objectives[1])
+        plan = " ".join(f"{t}={n}" for t, n in sorted(b.info["army"].items())) + (
+            " | early " + " ".join(f"{t}={n}" for t, n in sorted(b.info["early"].items())) if b.info["early"] else "")
+        row = {"generation": g, "seconds": round(time.time() - t0), "front_size": len(front),
+               "best_frames_per_win": round(b.objectives[1]), "its_win_rate": round(-b.objectives[0], 4),
+               "best_win_rate": round(max(-e.objectives[0] for e in ok), 4), "its_spent": round(b.objectives[2]),
+               "its_ready": round(b.info["finish_frame"]), "its_plan": plan}
+        gen_log.append(row)
+        with open(gen_csv, "a", encoding="utf-8") as f:
+            f.write(",".join(str(row[k]) for k in row) + "\n")
+        print(f"  第 {g:>2} 代  前緣 {len(front)} 個  每贏一場 {row['best_frames_per_win']:>6} 幀"
+              f"（勝率 {row['its_win_rate']:.0%}）  {row['seconds']:5}s  {plan}")
+
+    res = pareto(problem, pop_size=pop, generations=generations, seed=args.seed,
+                 workers=v.get("workers", 1), seeds=seeds, on_generation=on_generation)
     pick = choose_victory(problem, res, prefer)
     if v.get("fail_frames"):  # time per win already weighs the win rate: take the shortest (the
         # unnormalised Tchebycheff pick chose a 43% plan over an 84% one that was faster, 2026-11-12)
@@ -86,9 +122,11 @@ def main() -> None:
         print(f"  {name:<20} " + (f"第 {w:.0f} 幀獲勝" if w else "輸"))
     print("實機執行：execute.py --attack --targets " + " ".join(f"{t}={n}" for t, n in c["army"].items())
           + (" --early " + " ".join(f"{t}={n}" for t, n in c["early"].items()) if c["early"] else ""))
-    out = ROOT / "results" / f"soviet_vs_hard_robust_{time.strftime('%Y%m%d_%H%M%S')}.json"
+    out = ROOT / "results" / f"soviet_vs_hard_robust_{stamp}.json"
+    settings["finished"] = time.strftime('%Y-%m-%d %H:%M:%S')
     out.write_text(json.dumps({"games": [g.name for g in games], "preference": prefer, "front": rows,
-                               "chosen": order.index(pick), "history": res.history}, ensure_ascii=False, indent=1),
+                               "chosen": order.index(pick), "history": res.history, "settings": settings,
+                               "generations": gen_log}, ensure_ascii=False, indent=1),
                    encoding="utf-8")
     print(f"結果已存到 {out}")
 
