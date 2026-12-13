@@ -247,7 +247,9 @@ def extend_with(g: Opponent, tail: Opponent) -> Opponent:
     if k >= len(tail.frames):
         return g
     base_u, base_b = tail.at(end)
-    grow = lambda own, now, then: {t: n for t in set(own) | set(now)
+    # sorted: a set's order changes from one Python start to the next, and Battle's target ties
+    # follow the unit order, so the same plan won 34-42 of 50 games from run to run (2026-12-13).
+    grow = lambda own, now, then: {t: n for t in sorted(set(own) | set(now))
                                    if (n := own.get(t, 0) + now.get(t, 0) - then.get(t, 0)) > 0}
     units = [grow(g.units[-1], u, base_u) for u in tail.units[k:]]
     buildings = [grow(g.buildings[-1], b, base_b) for b in tail.buildings[k:]]

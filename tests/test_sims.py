@@ -103,6 +103,14 @@ def test_short_game_continues_as_the_longest():
     assert [a["frame"] for a in g.attacks] == [0, 1000, 2000, 3000]
 
 
+def test_extended_game_unit_order_is_fixed():
+    """Battle's target ties follow the unit order, so it must not depend on Python's hash seed."""
+    from ra2tools.opponent import Opponent, extend_with
+    mk = lambda frames, u: Opponent("g", "Americans", "Russians", frames, [u] * len(frames), [u] * len(frames), 70.0)
+    g = extend_with(mk([0, 1000], {"MTNK": 1, "E1": 2, "SREF": 1}), mk([0, 1000, 2000], {"FV": 1, "ADOG": 2, "CLEG": 1}))
+    assert list(g.units[-1]) == sorted(g.units[-1]) and list(g.buildings[-1]) == sorted(g.buildings[-1])
+
+
 def test_hardened_waves_are_bigger_and_sooner():
     from ra2tools.opponent import Opponent, harden
     g = Opponent("g", "Americans", "Russians", [0, 1000], [{}, {}], [{}, {}], 70.0,
