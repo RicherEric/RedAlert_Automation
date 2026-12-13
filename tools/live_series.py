@@ -61,7 +61,7 @@ def result(path: Path, text: Path | None = None) -> dict:
         return {"result": "沒有紀錄"}
     d = json.loads(path.read_text(encoding="utf-8"))
     a = d.get("attack") or {}
-    lost = re.search(r"(\d+) 幀  我方被擊敗", text.read_text(encoding="utf-8")) if text and text.exists() else None
+    lost = re.search(r"(\d+) 幀  我方被擊敗", text.read_text(encoding="utf-8", errors="replace")) if text and text.exists() else None
     defeated = a.get("defeated") or (int(lost.group(1)) if lost else None)
     res = "贏" if a.get("victory") else "輸" if defeated else "逾時"
     steward = d.get("steward") or []
@@ -74,7 +74,8 @@ def result(path: Path, text: Path | None = None) -> dict:
             "reinforced": len(d.get("reinforced") or [])}
 
 
-def play(tag: str, timeout: int, targets: list[str], early: list[str]) -> dict:
+def play(tag: str, timeout: int, targets: list[str], early: list[str], tactics: str = "rule",
+         extra: tuple = ()) -> dict:
     if subprocess.run([PY, "autostart.py", "start", "--menu", "--ai", "hard"], cwd=ROOT).returncode != 0:
         subprocess.run([PY, "autostart.py", "stop"], cwd=ROOT)
         return {"result": "開局失敗"}
@@ -85,7 +86,7 @@ def play(tag: str, timeout: int, targets: list[str], early: list[str]) -> dict:
             subprocess.run([PY, "execute.py", "--attack", "--targets", *targets, *(["--early", *early] if early else []),
                             "--opponent", "calibration/opponents/hard_q80.json",
                             "--scenario", "scenarios/soviet_vs_hard_quantile.toml", "--timeout", str(timeout),
-                            "--log", f"logs/{tag}_execute.json"], cwd=ROOT, stdout=out, stderr=subprocess.STDOUT)
+                            "--tactics", tactics, *extra, "--log", f"logs/{tag}_execute.json"], cwd=ROOT, stdout=out, stderr=subprocess.STDOUT)
     finally:
         kill_tree(mon.pid)
         time.sleep(3)
@@ -104,7 +105,12 @@ def main() -> None:
     ap.add_argument("--targets", nargs="+", default=TARGETS)
     ap.add_argument("--early", nargs="*", default=EARLY)
     ap.add_argument("--name", default="series_hard", help="表格與記錄的檔名開頭")
+    ap.add_argument("--tactics", choices=("rule", "order", "planner", "squads"), default="rule", help="execute.py --tactics")
+    for flag in ("--no-scout", "--no-paradrop", "--no-power-reserve"):
+        ap.add_argument(flag, action="store_true", help=f"execute.py {flag}")
     args = ap.parse_args()
+    extra = tuple(f for f in ("--no-scout", "--no-paradrop", "--no-power-reserve")
+                  if getattr(args, f[2:].replace("-", "_")))
     day = datetime.now().strftime("%Y%m%d")
     stop_at = datetime.combine(datetime.now().date(), datetime.strptime(args.until, "%H:%M").time())
     if stop_at <= datetime.now():  # e.g. --until 08:00 started at 22:00 means tomorrow morning
@@ -122,7 +128,7 @@ def main() -> None:
         tag = f"{args.name}_{day}_{n}"
         start = datetime.now().strftime("%H:%M")
         print(f"[{start}] 第 {n} 場開局")
-        r = play(tag, args.timeout, args.targets, args.early)
+        r = play(tag, args.timeout, args.targets, args.early, args.tactics, extra)
         fails = fails + 1 if r["result"] == "開局失敗" else 0
         with open(table, "a", encoding="utf-8") as f:
             f.write("\t".join(str(x if x is not None else "") for x in (

@@ -198,3 +198,33 @@ def test_features_show_remaining_cost(db):
     x = features(env, obs)
     assert x[-2] * 1000 == pytest.approx(cost)
     assert x[-1] * 1000 == pytest.approx(cost - obs.state.money)
+
+
+def test_live_disturbances_gift_and_take_between_decisions(db):
+    """Step 2 (2026-11-15): paradrops and raid losses in training episodes, as live."""
+    from ra2tools.params import Calibration
+    import random
+    from ra2tools.teacher import GIFT_EVERY, Disturbance
+    env = BuildEnv(db, "Russians", {"E2": 20, "NAPOWR": 3}, Calibration().as_bot())
+    obs = env.reset()
+    d = Disturbance(gift=("E2", 9), gift_at=100.0, losses=[200.0])
+    env.state.frame = 50
+    assert not d.apply(db, env, random.Random(0))
+    env.state.frame = 150
+    assert d.apply(db, env, random.Random(0)) and env.state.owned["E2"] == 9
+    env.state.owned["NAPOWR"] = 2
+    env.state.frame = 100 + GIFT_EVERY
+    assert d.apply(db, env, random.Random(0))
+    assert env.state.owned["E2"] + env.state.owned["NAPOWR"] in (18 + 1, 18 - 1 + 2, 18 - 2 + 2, 18 - 3 + 2)
+    assert [w for _, w in d.log][:2] == ["+9 E2", "+9 E2"]
+    obs = env.redo(obs)
+    assert obs is None or obs.mask[0]  # a fresh mask for the pending decision (or the sim went on)
+    assert env.finished(env.state) is False
+
+
+def test_disturbance_schedule_is_drawn_per_episode():
+    import random
+    from ra2tools.teacher import Disturbance
+    ds = [Disturbance.draw(random.Random(i), "Russians") for i in range(200)]
+    assert 0.15 < sum(d.gift is not None for d in ds) / 200 < 0.45
+    assert all(d.gift is None for d in (Disturbance.draw(random.Random(i), "YuriCountry") for i in range(50)))

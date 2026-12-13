@@ -13,6 +13,7 @@ otherwise.
 from __future__ import annotations
 
 import math
+from collections import Counter
 from dataclasses import dataclass, field
 
 from .bridge import BridgeError
@@ -39,11 +40,28 @@ ENGAGED_SHARE = 0.5  # share of the army (by cost) at the rally before a fight t
 STUCK_FRAMES = 600
 STUCK_MOVE = 1.0     # cells: less than this since its order counts as not moving
 GATHER_LEAD = 10.0   # cells ahead of the army's (value-weighted) median distance to the rally
+# A unit once stuck goes on in legs this long, the last to a cell beside the rally (cycling):
+# live series_v19 game 1 the vehicles did not move on a MOVE to the rally (57, 57) but did on each
+# 3-cell aside, so they crawled for 9400 frames while the infantry got there.
+GATHER_LEG = 8.0
+# A priority building this far from a unit, while others are nearer, draws only a detachment:
+# units until those on it kill it within DETACH_FRAMES. Live series_v19 game 2 the rule sent the
+# whole army 60 cells off to the tech airport (a "maker") while the AI base, down to a few
+# pillboxes and a refinery, rebuilt (2 -> 3 buildings); the win came ~2100 frames later.
+DETACH_RANGE = 25.0
+DETACH_FRAMES = 300
 # Wait at the rally for an opening (2026-11-10): over 40 live first waves (series_v6-v12) the
 # battle sim could not tell the 11 won from the lost, but where the AI army stood could: our army
 # value over the AI's armed units within OPENING_RADIUS of its construction yard: under 1.65 only
 # 1 of 13 first waves won, at 2 or more 7 of 19 (under 2: 4 of 21).
 OPENING_RADIUS = 20.0
+# Second rally at a focus-fire spot (2026-11-14, user: "建築物可以集火的位置"): the whole map is
+# visible, so before going in pick, on our side of the AI base, the cell from which the main guns
+# reach the most priority-weighted building value with the fewest defences covering it; the old
+# second rally was just regroup_distance cells from the base centre towards the army.
+SIEGE_RADIUS = 25.0   # candidate cells within this of the AI base centre
+SIEGE_STEP = 2        # grid step of the candidates
+SIEGE_SLACK = 2.0     # cells a unit at the spot may still have to close in
 
 @dataclass
 class Assault:
@@ -56,10 +74,16 @@ class Assault:
     gather_radius: float = 6.0      # within this of the rally point counts as gathered
     gather_ready: float = 0.9       # share of the army that must be gathered
     gather_timeout: int = 2000      # frames, then attack with whoever is there
+    # Gathering (both rallies and the opening wait) never takes longer than this: live gathers
+    # over 4000 frames won 1 of 6 (83 gathers, series_v4-v19), series_v19 game 1 took 9383 and lost 17 units
+    # on the way while deaths and crawling counted as progress for the timeout.
+    gather_max: int = 4000
     # Second rally this close to the AI base (0: none). From the first rally every unit still
     # moved at its own speed and the Rhinos reached the base ~150 frames before the infantry
     # and died first (live vs medium, 2026-11-01).
     regroup_distance: float = 14.0
+    siege: bool = True              # second rally at the focus-fire spot (_siege_point)
+    siege_log: dict | None = None   # the spot chosen: cell, reach, what it hits, defences on it
     # Unit types left out of this army: the home guard for the Assault, everyone else for the
     # home Defence while the army is away (see execute.py run_attack).
     exclude: frozenset = frozenset()
@@ -85,14 +109,15 @@ class Assault:
     opening: dict | None = None     # how the wait ended: frame, ratio, ours, ai_home, waited, reason
     _wait_from: int | None = None
     order_log: list = field(default_factory=list)  # (frame, unit type, target type, x, y) per attack order
-    # (frame, unit type, x, y, "ok" | bridge error, why, unit address) per MOVE; why: rally, hold, aside, defend
+    # (frame, unit type, x, y, "ok" | bridge error, why, unit address) per MOVE; why: rally, hold, aside, leg, defend
     move_log: list = field(default_factory=list)
     started: int | None = None
     stage_started: int | None = None
     regrouping: bool = False
     attack_started: int | None = None
     rally: tuple[int, int] | None = None
-    _progress: tuple = (-10**9, float("inf"))  # (frame, cost-weighted distance still to go) for the timeout
+    _progress: tuple = (-10**9, {})  # (frame, {unit: (cost, distance still to go)}) for the timeout
+    _gather_from: int | None = None
     orders: int = 0
     _target: dict[int, int] = field(default_factory=dict)      # our unit -> target address
     _ordered_at: dict[int, int] = field(default_factory=dict)  # our unit -> frame of last order
@@ -123,8 +148,26 @@ class Assault:
             return True
         return not any(o.kind == "building" for o in self.enemies(snap))
 
-    def _armed(self, o: ObjectState) -> bool:
+    def _techno(self, o: ObjectState):
+        """The object's Techno with the weapons the tables leave out stood in for, as the tactical
+        sim has them (tactics.tactical_db): a garrisoned building (a civilian building the AI owns)
+        fires its occupants' guns, a Chrono Legionnaire erases, Tanya's C4. Live series_v17 game 1
+        (2026-11-14) the Apocalypses ignored a Chrono Legionnaire erasing one of them and drove past
+        the AI's garrisoned castle: to the rule both were unarmed."""
         t = self.db.technos.get(o.type_id)
+        if t is None:
+            return None
+        key = (o.type_id, o.owner == self.enemy and t.kind == "building" and bool(t.occupants)
+               and not t.combat_weapons)
+        cache = self.__dict__.setdefault("_patched", {})
+        if key not in cache:
+            from .tactics import tactical_db
+            tdb, ids = tactical_db(self.db, [o] if key[1] else [], self.enemy, 1.0)
+            cache[key] = tdb.technos.get(ids.get(o.address, o.type_id), t)
+        return cache[key]
+
+    def _armed(self, o: ObjectState) -> bool:
+        t = self._techno(o)
         return t is not None and bool(t.combat_weapons)
 
     def _fighter(self, o: ObjectState) -> bool:
@@ -135,7 +178,7 @@ class Assault:
 
     def _dps(self, unit: ObjectState, target: ObjectState) -> float:
         """Damage per frame of `unit`'s best weapon against `target`'s armour (0: cannot hurt it)."""
-        a, b = self.db.technos.get(unit.type_id), self.db.technos.get(target.type_id)
+        a, b = self._techno(unit), self._techno(target)
         if a is None or b is None:
             return 0.0
         return max((w.damage * w.burst * w.verses[b.armor] / max(w.rof, 1)
@@ -224,9 +267,20 @@ class Assault:
         powered = any(self._armed(o) and (tech(o).power or 0) < 0 for o in buildings)
         power = [o for o in buildings if (tech(o).power or 0) > 0] if powered else []
         makers = [o for o in buildings if tech(o).factory or o.type_id in PARADROP]
+        nearby = any(d(o) <= DETACH_RANGE for o in buildings)
+        # A far one takes units that alone would kill it within 4 x DETACH_FRAMES (not the V3s:
+        # 200 x 0.5 every 400 frames, 3200 frames for the 800 of the airport), until it is manned.
+        joins = lambda o: self._target.get(unit.address) == o.address or (
+            self._commit.get(o.address, 0.0) * DETACH_FRAMES < o.health
+            and self._dps(unit, o) * 4 * DETACH_FRAMES >= o.health)
         for group in ([o for o in buildings if o.type_id in CONSTRUCTION_YARDS],
                       [o for o in buildings if o.type_id in SUPERWEAPONS], power, makers,
-                      [o for o in buildings if self._armed(o)], buildings, enemies):
+                      [o for o in buildings if self._armed(o)]):
+            if nearby:
+                group = [o for o in group if d(o) <= DETACH_RANGE or joins(o)]
+            if group:
+                return min(group, key=d)
+        for group in (buildings, enemies):
             if group:
                 return min(group, key=d)
         return None
@@ -254,12 +308,78 @@ class Assault:
         x, y = point(distance)
         return round(x), round(y)
 
+    def _siege_weight(self, o: ObjectState, powered: bool) -> float:
+        t = self.db.technos.get(o.type_id)
+        if o.type_id in CONSTRUCTION_YARDS or o.type_id in SUPERWEAPONS:
+            return 3.0
+        if t.factory or o.type_id in PARADROP or (powered and (t.power or 0) > 0):
+            return 2.0
+        return 1.5 if self._armed(o) else 1.0
+
+    def _siege_point(self, army: list[ObjectState], enemies: list[ObjectState]) -> tuple[int, int] | None:
+        """Focus-fire spot on our side of the AI base: most priority-weighted building value in
+        reach of the army's main guns (value-weighted median ground range at buildings), on a cell
+        no defence covers (the army gathers there), nearer our army on ties. None without one."""
+        buildings = [o for o in enemies if o.kind == "building"]
+        ground = [o for o in army if not self.db.technos[o.type_id].is_air]
+        if not buildings or not ground:
+            return None
+        cost = lambda o: self.db.technos[o.type_id].cost or 1
+        ranges = sorted((self._range(o, buildings[0]), cost(o)) for o in ground)
+        half, acc, reach = sum(c for _, c in ranges) / 2, 0.0, 0.0
+        for r, c in ranges:
+            acc += c
+            if acc >= half:
+                reach = r
+                break
+        if reach <= 0:
+            return None
+        bx = sum(o.x for o in buildings) / len(buildings)
+        by = sum(o.y for o in buildings) / len(buildings)
+        ax, ay = sum(o.x for o in ground) / len(ground), sum(o.y for o in ground) / len(ground)
+        home = math.dist((ax, ay), (bx, by))
+        powered = any(self._armed(o) and (self.db.technos[o.type_id].power or 0) < 0 for o in buildings)
+        worth = {o.address: self._siege_weight(o, powered) * cost(o) for o in buildings}
+        # A defence covers a cell if it can hurt the army's typical (median-cost) ground unit there.
+        typical = sorted(ground, key=cost)[len(ground) // 2]
+        guns = [(o, self._range(o, typical)) for o in enemies if o.kind == "building" and self._range(o, typical) >= 0]
+        best, key = None, None
+        span = int(SIEGE_RADIUS)
+        for dx in range(-span, span + 1, SIEGE_STEP):
+            for dy in range(-span, span + 1, SIEGE_STEP):
+                c = (round(bx) + dx, round(by) + dy)
+                if math.dist(c, (bx, by)) > SIEGE_RADIUS or math.dist(c, (ax, ay)) > home - 4:
+                    continue
+                hit = [o for o in buildings if math.dist(c, (o.x, o.y)) <= reach + SIEGE_SLACK]
+                if not hit:
+                    continue
+                covered = [o for o, r in guns if math.dist(c, (o.x, o.y)) <= r + 1]
+                if covered:
+                    # The army waits here for the slow ones: live series_v20 game 9 the spot was
+                    # under a Tesla coil and a pillbox, the flak tracks got there first and 7 of 8 died.
+                    continue
+                k = (sum(worth[o.address] for o in hit), -math.dist(c, (ax, ay)))
+                if key is None or k > key:
+                    best, key = (c, hit, covered), k
+        if best is None:
+            return None
+        c, hit, covered = best
+        self.siege_log = {"cell": c, "reach": reach, "hits": dict(Counter(o.type_id for o in hit)),
+                          "covered_by": dict(Counter(o.type_id for o in covered))}
+        return c
+
     def _gather(self, snap: Snapshot, army: list[ObjectState], enemies: list[ObjectState]) -> bool:
         """Move to the rally point; True once the attack may start."""
         if self.gather_distance <= 0:
             return True
         if self.stage_started is None:
             self.stage_started = snap.frame
+        if self._gather_from is None:
+            self._gather_from = snap.frame
+        if snap.frame - self._gather_from >= self.gather_max:
+            if self.opening is None:
+                self.opening = {"frame": snap.frame, "waited": snap.frame - self._gather_from, "reason": "gather_max"}
+            return True
         if self.rally is None:
             self.rally = self._rally_point(army, enemies)
             if self.rally is None:
@@ -276,11 +396,14 @@ class Assault:
         if engaged and sum(cost(o) for o in army if near(o)) >= ENGAGED_SHARE * sum(map(cost, army)):
             return True
         # The timeout counts from the last progress: slow Kirovs still closing in are waited for.
-        behind = sum(cost(o) * math.dist((o.x, o.y), self.rally) for o in army if not near(o))
+        # Progress of the units alive at both samples only: a death is not progress.
         if snap.frame - self._progress[0] >= 300:
-            if behind < 0.95 * self._progress[1]:
+            now = {o.address: (cost(o), 0.0 if near(o) else math.dist((o.x, o.y), self.rally)) for o in army}
+            then = self._progress[1]
+            both = [a for a in now if a in then]
+            if both and sum(now[a][0] * now[a][1] for a in both) < 0.95 * sum(then[a][0] * then[a][1] for a in both):
                 self.stage_started = snap.frame
-            self._progress = (snap.frame, behind)
+            self._progress = (snap.frame, now)
         if ((sum(cost(o) for o in army if near(o)) >= self.gather_ready * sum(map(cost, army))
                 or snap.frame - self.stage_started >= self.gather_timeout)
                 and (self.regrouping or self._opening(snap, army, enemies, cost))):
@@ -289,8 +412,11 @@ class Assault:
             nxt = self._rally_point(army, enemies, self.regroup_distance)
             if nxt is None:
                 return True
+            spot = self._siege_point(army, enemies) if self.siege else None
+            if spot is not None:
+                nxt = spot
             self.regrouping, self.rally, self.stage_started = True, nxt, snap.frame
-            self._progress = (snap.frame, float("inf"))
+            self._progress = (-10**9, {})
             self._ordered_at.clear()  # and order everyone on to it below
         lead = self._lead_limit(army, cost)
         for unit in army:
@@ -311,6 +437,8 @@ class Assault:
             elif snap.frame - seen[0] >= STUCK_FRAMES:
                 cell, why = self._aside(unit), "aside"
                 self._moved_from[unit.address] = (snap.frame, *pos)
+            elif self._unstick.get(unit.address):
+                cell, why = self._leg(unit), "leg"
             else:
                 cell, why = self.rally, "rally"
             if self._order_move(snap, unit, cell, why):
@@ -368,6 +496,16 @@ class Assault:
             if acc >= half:
                 return d - GATHER_LEAD
         return None
+
+    def _leg(self, unit: ObjectState) -> tuple[int, int]:
+        """For a unit stuck before: GATHER_LEG cells towards the rally, or once that close a cell
+        3 from the rally (a different side each time it got stuck)."""
+        dx, dy = self.rally[0] - unit.x, self.rally[1] - unit.y
+        d = math.hypot(dx, dy) or 1.0
+        if d > GATHER_LEG:
+            return round(unit.x + dx * GATHER_LEG / d), round(unit.y + dy * GATHER_LEG / d)
+        ox, oy = ((-1, -1), (1, -1), (1, 1), (-1, 1))[self._unstick.get(unit.address, 0) % 4]
+        return self.rally[0] + 3 * ox, self.rally[1] + 3 * oy
 
     def _aside(self, unit: ObjectState) -> tuple[int, int]:
         """A cell 3 to the side of a stuck unit (alternating sides) and 2 towards the rally."""
@@ -427,7 +565,7 @@ class Assault:
     def _range(self, a: ObjectState, b: ObjectState) -> float:
         """Longest range of `a`'s weapons that can hurt `b` (-1: none). A flak track's AA gun
         reaches 10 cells, its ground gun 5."""
-        ta, tb = self.db.technos.get(a.type_id), self.db.technos.get(b.type_id)
+        ta, tb = self._techno(a), self._techno(b)
         if ta is None or tb is None:
             return -1.0
         return max((w.range for w in ta.combat_weapons
@@ -499,6 +637,11 @@ class Assault:
                 self.commander.attack(unit.address, best.address)
             except BridgeError:
                 continue  # the unit or target died between the snapshot and the order
+            # Counted at once, so the next unit this step sees it (focus fire, detachments).
+            old = next((o for o in enemies if o.address == current), None)
+            if old is not None and old.address in self._commit:
+                self._commit[old.address] -= self._dps(unit, old)
+            self._commit[best.address] = self._commit.get(best.address, 0.0) + self._dps(unit, best)
             self._target[unit.address] = best.address
             self._ordered_at[unit.address] = snap.frame
             self.orders += 1
@@ -528,6 +671,11 @@ class Defence(Assault):
     yard_guard: int = 4
     guard_radius: float = 6.0
     return_distance: float = 12.0
+    # Only this much of our value per threat value answers a raid, nearest first (at least
+    # respond_min units); the rest stay home. Live series_v20 game 3 a lone raider called the whole
+    # army out and back 20+ times while it was being built.
+    respond_value: float = 3.0
+    respond_min: int = 2
     _guards: set = field(default_factory=set)
     _buildings: list = field(default_factory=list)
 
@@ -559,6 +707,23 @@ class Defence(Assault):
         score = lambda p: (self._focus(unit, p[0], p[1]) / (1 + near(p[0]) / 5)
                            * (10 if p[0].type_id in SABOTEURS else 1))
         return max(hurt, key=lambda p: (score(p), -math.dist((unit.x, unit.y), (p[0].x, p[0].y))))[0]
+
+    def _responders(self, units: list[ObjectState], threats: list[ObjectState]) -> set:
+        """Addresses of the units that answer these threats: those already on one, then the
+        nearest that can hurt one, until respond_value times the threats' value (saboteurs x3)."""
+        cost = lambda o: self.db.technos[o.type_id].cost or 0
+        need = self.respond_value * sum(cost(t) * (3 if t.type_id in SABOTEURS else 1) for t in threats)
+        alive = {t.address for t in threats}
+        gap = lambda o: min(math.dist((o.x, o.y), (t.x, t.y)) for t in threats)
+        able = [o for o in units if any(self._dps(o, t) > 0 for t in threats)]
+        able.sort(key=lambda o: (self._target.get(o.address) not in alive, gap(o)))
+        sent, value = set(), 0.0
+        for o in able:
+            if value >= need and len(sent) >= self.respond_min:
+                break
+            sent.add(o.address)
+            value += cost(o)
+        return sent
 
     def _move(self, snap: Snapshot, unit: ObjectState, cell: tuple[float, float]) -> None:
         if snap.frame - self._ordered_at.get(unit.address, -10**9) < 300:
@@ -594,7 +759,11 @@ class Defence(Assault):
                     self._move(snap, g, (yard.x, yard.y))
         rest = [o for o in army if o.address not in self._guards] if guards else army
         if threats:
-            self._engage(snap, rest, threats)
+            sent = self._responders(rest, threats)
+            for o in rest:
+                if o.address not in sent:
+                    self._target.pop(o.address, None)  # not needed: back home
+            self._engage(snap, [o for o in rest if o.address in sent], threats)
         for o in rest:
             if (o.address not in self._target or not threats) and math.dist((o.x, o.y), home) > self.return_distance:
                 self._move(snap, o, home)

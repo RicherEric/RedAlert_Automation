@@ -20,6 +20,12 @@ from .memory import Snapshot
 
 VANISHED = 3  # units of a type finished in a row without one reaching the map: stop ordering it
 UNPLACEABLE = 3000  # frames a building cancelled for want of room is not ordered again
+# Safety net, whatever the cause: no progress for this long ends the stage (the next one, or the
+# build). Progress is a target item still needed, or a building type we never had (a tech step).
+# Live series_v20 game 2 (a 4th engineer that could not be built) and game 3 (paradropped
+# conscripts the count did not see) each stalled a stage for 10000+ frames, each for a new reason.
+STALL_FRAMES = 3000
+FORCE_SHARE = 0.7  # the last stage is only forced with this share of its value built
 MAX_FACTORIES = 3   # per queue: the retrained model (2026-11-08) uses 3 for a $47k army; live it built 4 for $35k
 
 
@@ -38,29 +44,82 @@ class PolicyExecutor(BuildExecutor):
     # Targets after the current ones (execute.py --early): the early defence first, then all.
     then: dict | None = None
     cancelled: dict = field(default_factory=dict)  # building -> frame it was cancelled unplaced
+    gifts: Counter = field(default_factory=Counter)  # units we got without building (paradrops)
+    stall_frames: int = STALL_FRAMES
+    forced: list = field(default_factory=list)     # (frame, stage targets, reason) per forced end
+    _forced_done: bool = False
+    _progress: tuple | None = None
+    _progress_at: int = 0
 
     @property
     def targets(self) -> dict[str, int]:
         return self.env.targets
 
-    @property
-    def done(self) -> bool:
-        if self._snap is None or self.deploy_frame is None:
-            return False
-        # Count what we finished, not what still stands: units lost defending the base are not
-        # rebuilt before the attack (live 2026-11-03: replacing dead HTKs held it back 10000+ frames).
+    def _have(self) -> Counter:
+        """Per type: what we finished or what we have now, the larger. Count what we finished, not
+        only what stands: units lost defending are not rebuilt before the attack (live 2026-11-03:
+        replacing dead HTKs held it back 10000+ frames). What stands counts too: units we got
+        without building them. Paradrops (gifts) count as built: live series_v20 game 3 they gave
+        14 conscripts, the build count stayed at 6 of 7 and the stage never ended; what stood did
+        not show it either, as the 12 starting conscripts are taken off (army)."""
         built = Counter(t for _, k, t in self.events if k == "done")
         # A refinery's free harvester has no "done" event of its own. Live 2026-11-06 stage 1 asked
         # for 5 harvesters, 4 were built + 1 free: the model saw 5 and never built another, the
         # stage never ended and it rebuilt lost HTKs for 50000 frames instead of teching up.
         built += Counter(self.db.technos[t].free_unit for t, n in list(built.items()) for _ in range(n)
                          if self.db.technos.get(t) is not None and self.db.technos[t].free_unit)
-        if all(built[t] >= n for t, n in self.targets.items()):
-            if self.then is None:
+        built += self.gifts
+        have = Counter(self.owned(self._snap)) + self.hidden - self.army
+        return Counter({t: max(built[t], have[t]) for t in set(built) | set(have)})
+
+    def _next_stage(self) -> bool:
+        """Move to the next stage; False when this was the last."""
+        if self.then is None:
+            return False
+        self.env.targets, self.then = dict(self.then), None
+        self._waiting.clear()
+        return True
+
+    @property
+    def done(self) -> bool:
+        if self._snap is None or self.deploy_frame is None:
+            return False
+        if self._forced_done:
+            return True
+        have = self._have()
+        if all(have[t] >= n for t, n in self.targets.items()):
+            if not self._next_stage():
                 return True
-            self.env.targets, self.then = dict(self.then), None
-            self._waiting.clear()
         return False
+
+    def _watch(self, snap: Snapshot) -> None:
+        """STALL_FRAMES without progress: end the stage anyway."""
+        if self.deploy_frame is None or self._forced_done:
+            return
+        have = self._have()
+        tech = frozenset(t for _, k, t in self.events if k == "done" and self.db.technos[t].kind == "building")
+        key = (self.then is None, sum(min(have[t], n) for t, n in self.targets.items()), tech)
+        if key != self._progress:
+            self._progress, self._progress_at = key, snap.frame
+            return
+        if snap.frame - self._progress_at < self.stall_frames:
+            return
+        short = {t: f"{have[t]}/{n}" for t, n in self.targets.items() if have[t] < n}
+        cost = lambda t: self.db.technos[t].cost or 0
+        share = (sum(cost(t) * min(have[t], n) for t, n in self.targets.items())
+                 / max(1, sum(cost(t) * n for t, n in self.targets.items())))
+        if self.then is None and share < FORCE_SHARE:
+            # The last stage with a small army: leaving would only lose it. Say so and keep waiting
+            # (live series_v20 game 2 the model built war factories, not the army: forcing it
+            # would have sent 4 conscripts).
+            self.forced.append((snap.frame, dict(self.targets), f"{self.stall_frames} 幀沒有進度，還缺 {short}，"
+                                f"部隊只有 {share:.0%}，不強制出發"))
+            self._progress_at = snap.frame
+            return
+        self.forced.append((snap.frame, dict(self.targets), f"{self.stall_frames} 幀沒有進度，還缺 {short}"))
+        if not self._next_stage():
+            self._forced_done = True
+        self._progress, self._progress_at = None, snap.frame
 
     def tick(self, snap: Snapshot) -> None:
         self._snap = snap
@@ -70,6 +129,7 @@ class PolicyExecutor(BuildExecutor):
                                  and self.db.technos[t].kind != "building"})
         before = sum(1 for e in self.events if e[1] == "done")
         super().tick(snap)
+        self._watch(snap)
         if sum(1 for e in self.events if e[1] == "done") != before:
             self._waiting.clear()  # something finished: prerequisites may have changed
         elif self._waiting and not any(self._jobs.values()) and snap.frame - self._woke >= self.env.dt:
@@ -112,9 +172,11 @@ class PolicyExecutor(BuildExecutor):
         # Live 2026-11-08 the model built 4 war factories for a V3 plan it had hardly seen.
         made = Counter(self.db.technos[t].factory for t, n in owned.items() for _ in range(n)
                        if self.db.technos.get(t) is not None and self.db.technos[t].factory)
+        # A factory in the targets may go up to its target count, no further: live series_v20 game 2
+        # (early NAWEAP=1, a stage that could not finish) it built 7 war factories.
         for i, t in enumerate(self.env.vocab):
             f = self.db.technos[t].factory
-            if f and made[f] >= MAX_FACTORIES and t not in self.targets:
+            if f and made[f] >= max(MAX_FACTORIES, self.targets.get(t, 0)):
                 mask[i + 1] = False
         if not mask[1:].any():
             return

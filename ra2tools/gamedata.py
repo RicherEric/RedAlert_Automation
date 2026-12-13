@@ -55,7 +55,9 @@ GENERIC_PREREQS = {
 # Mechanics the combat simulator does not model; weapons using them are skipped.
 UNSUPPORTED_WARHEAD_FLAGS = ["MindControl", "IvanBomb", "Temporal", "Parasite", "IsLocomotor",
                              "Psychedelic"]
-# SabotageCursor = C4 charges (buildings / ships only).
+# SabotageCursor = C4 charges. On a warhead that hurts vehicles (Tanya's and the SEAL's Sapper,
+# Mechanical) it is used as a plain weapon: in YR they blow up tanks too (live series_v20 game 6
+# Tanya took 7 Apocalypses, two at full health, while tactics and the sim saw her as no threat).
 UNSUPPORTED_WEAPON_FLAGS = ["Spawner", "DrainWeapon", "LimboLaunch", "SabotageCursor"]
 
 # Special weapons as plain ones (damage per ROF frames, the warhead's verses), so the battle sim
@@ -250,6 +252,11 @@ class GameData:
             verses = w.verses.copy()
             verses[[ARMOR_TYPES.index(a) for a in INFANTRY_ARMORS]] = 0.0
             return replace(w, verses=verses, unsupported=None, approx="parasite")
+        if w.unsupported == "SabotageCursor":
+            vehicles = [ARMOR_TYPES.index(a) for a in ("light", "medium", "heavy")]
+            if w.damage > 1 and w.verses[vehicles].max() > 0:
+                return replace(w, unsupported=None, approx="C4 on vehicles")
+            return None
         if w.unsupported == "IvanBomb":
             return replace(w, damage=_num(g.get("IvanDamage"), 450.0),
                            rof=max(w.rof, int(_num(g.get("IvanTimedDelay"), 450.0))),

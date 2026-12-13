@@ -1,3 +1,4 @@
+import math
 """NSGA-II on a toy problem whose Pareto front is known."""
 import random
 from collections import Counter
@@ -208,7 +209,7 @@ def test_assault_gathers_before_attacking():
     fast = ObjectState(0x10, "vehicle", "HTNK", 0, 100, 0, 0, True, False)
     slow = ObjectState(0x11, "vehicle", "APOC", 0, 100, 0, 0, True, False)
     cmd = Cmd()
-    a = Assault(db, cmd, enemy=1)
+    a = Assault(db, cmd, enemy=1, siege=False)  # the plain second rally (siege spot: its own test)
     a.tick(Snapshot(0, 0, 20, 0, houses, [fast, slow, cy]))
     assert a.rally == (78, 0)
     assert sorted(cmd.log) == [("move", 0x10, (78, 0)), ("move", 0x11, (78, 0))]
@@ -228,6 +229,106 @@ def test_assault_gathers_before_attacking():
     a.tick(Snapshot(0, 1200, 20, 0, houses, [fast_close, slow_close, cy]))
     assert a.attack_started == 1200
     assert ("attack", 0x10, 0x20) in cmd.log and ("attack", 0x11, 0x20) in cmd.log
+
+
+def test_gather_stuck_units_go_in_legs_and_gathering_is_capped():
+    """Live series_v19 game 1: the vehicles did not move on MOVE to the rally, only on each
+    aside, and deaths kept resetting the timeout; gathering took 9383 frames."""
+    from pathlib import Path
+
+    import pytest
+
+    data = Path(__file__).parent.parent / "data"
+    if not (data / "rulesmd.ini").exists():
+        pytest.skip("run extract.py first")
+    from ra2tools.assault import GATHER_LEG, Assault
+    from ra2tools.gamedata import GameData
+    from ra2tools.memory import HouseState, ObjectState, Snapshot
+
+    db = GameData.load(data)
+
+    class Cmd:
+        def __init__(self):
+            self.log = []
+
+        def attack(self, unit, target):
+            self.log.append(("attack", unit, target))
+
+        def move(self, unit, cell):
+            self.log.append(("move", unit, cell))
+
+    houses = [HouseState(1, 0, "Russians", True, True, False, 0, 0, 0),
+              HouseState(2, 1, "Americans", False, False, False, 0, 0, 0)]
+    cy = ObjectState(0x20, "building", "GACNST", 1, 100, 100, 0, True, False)
+    tank = lambda a, x: ObjectState(a, "vehicle", "APOC", 0, 100, x, 0, True, False)
+    cmd = Cmd()
+    a = Assault(db, cmd, enemy=1, opening_ratio=0)
+    army = [tank(0x10 + i, 0) for i in range(4)]
+    a.tick(Snapshot(0, 0, 20, 0, houses, army + [cy]))
+    assert a.rally == (78, 0)
+    # Nobody moves for STUCK_FRAMES: sent aside; next order is a leg, not the far rally.
+    for f in range(300, 1300, 300):
+        a.tick(Snapshot(0, f, 20, 0, houses, army + [cy]))
+    moves = [e for e in cmd.log if e[0] == "move" and e[1] == 0x10]
+    legs = [c for _, _, c in moves if c != (78, 0) and abs(c[1]) < 2 and c[0] > 2]
+    assert legs and legs[-1][0] == round(GATHER_LEG)
+    # The others die one by one: no progress, so the 2000-frame timeout runs out.
+    a2 = Assault(db, Cmd(), enemy=1, opening_ratio=0, regroup_distance=0)
+    a2.tick(Snapshot(0, 0, 20, 0, houses, army + [cy]))
+    for i, f in enumerate(range(300, 2400, 300)):
+        a2.tick(Snapshot(0, f, 20, 0, houses, (army[: max(1, 3 - i)]) + [cy]))
+    assert a2.attack_started is not None and a2.attack_started <= 2400
+    # Units crawling forward keep the timeout alive, but never past gather_max.
+    a3 = Assault(db, Cmd(), enemy=1, opening_ratio=0, regroup_distance=0, gather_max=4000)
+    for f in range(0, 6000, 300):
+        x = 78 * (1 - 0.9 ** (f / 300))  # 10% closer each 300 frames
+        a3.tick(Snapshot(0, f, 20, 0, houses, [tank(0x10 + i, x) for i in range(4)] + [cy]))
+    assert a3.attack_started == 4200 and a3.opening["reason"] == "gather_max"
+
+
+def test_far_priority_building_draws_only_a_detachment():
+    """Live series_v19 game 2: the whole army left the last of the AI base for the tech airport
+    60 cells off. Now two Apocalypses go (enough to kill it in DETACH_FRAMES); the V3s, which
+    alone would take 3200 frames, and the rest stay on the base."""
+    from pathlib import Path
+
+    import pytest
+
+    data = Path(__file__).parent.parent / "data"
+    if not (data / "rulesmd.ini").exists():
+        pytest.skip("run extract.py first")
+    from ra2tools.assault import Assault
+    from ra2tools.gamedata import GameData
+    from ra2tools.memory import HouseState, ObjectState, Snapshot
+
+    db = GameData.load(data)
+
+    class Cmd:
+        def __init__(self):
+            self.log = []
+
+        def attack(self, unit, target):
+            self.log.append((unit, target))
+
+        def move(self, unit, cell):
+            pass
+
+    houses = [HouseState(1, 0, "Russians", True, True, False, 0, 0, 0),
+              HouseState(2, 1, "Americans", False, False, False, 0, 0, 0)]
+    apocs = [ObjectState(0x10 + i, "vehicle", "APOC", 0, 800, 50, i, True, False) for i in range(4)]
+    v3s = [ObjectState(0x20 + i, "vehicle", "V3", 0, 150, 48, i, True, False) for i in range(4)]
+    refinery = ObjectState(0x40, "building", "GAREFN", 1, 900, 55, 0, True, False)
+    airport = ObjectState(0x41, "building", "CAAIRP", 1, 800, 50, 60, True, False)
+    cmd = Cmd()
+    a = Assault(db, cmd, enemy=1, gather_distance=0)
+    a.tick(Snapshot(0, 100, 20, 0, houses, apocs + v3s + [refinery, airport]))
+    to = {u: t for u, t in cmd.log}
+    assert sum(to[u.address] == 0x41 for u in apocs) == 2
+    assert all(to[u.address] == 0x40 for u in v3s)
+    # Nothing else left near: then everyone goes.
+    a = Assault(db, Cmd(), enemy=1, gather_distance=0)
+    a.tick(Snapshot(0, 100, 20, 0, houses, apocs + v3s + [airport]))
+    assert all(t == 0x41 for _, t in a.commander.log)
 
 
 def test_victory_problem_one_objective_per_difficulty():
@@ -700,3 +801,68 @@ def test_harassment_does_not_lose_the_base():
     assert "lost_to_wave" not in fight(1000, {"ORCA": 2}, 2000.0)  # nothing at home can shoot them
     assert fight(3000, {"E1": 1}, 2000.0)["base_lost"] is None      # after we left, nobody home
     assert fight(1000, {"MTNK": 30}, 2000.0).get("lost_to_wave") == 1000
+
+
+def test_second_rally_is_the_focus_fire_spot_out_of_the_towers():
+    """Yard at (100, 0), a Prism Tower south of it: the siege spot reaches the yard (APOC range)
+    from the north side, outside the tower's range, instead of the straight line in."""
+    from pathlib import Path
+
+    import pytest
+    data = Path(__file__).parent.parent / "data"
+    if not (data / "rulesmd.ini").exists():
+        pytest.skip("run extract.py first")
+    from ra2tools.assault import Assault
+    from ra2tools.gamedata import GameData
+    db = GameData.load(data)
+    from ra2tools.memory import ObjectState
+    b = lambda a, t, x, y: ObjectState(a, "building", t, 1, 1000, x, y, True, False)
+    enemies = [b(0x20, "GACNST", 100, 0), b(0x21, "ATESLA", 96, 6), b(0x22, "GAPOWR", 104, -4)]
+    army = [ObjectState(0x10 + i, "vehicle", "APOC", 0, 800, 70, 0, True, False) for i in range(4)]
+    a = Assault(db, None, enemy=1)
+    cell = a._siege_point(army, enemies)
+    reach = a.siege_log["reach"]
+    assert math.dist(cell, (100, 0)) <= reach + 2
+    tower = a._range(enemies[1], army[0])
+    assert math.dist(cell, (96, 6)) > tower + 1 and not a.siege_log["covered_by"]
+    assert a.siege_log["hits"].get("GACNST") == 1
+
+
+def test_defence_sends_only_enough_units_at_a_lone_raider():
+    """Live series_v20 game 3: one raider called the whole army out and back 20+ times."""
+    from pathlib import Path
+
+    import pytest
+
+    data = Path(__file__).parent.parent / "data"
+    if not (data / "rulesmd.ini").exists():
+        pytest.skip("run extract.py first")
+    from ra2tools.assault import Defence
+    from ra2tools.gamedata import GameData
+    from ra2tools.memory import HouseState, ObjectState, Snapshot
+
+    db = GameData.load(data)
+
+    class Cmd:
+        def __init__(self):
+            self.attacks, self.moves = [], []
+
+        def attack(self, unit, target):
+            self.attacks.append((unit, target))
+
+        def move(self, unit, cell):
+            self.moves.append((unit, cell))
+
+    houses = [HouseState(1, 0, "Russians", True, True, False, 0, 0, 0),
+              HouseState(2, 1, "Americans", False, False, False, 0, 0, 0)]
+    yard = ObjectState(0x01, "building", "NACNST", 0, 1000, 0, 0, True, False)
+    tanks = [ObjectState(0x10 + i, "vehicle", "HTNK", 0, 400, 2 + i, 0, True, False) for i in range(10)]
+    gi = ObjectState(0x40, "infantry", "E1", 1, 125, 15, 0, True, False)
+    cmd = Cmd()
+    d = Defence(db, cmd, enemy=1, yard_guard=0)
+    d.tick(Snapshot(0, 100, 20, 0, houses, [yard, *tanks, gi]))
+    sent = {u for u, _ in cmd.attacks}
+    assert sent == {0x10 + 9, 0x10 + 8}  # the two nearest; the other eight stay home
+    wave = [ObjectState(0x50 + i, "vehicle", "MTNK", 1, 300, 14, i, True, False) for i in range(6)]
+    d.tick(Snapshot(0, 200, 20, 0, houses, [yard, *tanks, gi, *wave]))
+    assert len({u for u, _ in cmd.attacks}) == 10  # a real wave: everyone

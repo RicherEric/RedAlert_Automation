@@ -65,12 +65,30 @@ def test_engineer_goes_for_nearest_neutral_derrick(db):
     st = Steward(db, bridge, "Russians", garrison=0)
     objs = [obj(1, "NACNST", ME, 10, 10, 1000, "building"), obj(5, "SENGINEER", ME, 11, 11, 75, "infantry"),
             obj(7, "CAOILD", NEUTRAL, 15, 20, 1000, "building"), obj(8, "CAOILD", NEUTRAL, 60, 60, 1000, "building"),
-            obj(9, "CAAIRP", NEUTRAL, 12, 14, 800, "building")]
+            obj(9, "CAAIRP", NEUTRAL, 22, 24, 800, "building")]
     st.tick(snap(100, objs))
     assert bridge.calls == [("capture", 5, 7, "d")]
     assert 5 in st.claimed
     st.tick(snap(1100, objs))  # still not taken after 900 frames: again, the target in another slot
     assert bridge.calls[-1] == ("capture", 5, 7, "td")
+
+
+def test_survey_sends_engineers_to_the_near_airport_before_a_far_derrick(db):
+    # series_v19: airport 39 cells from us (45 from the AI), second derrick 54 away; derricks-first
+    # sent the second engineer to the far derrick and the AI took the airport.
+    from ra2tools.steward import Steward
+    bridge = Recorder()
+    st = Steward(db, bridge, "Russians", garrison=0)
+    objs = [obj(1, "NACNST", ME, 63, 23, 1000, "building"), obj(2, "GACNST", AI, 48, 88, 1000, "building"),
+            obj(5, "SENGINEER", ME, 64, 24, 75, "infantry"), obj(6, "SENGINEER", ME, 64, 25, 75, "infantry"),
+            obj(7, "CAOILD", NEUTRAL, 71, 31, 1000, "building"), obj(8, "CAOILD", NEUTRAL, 97, 64, 1000, "building"),
+            obj(9, "CAAIRP", NEUTRAL, 31, 46, 800, "building"), obj(10, "CAOILD", NEUTRAL, 44, 91, 1000, "building")]
+    st.tick(snap(1100, objs))
+    assert sorted(c[2] for c in bridge.calls) == [7, 9]
+    s = st.survey
+    assert [x.type_id for x in s.sites][:3] == ["CAOILD", "CAAIRP", "CAOILD"]
+    assert s.sites[1].ours_first and not s.sites[-1].ours_first
+    assert "AI 比較近" in s.lines()[-1]
 
 
 def test_idle_harvester_goes_to_gems(db):
@@ -359,7 +377,8 @@ def test_rebuild_moves_on_when_a_prerequisite_is_gone_too(db):
     bridge = NoTech()
     st = Steward(db, bridge, "Russians", garrison=0, rebuild=True)
     base = [obj(1, "NACNST", ME, 10, 10, 1000), obj(2, "NAPOWR", ME, 12, 10, 750), obj(3, "NAWEAP", ME, 14, 10),
-            obj(4, "NAREFN", ME, 16, 10)]
+            obj(4, "NAREFN", ME, 16, 10), obj(7, "NAPOWR", ME, 12, 14, 750), obj(8, "NAPOWR", ME, 12, 18, 750)]
+    # (three plants: enough power without the largest, so no power reserve gets in the way)
     st.tick(snap(100, base + [obj(5, "NARADR", ME, 18, 10), obj(6, "NATECH", ME, 20, 10)], credits=20000))
     for f in range(200, 200 + REBUILD_START + 200, 30):
         st.tick(snap(f, base, credits=20000))
@@ -522,3 +541,103 @@ def test_reinforcer_answers_a_raid_quickly_and_only_while_it_wins(db):
     r._queued.clear()
     r.tick(snap(1130, [], credits=12000))
     assert len(rec.calls) == calls
+
+
+def test_power_reserve_after_the_build_survives_losing_the_largest_plant(db):
+    # At departure live: 4 Tesla reactors (600) for 485 drain; one lost slowed production to 80%.
+    from ra2tools.steward import Steward
+    st = Steward(db, Recorder(), "Russians", garrison=0)
+    base = [obj(1, "NACNST", ME, 10, 10, 1000, "building"), obj(2, "NAINDP", ME, 14, 10, 1000, "building"),
+            obj(3, "NAREFN", ME, 18, 10, 1000, "building"), obj(4, "NARADR", ME, 22, 10, 1000, "building"),
+            obj(5, "NAWEAP", ME, 26, 10, 1000, "building")]
+    plants = [obj(10 + i, "NAPOWR", ME, 10 + 3 * i, 20, 750, "building") for i in range(4)]
+    # drain 325 without the lab: 3 plants (450 - 150 < 325) need a reserve, 4 do not
+    assert st._reserve_plant(base + plants[:3]) == "NAPOWR"        # no battle lab: a Tesla reactor
+    assert st._reserve_plant(base + plants) is None
+    lab = [obj(9, "NATECH", ME, 30, 10, 1000, "building"), obj(8, "NAHAND", ME, 34, 10, 1000, "building"),
+           obj(6, "NAWEAP", ME, 38, 10, 1000, "building"), obj(7, "NAWEAP", ME, 42, 10, 1000, "building")]
+    assert st._reserve_plant(base + plants + lab) == "NANRCT"       # 485 drain: 600 - 150 < 485, nuclear
+    nuke = [obj(20, "NANRCT", ME, 30, 20, 1000, "building")]
+    assert st._reserve_plant(base + plants + lab + nuke) is None    # without it 600 >= 485
+
+
+class Drops(Recorder):
+    """A bridge whose paradrop is charged (SUPERS) and that records SPECIAL."""
+    def __init__(self, ready=True):
+        super().__init__()
+        self.ready = ready
+
+    def supers(self):
+        return {"ParaDropSpecial": (self.ready, 0 if self.ready else 900)}
+
+
+def test_paradrop_defends_a_base_that_falls_without_it(db):
+    # Three GIs at our refinery and power plant, one conscript home: the drop wins the fight there
+    # (six GIs beat ten conscripts in the sim). The AI yard is guarded, so no raid there.
+    from ra2tools.paradrop import Paradrop
+    bridge = Drops()
+    p = Paradrop(db, bridge)
+    objs = [obj(1, "NACNST", ME, 10, 10, 1000, "building"), obj(2, "NAREFN", ME, 16, 10, 900, "building"),
+            obj(3, "NAPOWR", ME, 16, 14, 750, "building"), obj(4, "E2", ME, 15, 12, 125, "infantry"),
+            obj(50, "GACNST", AI, 90, 90, 1000, "building")] + \
+           [obj(30 + i, "MTNK", AI, 95, 90 + i, 300, "vehicle") for i in range(3)] + \
+           [obj(10 + i, "E1", AI, 17 + i % 2, 12 + i // 2, 125, "infantry") for i in range(3)]
+    best = p.tick(snap(1000, objs))
+    assert best is not None and best.kind == "defend" and best.detail["won"]
+    assert bridge.calls == [("special", "ParaDropSpecial", best.cell)]
+
+
+def test_paradrop_holds_a_drop_that_would_only_die_at_the_pillboxes(db):
+    # Our army at the AI base wins anyway; conscripts dropped by three pillboxes only die, so hold,
+    # and after HOLD_MAX a candidate that is still negative is not fired either.
+    from ra2tools.paradrop import HOLD_MAX, Paradrop
+    bridge = Drops()
+    p = Paradrop(db, bridge)
+    objs = [obj(1, "NACNST", ME, 10, 10, 1000, "building")] + \
+           [obj(20 + i, "APOC", ME, 80 + i, 80, 800, "vehicle") for i in range(8)] + \
+           [obj(50, "GACNST", AI, 86, 84, 1000, "building")] + \
+           [obj(60 + i, "GAPILL", AI, 84 + 2 * i, 82, 400, "building") for i in range(3)]
+    assert p.tick(snap(1000, objs)) is None
+    assert p.tick(snap(1000 + HOLD_MAX + 60, objs)) is None or p.log[-1][3] >= 0
+    assert not any(c[0] == "special" for c in bridge.calls) or p.log[-1][3] >= 0
+
+
+def test_paradrop_waits_for_the_charge(db):
+    from ra2tools.paradrop import Paradrop
+    bridge = Drops(ready=False)
+    p = Paradrop(db, bridge)
+    objs = [obj(1, "NACNST", ME, 10, 10, 1000, "building")] + \
+           [obj(10 + i, "E1", AI, 12, 12 + i, 125, "infantry") for i in range(6)]
+    assert p.tick(snap(1000, objs)) is None and not bridge.calls
+
+
+def test_paradrop_charged_with_nothing_to_fight_drops_at_home_toward_the_ai(db):
+    # Live series_v20 game 4: no raid, army home, every AI building covered: the charge sat unused.
+    from ra2tools.paradrop import HOLD_MAX, Paradrop
+    bridge = Drops()
+    p = Paradrop(db, bridge)
+    objs = [obj(1, "NACNST", ME, 10, 10, 1000, "building"), obj(2, "APOC", ME, 12, 12, 800, "vehicle"),
+            obj(50, "GACNST", AI, 90, 90, 1000, "building"), obj(51, "GAPILL", AI, 88, 88, 400, "building")]
+    assert p.tick(snap(1000, objs)) is None  # hold for a fight first
+    best = p.tick(snap(1000 + HOLD_MAX, objs))
+    assert best is not None and best.kind == "reserve"
+    assert math.dist(best.cell, (10, 10)) <= 9 and best.cell[0] > 10 and best.cell[1] > 10
+    away = [o if o.address != 2 else obj(2, "APOC", ME, 60, 60, 800, "vehicle") for o in objs]
+    q = Paradrop(db, Drops())
+    q.tick(snap(1000, away))
+    assert q.tick(snap(1000 + HOLD_MAX, away)) is None  # army out: kept for the assault
+
+
+def test_steward_reports_a_reserve_drop(db):
+    # Live series_v20 game 5: the reserve drop had no 'vs' and the news line crashed execute.py.
+    from ra2tools.paradrop import HOLD_MAX, Paradrop
+    from ra2tools.steward import Steward
+    bridge = Drops()
+    st = Steward(db, bridge, "Russians", garrison=0)
+    st.paradrop = Paradrop(db, bridge)
+    objs = [obj(1, "NACNST", ME, 10, 10, 1000, "building"), obj(2, "APOC", ME, 12, 12, 800, "vehicle"),
+            obj(50, "GACNST", AI, 90, 90, 1000, "building"), obj(51, "GAPILL", AI, 88, 88, 400, "building")]
+    st.tick(snap(1000, objs))
+    st.tick(snap(1000 + HOLD_MAX, objs))
+    assert any("傘兵空降 reserve" in line for _, line in st.news)
+    assert st.paradrop.dropped["E2"] == 9

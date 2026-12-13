@@ -95,6 +95,60 @@ def sample_task(db: GameData, rng: random.Random, countries=None, cal: Calibrati
     return Task(country, targets, {"frames": wf, "spent": 1 - wf}, credits)
 
 
+# Live events the plain economy sim never has (2026-11-15, step 2 of the flexible-AI plan): the
+# model met them only live and did odd things there (series_v20: 7 war factories; it stopped
+# building conscripts once paradrops gave more than the target). Each episode draws a schedule:
+GIFT_EPISODES = 0.5     # paradrops: GIFT_UNITS every GIFT_EVERY frames from a random start
+GIFT_EVERY = 3600       # rulesmd ParaDrop RechargeTime=4 (minutes)
+GIFT_UNITS = {"Russians": ("E2", 9), "Americans": ("E1", 8)}  # SovParaDropInf / AmerParaDropInf
+LOSS_EPISODES = 0.4     # raids: 1-3 losses, each a power plant (if 2+) or 1-3 combat units
+LIVE_SCHEDULE = 0.6     # share of episodes with any of these (the rest stay as before)
+
+
+@dataclass
+class Disturbance:
+    """When gifts and losses happen in one episode, applied to env.state as frames pass."""
+    gift: tuple[str, int] | None = None
+    gift_at: float = float("inf")
+    losses: list = field(default_factory=list)  # frames
+    log: list = field(default_factory=list)     # (frame, what) applied
+
+    @classmethod
+    def draw(cls, rng: random.Random, country: str) -> "Disturbance":
+        d = cls()
+        if rng.random() >= LIVE_SCHEDULE:
+            return d
+        if country in GIFT_UNITS and rng.random() < GIFT_EPISODES:
+            d.gift, d.gift_at = GIFT_UNITS[country], rng.uniform(4000, 9000)
+        if rng.random() < LOSS_EPISODES:
+            d.losses = sorted(rng.uniform(6000, 20000) for _ in range(rng.randint(1, 3)))
+        return d
+
+    def apply(self, db: GameData, env: BuildEnv, rng: random.Random) -> bool:
+        """Apply what is due by env.state.frame; True if anything changed."""
+        s = env.state
+        before = len(self.log)
+        while self.gift and s.frame >= self.gift_at:
+            t, n = self.gift
+            s.owned[t] += n
+            self.log.append((self.gift_at, f"+{n} {t}"))
+            self.gift_at += GIFT_EVERY
+        while self.losses and s.frame >= self.losses[0]:
+            at = self.losses.pop(0)
+            power = env.sim.basics["power"]
+            units = [t for t, n in s.owned.items() if n > 0 and db.technos[t].kind != "building"
+                     and db.technos[t].combat_weapons and not db.technos[t].harvester]
+            if s.owned[power] >= 2 and (not units or rng.random() < 0.5):
+                s.owned[power] -= 1
+                self.log.append((at, f"-1 {power}"))
+            elif units:
+                t = rng.choice(units)
+                k = min(s.owned[t], rng.randint(1, 3))
+                s.owned[t] -= k
+                self.log.append((at, f"-{k} {t}"))
+        return len(self.log) != before
+
+
 @dataclass
 class Teacher:
     db: GameData
@@ -150,17 +204,26 @@ class Teacher:
 def episode(db: GameData, task: Task, cal: Calibration, vocab: list[str], rng: random.Random,
             explore: float = 0.15, max_frames: int = 27000,
             actor: Callable[[BuildEnv, Observation, int], int] | None = None,
-            max_decisions: int = 300) -> dict[str, np.ndarray]:
+            max_decisions: int = 300, disturb: bool = True) -> dict[str, np.ndarray]:
     """Play one game; return per-decision arrays (features, mask, teacher action, ...).
 
     `actor(env, obs, teacher_action)` picks the move actually played (default: the teacher's).
-    `max_decisions` stops a student stuck repeating the same mistake from flooding the data."""
+    `max_decisions` stops a student stuck repeating the same mistake from flooding the data.
+    `disturb`: live events (Disturbance) as the frames pass; the teacher replans from them.
+    They only change env.state between decisions, so the sim itself stays as it was."""
     cal = replace(cal, start_credits=task.start_credits)
     env = BuildEnv(db, task.country, task.targets, cal, vocab=vocab, max_frames=max_frames)
     teacher = Teacher(db, task, cal, seed=rng.randrange(1 << 30))
     rows: dict[str, list] = {k: [] for k in ("x", "mask", "action", "finish", "spent", "frame", "category")}
     obs = env.reset()
+    events = Disturbance.draw(rng, task.country) if disturb else Disturbance()
     while obs is not None:
+        if events.apply(db, env, rng):
+            if env.finished(env.state):
+                break  # a gift completed the targets
+            obs = env.redo(obs)  # the pending decision with the mask of the changed state
+            if obs is None:
+                break
         try:
             a, finish, spent = teacher.action(env, obs)
         except UnbuildableError:

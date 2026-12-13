@@ -1,7 +1,7 @@
 """Base upkeep in a live game, next to the build and the army controllers (execute.py).
 
-Repairs damaged buildings, sends engineers to capture tech oil derricks (then the tech airport,
-whose paratroopers otherwise go to the AI), puts idle harvesters back to work on the best ore
+Repairs damaged buildings, sends engineers to capture tech oil derricks and the tech airport
+(whose paratroopers otherwise go to the AI) nearest first (survey.py), puts idle harvesters back to work on the best ore
 field (gems first, `fields` from mapdata), and garrisons spare infantry in the civilian building
 nearest our base. All from the memory snapshot, every order through the bridge.
 
@@ -34,6 +34,12 @@ AIRPORTS = {"CAAIRP"}
 REPAIR_FIRST = ("cnst", "factory", "proc", "power", "barracks", "radar", "tech")
 REBUILD = ("power", "proc", "factory", "barracks", "radar", "tech")  # in this order
 REBUILD_START = 300  # frames a rebuild may wait to start (prerequisite lost too) before trying another
+# Power that survives losing its largest plant, once the build is done (user, 2026-11-14: two
+# nuclear plants so one blown up leaves the other). Live 8 of 20 games lost a power plant 1200-2800
+# frames after departure, while the factories fed the attack; at departure 4 Tesla reactors gave
+# 600 for 485 drain, so one lost slowed production to 80%. Built after departure, from the bank
+# ($12-26k then), so the army does not leave later. Best first: a nuclear reactor where it can be built.
+RESERVE_PLANTS = ("NANRCT", "NAPOWR")
 
 
 @dataclass
@@ -54,6 +60,12 @@ class Steward:
     placer: object = None           # BuildExecutor.placer for the rebuilt buildings (placement.Spreader)
     claimed: set = field(default_factory=set)
     log: list = field(default_factory=list)  # (frame, what, detail) for the run log
+    survey: object = None           # survey.Survey, the latest (once the AI's base is on the map)
+    survey_every: int = 600         # frames between surveys (survey.SURVEY_EVERY)
+    surveys: list = field(default_factory=list)  # Survey.as_log() of each, for the run log
+    news: list = field(default_factory=list)     # (frame, line) of changes since the last survey, to print
+    power_reserve: bool = True      # after the build, a plant so that losing the largest one keeps power
+    paradrop: object = None         # paradrop.Paradrop: fires our paratroopers where the battle sim says
     _repairing: dict = field(default_factory=dict)   # building -> (frame sent, health then)
     _capture: dict = field(default_factory=dict)     # engineer -> [target, frame, attempts]
     _harvest: dict = field(default_factory=dict)     # harvester -> [x, y, frame last moved, frame ordered]
@@ -89,8 +101,23 @@ class Steward:
         home = self._home(mine)
         if home is None:
             return
+        if self.survey is None or snap.frame - self.survey.frame >= self.survey_every:
+            from .survey import survey
+            s = survey(self.db, snap)
+            if s is not None and s.ai_homes:
+                self.news += [(snap.frame, "偵察：" + line) for line in s.changes(self.survey)]
+                self.survey = s
+                self.surveys.append(s.as_log())
         enemies = [o for o in snap.objects if o.owner != snap.player_index and o.on_map and o.health > 0
                    and o.owner not in self._neutral(snap)]
+        if self.paradrop is not None:
+            try:
+                drop = self.paradrop.tick(snap)
+            except Exception as e:  # an optional feature: its bug must not end the game (live series_v20 game 5)
+                self.news.append((snap.frame, f"傘兵出錯，停用：{type(e).__name__}: {e}"))
+                self.paradrop, drop = None, None
+            if drop is not None:
+                self.news.append((snap.frame, f"傘兵空降 {drop.kind} {drop.cell}（模擬得分 {drop.score:.0f}，對上 {drop.detail.get('vs') or '無'}）"))
         self._repair(snap, mine, enemies)
         self._engineers(snap, mine, home)
         self._harvesters(snap, mine)
@@ -129,8 +156,9 @@ class Steward:
 
     # ---------------------------------------------------------------- engineers
     def _capturable(self, snap: Snapshot, home) -> list[ObjectState]:
-        """Derricks first, then airports, nearest our base first; neutral ones, or the AI's
-        within half the capture range."""
+        """Derricks and airports, nearest our base first whatever their kind (survey.py: derricks
+        first sent an engineer 54 cells away while the AI took the airport 39 cells away); neutral
+        ones, or the AI's within half the capture range."""
         neutral = self._neutral(snap)
         out = []
         for o in snap.objects:
@@ -140,7 +168,7 @@ class Steward:
                 continue
             d = math.dist((o.x, o.y), home)
             if d <= (self.capture_range if o.owner in neutral else self.capture_range / 2):
-                out.append((0 if t.cash_amount else 1, d, o))
+                out.append((d, o.address, o))
         return [o for *_, o in sorted(out, key=lambda x: x[:2])]
 
     def _engineers(self, snap: Snapshot, mine: list[ObjectState], home) -> None:
@@ -252,6 +280,17 @@ class Steward:
                 self.log.append((snap.frame, "garrison", f"{o.type_id} -> {building.type_id}"))
 
     # ------------------------------------------------------------------- rebuild
+    def _reserve_plant(self, mine: list[ObjectState]) -> str | None:
+        """A power plant to build if losing our largest one would leave us under power."""
+        owned = Counter(o.type_id for o in mine if o.kind == "building")
+        power = lambda t: self.db.technos[t].power or 0
+        plants = [t for t in owned if power(t) > 0]
+        out = sum(power(t) * n for t, n in owned.items() if power(t) > 0)
+        drain = -sum(power(t) * n for t, n in owned.items() if power(t) < 0)
+        if not plants or out - max(map(power, plants)) >= drain:
+            return None
+        return next((t for t in RESERVE_PLANTS if self.db.can_build(t, self.country, owned)), None)
+
     def _rebuild(self, snap: Snapshot, mine: list[ObjectState]) -> None:
         basics = self.db.basics(self.country)
         keys = [basics[k] for k in REBUILD if k in basics]
@@ -281,6 +320,10 @@ class Steward:
         credits = snap.player.credits if snap.player else 0
         lost = next((t for t in keys if have[t] < self._peak[t]
                      and snap.frame - self._blocked.get(t, -10**9) > REBUILD_START), None)
+        if lost is None and self.power_reserve:
+            lost = self._reserve_plant(mine)
+            if lost is not None:
+                self.log.append((snap.frame, "power reserve", lost))
         if lost is None or credits < self.db.technos[lost].cost:
             return
         ex = BuildExecutor(self.db, [lost], self.commander, placer=self.placer)

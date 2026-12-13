@@ -108,6 +108,15 @@ class BuildEnv:
             self._chosen[cat] = self.db.technos[self.vocab[action - 1]]
         return self._advance()
 
+    def redo(self, obs: Observation) -> Observation | None:
+        """The pending decision again after env.state was changed from outside (teacher
+        Disturbance: a gift, a loss): its mask anew; with nothing legal left, the sim goes on."""
+        mask = self.legal(self.state, self._pending)
+        if not mask[1:].any():
+            return self.step(WAIT)
+        self._mask = mask
+        return Observation(self.state, self._pending, mask, self.targets)
+
     @property
     def done(self) -> bool:
         return self._pending is None
@@ -246,12 +255,16 @@ def state_from_snapshot(sim: EconomySim, snap) -> EconomyState:
             sim._add_gatherer(state, db.technos[tid], state.frame - 0.5 * _cycle(sim, db.technos[tid]))
     # An engineer is used up by its capture: count each derrick we hold as the engineer that took
     # it, or a target with engineers would be rebuilt forever (as in the sim, which keeps them).
+    # The tech airport too (survey.py sends one there): live series_v20 game 1 built a 4th
+    # engineer for a target of 3 once the airport was taken.
     taken = owned.get(sim.cal.derrick_type, 0)
+    airports = owned.get("CAAIRP", 0)
     if taken:
         state.derricks_sent = taken
+    if taken or airports:
         eng = next((t.id for t in db.technos.values() if t.engineer and sim.buildable(t.id)), None)
         if eng:
-            state.owned[eng] += taken
+            state.owned[eng] += taken + airports
     return state
 
 

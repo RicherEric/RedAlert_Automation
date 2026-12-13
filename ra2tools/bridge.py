@@ -118,6 +118,18 @@ class Bridge:
         """Centre our own view on a cell (display only; for recording videos)."""
         return self.send(f"CAMERA {round(cell[0])} {round(cell[1])}")
 
+    def supers(self) -> dict[str, tuple[bool, int]]:
+        """Our granted superweapons: type ID -> (charged, frames left to charge). Reads only."""
+        out = {}
+        for item in filter(None, self.send("SUPERS").split(";")):
+            sw, ready, left = item.rsplit(":", 2)
+            out[sw] = (ready == "1", int(left))
+        return out
+
+    def special(self, sw: str, cell: tuple[int, int]) -> str:
+        """Fire a charged superweapon of ours (e.g. the tech airport's ParaDropSpecial) at a cell."""
+        return self.send(f"SPECIAL {sw} {round(cell[0])} {round(cell[1])}")
+
     def place(self, type_id: str, cell: tuple[int, int] | None = None) -> tuple[int, int]:
         """Place a finished building; returns the cell used."""
         rest = self.send(f"PLACE {type_id}" + (f" {cell[0]} {cell[1]}" if cell else ""))

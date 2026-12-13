@@ -52,12 +52,17 @@ class Battle:
                units while their barracks / war factory / ... stands. Recorded attacks on the
                AI showed it replacing $1200-2700 of units within 2000 frames, which a timeline
                recorded while nobody attacked it never shows (2026-11-01)
+
+    Side A can be fed too: `a_spawns` [(frame, type)] are our reinforcements reaching the front
+    (execute.py sends the units made during the attack, 2026-11-14); our factories are at home,
+    out of this battle, so nothing here stops them.
     """
 
     def __init__(self, db: GameData, army_a: dict[str, int], army_b: dict[str, int],
                  cal: Calibration | None = None, distance: float = 12.0, spacing: float = 1.0,
                  spawns: list[tuple[float, str]] | None = None, rebuild: bool = False,
-                 b_damage: float = 1.0, replace_rate: float | None = None, base_spacing: float = 0.0):
+                 b_damage: float = 1.0, replace_rate: float | None = None, base_spacing: float = 0.0,
+                 a_spawns: list[tuple[float, str]] | None = None):
         self.cal = cal or Calibration()
         # Side B's damage multiplier: what the AI gains from fighting at home (focus fire on
         # whatever enters its base, units joining from the factories next door), fitted to
@@ -67,13 +72,17 @@ class Battle:
         # remade); buildings are rebuilt regardless.
         self.replace_rate = replace_rate
         spawns = sorted(spawns or [])
-        ids_a = [tid for tid, n in army_a.items() for _ in range(n)]
-        ids_b = [tid for tid, n in army_b.items() for _ in range(n)] + [t for _, t in spawns]
+        a_spawns = sorted(a_spawns or [])
+        start_a = [tid for tid, n in army_a.items() for _ in range(n)]
+        start_b = [tid for tid, n in army_b.items() for _ in range(n)]
+        ids_a = start_a + [t for _, t in a_spawns]
+        ids_b = start_b + [t for _, t in spawns]
         self.ids = ids_a + ids_b
         technos = [db.technos[t] for t in self.ids]
         n = len(technos)
         self.side = np.array([0] * len(ids_a) + [1] * len(ids_b))
-        self.spawn_at = np.array([0.0] * (n - len(spawns)) + [f for f, _ in spawns])
+        self.spawn_at = np.array([0.0] * len(start_a) + [f for f, _ in a_spawns]
+                                 + [0.0] * len(start_b) + [f for f, _ in spawns])
         self.building = np.array([t.kind == "building" for t in technos], bool)
         # Which factory category each unit needs standing to appear, and which each building is.
         self.needs = [t.category for t in technos]
@@ -201,7 +210,7 @@ class Battle:
                 b_makes = {self.makes[i] for i in np.nonzero(alive & self.building & (self.side == 1))[0]}
                 for i in np.nonzero(pending & (self.spawn_at <= frame))[0]:
                     pending[i] = False
-                    if self.needs[i] in b_makes:  # no factory left: the AI cannot make it
+                    if self.side[i] == 0 or self.needs[i] in b_makes:  # no factory left: the AI cannot make it
                         alive[i] = appeared[i] = True
                 for kind, queue in ruins.items():
                     if kind not in rebuilding and queue and kind in b_makes:

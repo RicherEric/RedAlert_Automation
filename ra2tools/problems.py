@@ -231,6 +231,14 @@ class VictoryProblem(MissionProblem):
     counterattack: bool = True     # its attack waves (Opponent.attacks) meet our army first
     storm: bool = True             # its Lightning Storm delays our build (VictoryProblem.stormed)
     chrono: bool = True            # its Chronosphere drops tanks next to our base (VictoryProblem.chronos)
+    # Our production during the attack (VictoryProblem.feed, 0: off). Live series_v19 game 3 made
+    # ~$11,900 of combat units in the ~6000 frames from departure to victory (~2 credits/frame),
+    # sent forward in FEED_BATCH lots. Each lightning storm after departure takes our largest power
+    # plant (user, 2026-11-14: two nuclear plants so one survives; live 8 of 20 games lost a plant
+    # after departure, the first 1200-2800 frames out): with output under drain the factories slow
+    # as in the game (GameData.low_power_*).
+    feed_rate: float = 0.0
+    feed_batch: float = 4000.0
     # Starting infantry the live Steward garrisons in the civilian building next to our ore field
     # and derrick (2026-11-06): away from the base, so not in the home guard here.
     garrison: int = 0
@@ -316,6 +324,53 @@ class VictoryProblem(MissionProblem):
                 g[t] -= k
                 left -= k
         return {t: n for t, n in g.items() if n}
+
+    def power_speed(self, owned: Counter) -> float:
+        """Production speed factor of our base: 1 with enough power, lower as in the game."""
+        out = sum(self.db.technos[t].power * n for t, n in owned.items() if self.db.technos[t].power > 0)
+        drain = -sum(self.db.technos[t].power * n for t, n in owned.items() if self.db.technos[t].power < 0)
+        if drain <= out:
+            return 1.0
+        speed = 1 - (1 - (out / drain if drain else 1.0)) * self.db.low_power_penalty
+        return min(self.db.max_low_power_speed, max(self.db.min_low_power_speed, speed))
+
+    def feed(self, army: dict[str, int], depart: float, arrive: float, opponent,
+             events: list | None, until: float) -> tuple[list[tuple[float, str]], list]:
+        """Our reinforcements during the attack as Battle a_spawns (frames after `arrive`): made
+        at feed_rate x power speed from `depart`, sent in feed_batch lots in the plan's mix, each
+        lot marching to the AI base. Storms after departure take the largest power plant.
+        Also returns [(frame, power speed)] when the speed changed."""
+        if self.feed_rate <= 0:
+            return [], []
+        owned = Counter(t for f, kind, t in (events or []) if kind == "done" and self.db.technos[t].kind == "building")
+        mix = [t for t, n in sorted(army.items()) for _ in range(n)
+               if self.db.technos[t].kind != "building" and self.db.technos[t].combat_weapons]
+        if not mix:
+            return [], []
+        storms = [f for f in (self.storms(opponent) if self.storm else []) if depart <= f < until]
+        speed, changes = self.power_speed(owned), []
+        out, bank, lot, k, frame, step = [], 0.0, [], 0, depart, 50.0
+        while frame < until:
+            while storms and storms[0] <= frame:
+                storms.pop(0)
+                plants = [t for t in owned if self.db.technos[t].power > 0 and owned[t]]
+                if plants:
+                    owned[max(plants, key=lambda t: self.db.technos[t].power)] -= 1
+                    speed = self.power_speed(owned)
+                    changes.append((frame, speed))
+            bank += self.feed_rate * speed * step
+            t = mix[k % len(mix)]
+            if bank >= self.db.technos[t].cost:
+                bank -= self.db.technos[t].cost
+                lot.append(t)
+                k += 1
+            if sum(self.db.technos[x].cost for x in lot) >= self.feed_batch:
+                at = frame + self.march_frames(dict(Counter(lot)), opponent) - arrive
+                if math.isfinite(at):
+                    out += [(max(at, 1.0), x) for x in lot]
+                lot = []
+            frame += step
+        return out, changes
 
     def march_frames(self, army: dict[str, int], opponent=None) -> float:
         speeds = [self.db.technos[t].speed * self.cal.speed_to_cells for t in army]
@@ -540,10 +595,11 @@ class VictoryProblem(MissionProblem):
         # gone from it: taking them off again (until 2026-11-09) halved the AI army we met late in the
         # game (series_v10: sim $5-11k at arrival, live $12-19k) and made late arrivals look like wins.
         enemy = {**Counter(units), **(Counter(buildings) + self.answered(opponent, arrive, air_at))}
+        fed, power = self.feed(start_army, depart, arrive, opponent, events, arrive + self.battle_frames)
         res = Battle(self.db, dict(army), enemy, self.cal, c.distance, c.spacing, base_spacing=c.base_spacing,
                      spawns=self.spawns(opponent, arrive, air_at), rebuild=self.rebuild,
-                     b_damage=c.b_damage, replace_rate=getattr(opponent, "replace_rate", None)).run(
-            c.dt, self.battle_frames, c.crush, c.kite, c.focus)
+                     b_damage=c.b_damage, replace_rate=getattr(opponent, "replace_rate", None),
+                     a_spawns=fed).run(c.dt, self.battle_frames, c.crush, c.kite, c.focus)
         won = res.winner == "A"
         lost_home = None
         end = arrive + res.frames
@@ -566,7 +622,8 @@ class VictoryProblem(MissionProblem):
                 "battle_frames": res.frames, "storms": storms, "ready_frame": finish,
                 "victory_frame": arrive + res.frames if won else None,
                 "a_left": res.a_value_left * kept, "b_left": res.b_value_left,
-                "survivors": res.a_survivors, "waves_met": sum(away.values()), "base_lost": lost_home}
+                "survivors": res.a_survivors, "waves_met": sum(away.values()), "base_lost": lost_home,
+                "fed": len([f for f, _ in fed if f <= res.frames]), "power": power}
 
     def evaluate(self, genome: tuple) -> Evaluation:
         built = self.army(genome)

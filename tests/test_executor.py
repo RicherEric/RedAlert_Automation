@@ -415,3 +415,53 @@ def test_spread_cells_keep_two_free_cells(db):
     rects = [(64, 19, 4, 4), (62, 17, 3, 2)]
     assert cells and min(_gap((*cells[0], 2, 2), r) for r in rects) == 2
     assert sp(snap, "NAREFN") == [] and sp(snap, "NALASR") == []  # by the ore / facing the enemy
+
+
+def test_paradropped_units_count_toward_the_build(db):
+    # Live series_v20 game 3: drops gave 14 conscripts, 6 of 7 were built, the 12 we started
+    # with are taken off what stands: the stage never ended.
+    from collections import Counter
+    from ra2tools.env import BuildEnv
+    from ra2tools.live_policy import PolicyExecutor
+    from ra2tools.params import Calibration
+    env = BuildEnv(db, "Russians", {"E2": 7}, Calibration().as_bot())
+    game = ToyGame(db)
+    game.objects = [("NACNST", True), ("NAHAND", True)] + [("E2", True)] * 14
+    ex = PolicyExecutor(db, [], game, env=env, army=Counter({"E2": 12}))
+    ex.deploy_frame = 0
+    ex._snap = game.snapshot()
+    ex.events = [(i, "done", "E2") for i in range(6)]
+    assert not ex.done
+    ex.gifts = Counter({"E2": 9})
+    assert ex.done
+
+
+def test_safety_net_ends_a_stalled_stage_but_not_with_a_small_army(db):
+    from ra2tools.env import BuildEnv
+    from ra2tools.live_policy import PolicyExecutor
+    from ra2tools.params import Calibration
+    env = BuildEnv(db, "Russians", {"E2": 2, "SENGINEER": 4}, Calibration().as_bot())
+    game = ToyGame(db)
+    game.objects = [("NACNST", True), ("NAHAND", True)]
+    ex = PolicyExecutor(db, [], game, env=env, then={"E2": 2, "SENGINEER": 4, "HTNK": 10})
+    ex.deploy_frame = 0
+    ex.events = [(10, "done", "E2"), (20, "done", "E2")] + [(30 + i, "done", "SENGINEER") for i in range(3)]
+
+    def at(frame):
+        s = game.snapshot()
+        s.frame = frame
+        ex._snap = s
+        ex._watch(s)
+        return ex.done
+
+    assert not at(100)
+    assert not at(100 + ex.stall_frames - 1)
+    assert not at(100 + ex.stall_frames) and ex.then is None  # 4th engineer never came: next stage
+    assert ex.targets["HTNK"] == 10
+    t = 100 + 2 * ex.stall_frames + 10
+    assert not at(t - ex.stall_frames) and not at(t)  # no tanks at all: report, do not send it
+    assert "不強制出發" in ex.forced[-1][2]
+    ex.events += [(t, "done", "HTNK")] * 9
+    t2 = t + 1
+    assert not at(t2) and at(t2 + ex.stall_frames)  # 9 of 10 tanks: forced, the army leaves
+    assert ex.done

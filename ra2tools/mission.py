@@ -143,6 +143,7 @@ def victory_problem(db: GameData, cfg: dict, cal: Calibration, opponents, model:
         rebuild=v.get("rebuild", True), counterattack=v.get("counterattack", True),
         early=list(v.get("early", [])), max_early=v.get("max_early", 6), robust=v.get("robust", False),
         storm=v.get("storm", True), chrono=v.get("chrono", True), garrison=v.get("garrison", 0),
+        feed_rate=v.get("feed_rate", 0.0), feed_batch=v.get("feed_batch", 4000.0),
         deadline_frames=v.get("deadline_frames"),
         min_win_rate=v.get("min_win_rate"), min_left=v.get("min_left", 0.0), fail_frames=v.get("fail_frames"),
     )

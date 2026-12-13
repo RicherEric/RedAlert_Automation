@@ -20,6 +20,8 @@
 //   ENTER <unit> <target> [d|t|td]   -> enter a transport / building (Mission::Enter)
 //       d|t|td: the object goes in the event's destination (default, as a click does), target or both
 //   HARVEST <unit> [x y] -> harvester back to work, on the ore/gem cell if given
+//   SUPERS               -> our superweapons: OK <TypeID>:<ready 0|1>:<frames to charge>;... (sends no event)
+//   SPECIAL <TypeID> <x> <y> -> fire our superweapon at a cell (like clicking it on the map), if ready
 //   <unit> is a memory address ("0x1234abcd", as monitor.py reports) or a type ID (first owned one)
 //
 // Safety: commands are refused in Internet games; the socket only listens on localhost.
@@ -36,6 +38,8 @@
 #include <MapClass.h>
 #include <TacticalClass.h>
 #include <SessionClass.h>
+#include <SuperClass.h>
+#include <SuperWeaponTypeClass.h>
 #include <TechnoClass.h>
 #include <TechnoTypeClass.h>
 
@@ -325,6 +329,51 @@ std::string CmdCamera(std::istringstream& args) {
 	return Fmt("OK camera %d %d", x, y);
 }
 
+// Our superweapons (granted ones): ID, charged, frames left to charge. Reads only.
+std::string CmdSupers(HouseClass* house) {
+	std::string out = "OK";
+	const char* sep = " ";
+	for (int i = 0; i < house->Supers.Count; ++i) {
+		SuperClass* sw = house->Supers.Items[i];
+		if (!sw || !sw->Type || !sw->IsPresent) {
+			continue;
+		}
+		out += Fmt("%s%s:%d:%d", sep, sw->Type->ID, sw->IsReady ? 1 : 0, sw->IsReady ? 0 : sw->RechargeTimer.GetTimeLeft());
+		sep = ";";
+	}
+	return out;
+}
+
+// Fire a charged superweapon of ours at a cell: the SpecialPlace event a click on the map sends.
+std::string CmdSpecial(HouseClass* house, const std::string& id, std::istringstream& args) {
+	int x, y;
+	if (!(args >> x >> y)) {
+		return "ERR usage: SPECIAL <TypeID> <x> <y>";
+	}
+	for (int i = 0; i < house->Supers.Count; ++i) {
+		SuperClass* sw = house->Supers.Items[i];
+		if (!sw || !sw->Type || _stricmp(sw->Type->ID, id.c_str()) != 0) {
+			continue;
+		}
+		if (!sw->IsPresent) {
+			return "ERR not granted " + id;
+		}
+		if (!sw->IsReady) {
+			return "ERR not ready " + id;
+		}
+		CellStruct cell { static_cast<short>(x), static_cast<short>(y) };
+		if (!MapClass::Instance.TryGetCellAt(cell)) {
+			return Fmt("ERR no cell %d %d", x, y);
+		}
+		EventClass ev(house->ArrayIndex, EventType::SpecialPlace, i, cell);
+		if (!EventClass::OutList.Add(ev)) {
+			return "ERR event queue full";
+		}
+		return Fmt("OK special %s %d %d", sw->Type->ID, x, y);
+	}
+	return "ERR no superweapon " + id;
+}
+
 std::string Execute(const std::string& line) {
 	std::istringstream in(line);
 	std::string cmd, id;
@@ -340,7 +389,8 @@ std::string Execute(const std::string& line) {
 		}
 		return CmdCamera(in);
 	}
-	static const char* const known[] = { "PRODUCE", "ABANDON", "PLACE", "DEPLOY", "MOVE", "ATTACK", "REPAIR", "CAPTURE", "ENTER", "HARVEST" };
+	static const char* const known[] = { "PRODUCE", "ABANDON", "PLACE", "DEPLOY", "MOVE", "ATTACK", "REPAIR", "CAPTURE", "ENTER", "HARVEST",
+		"SUPERS", "SPECIAL" };
 	if (std::none_of(std::begin(known), std::end(known), [&](const char* k) { return cmd == k; })) {
 		return "ERR unknown command " + cmd;
 	}
@@ -350,6 +400,9 @@ std::string Execute(const std::string& line) {
 	HouseClass* house = HouseClass::CurrentPlayer;
 	if (!house) {
 		return "ERR not in a game";
+	}
+	if (cmd == "SUPERS") {
+		return CmdSupers(house);
 	}
 	if (!(in >> id)) {
 		return "ERR usage: " + cmd + " <TypeID|unit>";
@@ -366,6 +419,9 @@ std::string Execute(const std::string& line) {
 		if (cmd == "ENTER") return CmdEnter(house, unit, in, Mission::Enter, "enter");
 		if (cmd == "HARVEST") return CmdHarvest(house, unit, in);
 		return cmd == "DEPLOY" ? CmdDeploy(house, unit) : CmdMove(house, unit, in);
+	}
+	if (cmd == "SPECIAL") {
+		return CmdSpecial(house, id, in);
 	}
 	TechnoTypeClass* type = TechnoTypeClass::Find(id.c_str());
 	if (!type) {

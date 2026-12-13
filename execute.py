@@ -108,6 +108,11 @@ _camera_at = {"frame": -10**9}
 RECALL_SHARE = 0.25  # an AI wave worth this share of our army calls it back while gathering
 WAVE_LOST = 0.15  # the attacking army down to this share of its value: the wave is lost, rebuild
 NEXT_WAVE = 0.7   # the next wave leaves at this share of the first one's value (or once broke at 0.3)
+# While a wave attacks, the bank keeps buying the plan's units (Rebuilder, to the plan's counts);
+# what comes out waits at home until it is worth FEED_BATCH, then goes to the front together.
+# Live series_v19 game 2 the factories sat idle from the departure to the win while the bank
+# went from $12k to $26k.
+FEED_BATCH = 4000
 REGROUP_MAX = 6000  # frames: then it leaves at 0.3 too (the plan's tech may be gone, so the rest never comes)
 # The AI's Chronosphere drops 4-6 tanks next to our base 10-15k frames after it stands (median
 # 13000, series_v4-v7): from CHRONO_ALERT after first seeing it, the reinforcements are bought to
@@ -134,6 +139,45 @@ def follow_camera(bridge, a, snap, every: int = 15) -> None:
     _camera_at["frame"] = snap.frame
 
 
+SIEGE_MOVED = 8.0  # cells the focus-fire spot must move before the strategy is printed again
+STRATEGIES: list = []  # every strategy computed from a survey (survey.strategy), for the run log
+
+
+def scout(steward, snap, ex, plan: dict) -> None:
+    """After a new survey (Steward, every survey_every frames): print what changed, recompute the
+    strategy (survey.strategy) and print it when it changed; more engineers if it wants them."""
+    from ra2tools.survey import strategy, strategy_lines
+    for frame, line in steward.news:
+        print(f"  {frame:>6} 幀  {line}")
+    steward.news.clear()
+    s = steward.survey
+    if s is None or s.frame != snap.frame:
+        return
+    st = strategy(steward.db, snap, s, plan, next(iter(s.ai_homes)), steward.capture_range)
+    last = STRATEGIES[-1] if STRATEGIES else None
+    if last is None:
+        print("\n".join(s.lines()))
+    printed = next((x for x in reversed(STRATEGIES) if x.get("printed")), None)
+    cell = lambda x: x["siege"]["cell"] if x["siege"] else None
+    moved = printed is not None and (cell(printed) is None) != (cell(st) is None) or (
+        printed is not None and cell(st) is not None and math.dist(cell(printed), cell(st)) >= SIEGE_MOVED)
+    if printed is None or (printed["engineers"], printed["capture"]) != (st["engineers"], st["capture"]) or moved:
+        st["printed"] = True
+        print("\n".join(strategy_lines(st)))
+    STRATEGIES.append(st)
+    # More engineers than the plan has: add them to the build (the current stage and the next), from
+    # the first strategy only. Live series_v20 game 2 a later survey saw a 4th site ours for a moment
+    # (the AI's derrick), raised the target to 4 after the 3 engineers were used up, the early stage
+    # could never finish, and the build policy built 7 war factories and no Apocalypse.
+    eng = next((t for t in ("SENGINEER", "ENGINEER", "YENGINEER") if t in plan), None)
+    if eng and ex is not None and not ex.done and last is None and st["engineers"] > plan[eng]:
+        print(f"  {snap.frame:>6} 幀  戰略：工程師 {plan[eng]} → {st['engineers']} 個")
+        for d in (ex.env.targets, ex.then):
+            if d is not None and eng in d and d[eng] < st["engineers"]:
+                d[eng] = st["engineers"]
+        plan[eng] = st["engineers"]
+
+
 def run_attack(args, db, gm, bridge, ex, end, hold: int = 0, guard: frozenset = frozenset(),
                steward=None, reinforcer=None, rebuilder=None) -> dict:
     """After the build: every combat unit (the free starting ones too) attacks until the AI is out.
@@ -147,7 +191,17 @@ def run_attack(args, db, gm, bridge, ex, end, hold: int = 0, guard: frozenset = 
     snap = gm.snapshot()
     enemy = next(h.index for h in snap.houses if h.index != snap.player_index
                  and h.country not in ("Neutral", "Special") and not h.defeated)
-    a = Assault(db, bridge, enemy, exclude=guard)
+    worker = None
+    if args.tactics != "rule":  # the tactic planner (ra2tools/live_tactics.py), in its own process
+        from ra2tools.live_tactics import PlannedAssault, PlannerWorker
+        worker = PlannerWorker(snap.player.country if snap.player else "Russians", mode=args.tactics)
+        print(f"\n戰術：規劃器（{args.tactics}）")
+
+    def new_assault():
+        if worker is None:
+            return Assault(db, bridge, enemy, exclude=guard)
+        return PlannedAssault(db, bridge, enemy, exclude=guard, worker=worker)
+    a = new_assault()
     defence = Defence(db, bridge, enemy)  # everyone defends until the attack starts
     home = Defence(db, bridge, enemy, only=guard)  # then the guard alone (and the reinforcements)
     claimed = lambda: steward.claimed if steward else set()
@@ -165,6 +219,8 @@ def run_attack(args, db, gm, bridge, ex, end, hold: int = 0, guard: frozenset = 
     first_value = wave_value = None  # army value as the first / the current wave attacked
     regroup = False
     chrono_seen = None  # frame we first saw the AI's Chronosphere
+    known: set = set()   # our combat units seen so far
+    fresh: set = set()   # made during the attack, waiting at home for a batch (FEED_BATCH)
     while time.monotonic() < end:
         snap = gm.snapshot()
         if not snap.houses:  # the match is over (score screen or exit): no house data left
@@ -179,6 +235,19 @@ def run_attack(args, db, gm, bridge, ex, end, hold: int = 0, guard: frozenset = 
             break
         a.skip = defence.skip = claimed() | kept()
         home.skip, home.extra = claimed(), kept()
+        if rebuilder:
+            mine = Assault(db, None, enemy).army(snap)
+            if a.attack_started is not None and not regroup:
+                fresh |= {o.address for o in mine if o.address not in known} - a.skip
+            known |= {o.address for o in mine}
+            waiting = [o for o in mine if o.address in fresh and o.address not in kept()]
+            fresh = {o.address for o in waiting}
+            if fresh and value(waiting) >= FEED_BATCH:
+                print(f"  {snap.frame:>6} 幀  補上前線：{dict(Counter(o.type_id for o in waiting))}")
+                log.setdefault("fed", []).append((snap.frame, dict(Counter(o.type_id for o in waiting))))
+                fresh = set()
+            a.skip = a.skip | fresh
+            home.extra = home.extra | fresh
         if a.attack_started is not None:
             # Raiders at home (paratroopers on the buildings) are fought by everything still near
             # it, units on their way to the front included: live 2026-11-07 (game 8) the tanks
@@ -204,6 +273,13 @@ def run_attack(args, db, gm, bridge, ex, end, hold: int = 0, guard: frozenset = 
                                                 and math.dist((o.x, o.y), centre) <= home.radius))
         if steward:
             steward.tick(snap)
+            for frame, line in steward.news:
+                print(f"  {frame:>6} 幀  {line}")
+            steward.news.clear()
+        if a.siege_log and not log.get("siege"):
+            g = log["siege"] = {**a.siege_log, "frame": snap.frame}
+            print(f"  {snap.frame:>6} 幀  集火點 {g['cell']}：射程 {g['reach']:.1f} 格內 {g['hits']}，"
+                  f"暴露於 {g['covered_by'] or '無'}")
         if reinforcer and (a.attack_started is not None or (regroup and raid)):
             reinforcer.tick(snap)
         threats = defence.threats(snap) if a.attack_started is None else []
@@ -225,12 +301,16 @@ def run_attack(args, db, gm, bridge, ex, end, hold: int = 0, guard: frozenset = 
                   f"回家用 ${snap.player.credits} 重新組軍")
             log["waves"].append({"lost": snap.frame, "credits": snap.player.credits})
             orders, order_log, move_log = a.orders, a.order_log, a.move_log
-            a = Assault(db, bridge, enemy, exclude=guard)
+            plan_log = getattr(a, "plan_log", None)
+            a = new_assault()
             a.orders, a.order_log, a.move_log = orders, order_log, move_log
+            if plan_log is not None:
+                a.plan_log = plan_log
             a.skip = claimed()
             if reinforcer and not alert:
                 reinforcer.units.clear()  # what it kept home joins the next wave (unless a drop is due)
             regroup, wave_value = True, None
+            fresh = set()  # they join the next wave
         if regroup:
             ready = a.army(snap)
             have = Counter(o.type_id for o in ready)
@@ -244,6 +324,9 @@ def run_attack(args, db, gm, bridge, ex, end, hold: int = 0, guard: frozenset = 
                 if reinforcer and not alert:
                     reinforcer.units.clear()  # its raid defenders join the next wave
                 rebuilder.tick(snap, have)
+        elif rebuilder and a.attack_started is not None and not (reinforcer and (raid or reinforcer._queued)):
+            # Losses replaced while the wave fights (FEED_BATCH); the Reinforcer's picks come first.
+            rebuilder.tick(snap, Counter(o.type_id for o in Assault(db, None, enemy).army(snap)))
         if a.attack_started is None and (snap.frame < hold_until or threats or regroup):
             defence.tick(snap)  # also keeps the yard guard and walks strays home
             if a.stage_started is not None:  # gathering starts over once the wave is beaten
@@ -261,8 +344,11 @@ def run_attack(args, db, gm, bridge, ex, end, hold: int = 0, guard: frozenset = 
             if a.opening:
                 o = a.opening
                 why = "兵力夠了" if o["reason"] == "ratio" else "等太久"
-                print(f"  {snap.frame:>6} 幀  出手時機：我方 ${o['ours']:.0f} / AI 留守 ${o['ai_home']:.0f}"
-                      f" = {o['ratio']}，等了 {o['waited']} 幀（{why}）")
+                if o["reason"] == "gather_max":
+                    print(f"  {snap.frame:>6} 幀  集結超過 {a.gather_max} 幀，現在就打")
+                else:
+                    print(f"  {snap.frame:>6} 幀  出手時機：我方 ${o['ours']:.0f} / AI 留守 ${o['ai_home']:.0f}"
+                          f" = {o['ratio']}，等了 {o['waited']} 幀（{why}）")
             log.setdefault("gathered", snap.frame)
             log.setdefault("openings", []).append(a.opening)
             wave_value = value(a.army(snap))
@@ -278,6 +364,9 @@ def run_attack(args, db, gm, bridge, ex, end, hold: int = 0, guard: frozenset = 
     log["survivors"] = dict(Counter(o.type_id for o in a.army(snap)))
     log["orders"] = a.orders
     log["order_log"] = a.order_log
+    if worker is not None:
+        log["plan_log"] = a.plan_log
+        worker.close()
     # Every MOVE and its bridge result (series_v11 game 1: vehicles ignored the gather for 3800
     # frames with no trace of why); errors also summed up for a quick look.
     # who gave the order: the assault, the all-army defence before it, or the home guard after
@@ -350,6 +439,10 @@ def run_policy(args, cfg, db) -> None:
             vcfg = cfg.get("victory", {})
             steward = Steward(db, bridge, country, fields=load_fields(),
                               garrison=vcfg.get("garrison", 0) if args.attack or args.defend else 0, placer=spreader)
+            if args.paradrop:
+                from ra2tools.paradrop import Paradrop
+                steward.paradrop = Paradrop(db, bridge)
+            steward.power_reserve = args.power_reserve
             combat = CombatSettings(**{**cfg.get("combat", {}), **vcfg.get("combat", {})})
             counters = sorted({t for t in [*targets, *early, *ADAPT_UNITS] if t in policy.vocab
                                and db.technos[t].kind != "building" and db.technos[t].combat_weapons})
@@ -367,10 +460,19 @@ def run_policy(args, cfg, db) -> None:
                 defence.skip = steward.claimed
             ex.hidden = steward.inside  # else the build policy rebuilds the garrisoned conscripts
             under_attack = False
+            forced_seen = 0
             while not ex.done and time.monotonic() < end:
                 snap = gm.snapshot()
                 ex.tick(snap)
                 steward.tick(snap)
+                if steward.paradrop is not None:
+                    ex.gifts = steward.paradrop.dropped
+                if args.scout:
+                    try:
+                        scout(steward, snap, ex, total)
+                    except Exception as e:  # optional: a bug in it must not end the game
+                        print(f"  {snap.frame:>6} 幀  偵察戰略出錯，停用：{type(e).__name__}: {e}")
+                        args.scout = False
                 if args.adapt and defence is not None and snap.frame - adapt_at >= ADAPT_EVERY \
                         and adapt_spent < args.adapt:
                     # What the AI fields now vs the army we are building: add counters while it loses.
@@ -389,7 +491,7 @@ def run_policy(args, cfg, db) -> None:
                     threats = defence.threats(snap)
                     if bool(threats) != under_attack:
                         under_attack = bool(threats)
-                        print(f"  {snap.frame:>6} 幀  " + (f"AI 進攻基地（{len(threats)} 個單位），全軍防守"
+                        print(f"  {snap.frame:>6} 幀  " + (f"AI 進攻基地（{len(threats)} 個單位），派兵防守"
                                                          if under_attack else "擊退進攻"))
                     defence.tick(snap)
                 if snap.player and snap.player.defeated:
@@ -399,6 +501,9 @@ def run_policy(args, cfg, db) -> None:
                     credits = gm.snapshot(with_objects=False).player.credits
                     print(f"  {frame:>6} 幀  {kind:<6} {label(db, tid)}  ${credits}")
                 reported = len(ex.events)
+                for frame, stage, why in ex.forced[forced_seen:]:
+                    print(f"  {frame:>6} 幀  安全網：強制結束建造階段 {stage}（{why}）")
+                forced_seen = len(ex.forced)
                 time.sleep(args.interval)
             if args.attack and ex.done:
                 hold = 0
@@ -425,7 +530,7 @@ def run_policy(args, cfg, db) -> None:
                     threats = defence.threats(snap)
                     if bool(threats) != under_attack:
                         under_attack = bool(threats)
-                        print(f"  {snap.frame:>6} 幀  " + (f"AI 進攻基地（{len(threats)} 個單位），全軍防守"
+                        print(f"  {snap.frame:>6} 幀  " + (f"AI 進攻基地（{len(threats)} 個單位），派兵防守"
                                                          if under_attack else "擊退進攻"))
                     defence.tick(snap)
                     steward.tick(snap)
@@ -453,6 +558,8 @@ def run_policy(args, cfg, db) -> None:
                                "finished": ex.done, "spent": ex.spent,
                                "victory_predicted": victory, "attack": attack_log if args.attack and ex.done else None,
                                "steward": steward.log, "adapted": adapted,
+                               "surveys": steward.surveys, "strategies": STRATEGIES,
+                               "paradrops": steward.paradrop.log if steward.paradrop else [],
                                "reinforced": reinforcer.log if reinforcer else []},
                               ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"記錄已存到 {log}")
@@ -471,12 +578,20 @@ def main() -> None:
     ap.add_argument("--attack", action="store_true", help="--targets：蓋完後全軍進攻，直到擊敗 AI（破關）")
     ap.add_argument("--defend", action="store_true", help="--targets：蓋完後只守家到 --timeout（觀察局，給 opponent.py quantile）")
     ap.add_argument("--camera", action="store_true", help="--attack：鏡頭跟著部隊（錄影用）")
+    ap.add_argument("--tactics", choices=("rule", "order", "planner", "squads"), default="rule",
+                    help="--attack：進攻時怎麼選目標。rule 固定優先順序；order 用模擬器每 30 秒挑攻擊順序；"
+                         "planner/squads 每 5 秒挑一群打（舊版）。見 ra2tools/live_tactics.py")
     ap.add_argument("--adapt", type=float, default=5000,
                     help="--targets：依看到的 AI 部隊追加剋制兵種，最多花這麼多（0 = 不追加）")
     ap.add_argument("--no-reinforce", dest="reinforce", action="store_false",
                     help="--attack：出發後用多的錢蓋剋制兵種留在家守（這個選項關掉）")
     ap.add_argument("--no-waves", dest="waves", action="store_false",
                     help="--attack：這一波打輸後回家用存款照方案重新組軍、再打下一波（這個選項關掉）")
+    ap.add_argument("--no-scout", dest="scout", action="store_false",
+                    help="--targets：不依偵察調整工程師數量（偵察本身照跑、照印）")
+    ap.add_argument("--no-paradrop", dest="paradrop", action="store_false", help="--targets：不放傘兵")
+    ap.add_argument("--no-power-reserve", dest="power_reserve", action="store_false",
+                    help="--targets：蓋完後不補備用電廠")
     ap.add_argument("--opponent", default=str(ROOT / "calibration" / "opponents" / "easy_americans_firestorm.json"),
                     help="--attack 的預測用：AI 隨時間的部隊與建築（opponent.py extract）")
     ap.add_argument("--scenario", default=str(ROOT / "scenarios" / "soviet_vs_allied.toml"))
@@ -548,7 +663,7 @@ def main() -> None:
     log.parent.mkdir(exist_ok=True)
     log.write_text(json.dumps({"country": country, "sequence": seq, "targets": targets,
                                "deploy_frame": offset, "predicted": predicted.events,
-                               "actual": ex.events, "rows": rows, "finished": finished,
+                               "actual": ex.events, "rows": rows, "finished": finished, "forced": getattr(ex, "forced", []),
                                "measured": measured},
                               ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"記錄已存到 {log}")
