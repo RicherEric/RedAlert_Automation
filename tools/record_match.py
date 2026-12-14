@@ -1,6 +1,8 @@
 """Record one automated skirmish to video: launch (menus clicked by autostart), build, attack.
 
     .venv\\Scripts\\python.exe tools\\record_match.py --ai easy --targets E2=20 SHK=2 --out thesis\\videos\\raw
+    .venv\\Scripts\\python.exe tools\\record_match.py --ai hard --tactics order --timeout 2800 --out thesis\\videos\\raw_hard_v22 \\
+        --targets APOC=12 BORIS=1 E2=3 FLAKT=2 HTK=10 HTNK=4 SHK=1 V3=7 --early HARV=2 SENGINEER=2 NAINDP=1
 
 Writes <out>.mp4 (the 800x600 game image, captured from the desktop with ffmpeg gdigrab, so the
 game window must stay uncovered), <out>.jsonl (monitor.py object log), <out>_execute.json and
@@ -19,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from ra2tools import launcher as L  # noqa: E402
+from live_series import idle_seconds  # noqa: E402
 
 PY = str(ROOT / ".venv" / "Scripts" / "python.exe")
 
@@ -29,12 +32,22 @@ def main() -> None:
     ap.add_argument("--ai", default="easy")
     ap.add_argument("--targets", nargs="+", required=True)
     ap.add_argument("--opponent", default=None)
+    ap.add_argument("--early", nargs="*", default=[])
+    ap.add_argument("--tactics", default=None, help="execute.py --tactics (hard: order, as in live_series)")
+    ap.add_argument("--scenario", default=None, help="hard: scenarios/soviet_vs_hard_quantile.toml, as in live_series")
+    ap.add_argument("--idle", type=float, default=120, help="使用者閒置幾秒才開局（開局會動到滑鼠）")
     ap.add_argument("--out", required=True)
     ap.add_argument("--timeout", type=int, default=900)
     args = ap.parse_args()
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    opponent = args.opponent or str(ROOT / "calibration" / "opponents" / f"{args.ai}_americans_firestorm.json")
+    hard = args.ai == "hard"
+    opponent = args.opponent or str(ROOT / "calibration" / "opponents" /
+                                    ("hard_q80.json" if hard else f"{args.ai}_americans_firestorm.json"))
+    scenario = args.scenario or ("scenarios/soviet_vs_hard_quantile.toml" if hard else None)
+    print(f"等使用者閒置 {args.idle:.0f} 秒再開局…")
+    while idle_seconds() < args.idle:
+        time.sleep(5)
 
     start = subprocess.Popen([PY, "autostart.py", "start", "--menu", "--ai", args.ai], cwd=ROOT)
     hwnd = None
@@ -63,11 +76,15 @@ def main() -> None:
     mon = subprocess.Popen([PY, "monitor.py", "watch", "--log-objects", "--quiet", "--duration", str(args.timeout + 60),
                             "--log", str(out.with_suffix(".jsonl"))], cwd=ROOT)
     ex = subprocess.run([PY, "execute.py", "--attack", "--camera", "--targets", *args.targets,
+                         *(["--early", *args.early] if args.early else []),
+                         *(["--tactics", args.tactics] if args.tactics else []),
+                         *(["--scenario", scenario] if scenario else []),
                          "--opponent", opponent, "--timeout", str(args.timeout),
                          "--log", str(out.parent / (out.name + "_execute.json"))], cwd=ROOT)
     time.sleep(3)  # a moment of the end screen
     ff.communicate(b"q", timeout=60)
     mon.terminate()
+    subprocess.run([PY, "autostart.py", "stop"], cwd=ROOT)  # close the game, restore RA2MD.INI
     (out.with_suffix(".json")).write_text(json.dumps({"capture_start": t0, "window": [left, top, rw, rh],
                                                       "execute_rc": ex.returncode}), encoding="utf-8")
     print("錄影結束")
