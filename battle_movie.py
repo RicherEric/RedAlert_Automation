@@ -56,6 +56,7 @@ def main() -> None:
     ap.add_argument("--fps", type=int, default=20, help="video frames per second")
     ap.add_argument("--execute", help="execute.py --log JSON, for the phase labels")
     ap.add_argument("--title", default="")
+    ap.add_argument("--max-half", type=float, default=22.0, help="camera: at most this many cells from centre to top")
     ap.add_argument("-o", "--out", default="battle.mp4")
     args = ap.parse_args()
 
@@ -95,8 +96,14 @@ def main() -> None:
     aspect = (0.6 * 12.8) / (0.92 * 7.2)  # width / height of the map axes
     cam = {"c": None, "h": None}
 
+    home = [(o["x"], o["y"]) for o in recs[0]["objects"] if o["owner"] == me and o["kind"] == "building"]
+    my_base = (sum(p[0] for p in home) / len(home), sum(p[1] for p in home) / len(home)) if home else None
+
     def camera(objs):
-        army = [(o["x"], o["y"]) for o in objs if o["owner"] == me and kind_of(o) == "unit"]
+        # Units left at home (defenders, late reinforcements) would pull the view out to the whole
+        # map and shrink the fight to dots (2026-12-14, raw_hard_v22_wide): follow the ones out.
+        army = [(o["x"], o["y"]) for o in objs if o["owner"] == me and kind_of(o) == "unit"
+                and not (my_base and math.dist((o["x"], o["y"]), my_base) < 20)]
         pts = army or [ai_base]
         med = lambda v: sorted(v)[len(v) // 2]
         cx, cy = med([p[0] for p in pts]), med([p[1] for p in pts])
@@ -105,7 +112,7 @@ def main() -> None:
         reach = need[min(len(need) - 1, int(len(need) * 0.75))]
         if army and math.dist((cx, cy), ai_base) < 30:  # at the base: keep its centre in view
             reach = max(reach, max(abs(ai_base[0] - cx) / aspect, abs(ai_base[1] - cy)))
-        half = max(8.0, reach + 4)
+        half = min(max(8.0, reach + 4), args.max_half)
         if cam["c"] is None:
             cam["c"], cam["h"] = (cx, cy), half
         k = 0.12
