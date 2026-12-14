@@ -76,6 +76,20 @@ def game_resolution(game_dir: Path = DEFAULT_GAME_DIR) -> tuple[int, int]:
     return w, h
 
 
+def shown_resolution(hwnd: int | None = None) -> tuple[int, int]:
+    """The size of the image the game shows now. Windowed at a larger ScreenWidth/Height, the menus
+    still run in an 800x600 window and only the battle switches up (2026-12-14, 1600x900: menu
+    clicks aimed for 1600x900 missed the 806x629 menu window)."""
+    rw, rh = game_resolution()
+    hwnd = hwnd or game_window()
+    if hwnd and (rw, rh) != (800, 600):
+        r = wintypes.RECT()
+        user32.GetWindowRect(hwnd, ctypes.byref(r))
+        if r.right - r.left < rw or r.bottom - r.top < rh:
+            return 800, 600
+    return rw, rh
+
+
 def geometry(hwnd: int | None = None) -> tuple[float, float, float]:
     """(left, top, scale) of the game image on the screen.
 
@@ -83,8 +97,8 @@ def geometry(hwnd: int | None = None) -> tuple[float, float, float]:
     (title bar above, equal borders on the sides). Fullscreen: it is scaled to the screen height
     and centred horizontally.
     """
-    rw, rh = game_resolution()
     hwnd = hwnd or game_window()
+    rw, rh = shown_resolution(hwnd)
     sw, sh = user32.GetSystemMetrics(0), user32.GetSystemMetrics(1)
     if hwnd:
         r = wintypes.RECT()
@@ -100,7 +114,7 @@ def geometry(hwnd: int | None = None) -> tuple[float, float, float]:
 def to_screen(gx: float, gy: float, hwnd: int | None = None) -> tuple[int, int]:
     """Menu coordinates (an 800x600 layout centred in the game image) -> screen pixels."""
     left, top, scale = geometry(hwnd)
-    rw, rh = game_resolution()
+    rw, rh = shown_resolution(hwnd)
     return int(left + ((rw - 800) / 2 + gx) * scale), int(top + ((rh - 600) / 2 + gy) * scale)
 
 

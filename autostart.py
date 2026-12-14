@@ -228,7 +228,9 @@ def start(args) -> None:
     if ini.exists() and not backup.exists():
         shutil.copy2(ini, backup)
         print(f"已備份你的設定到 {backup.name}")
-    profile = {**PROFILE, "Skirmish": {**PROFILE["Skirmish"], "Slot01": f"{AI_TYPES[args.ai]},0,-2"}}
+    w, _, h = args.resolution.partition("x")
+    profile = {**PROFILE, "Skirmish": {**PROFILE["Skirmish"], "Slot01": f"{AI_TYPES[args.ai]},0,-2"},
+               "Video": {**PROFILE["Video"], "ScreenWidth": w, "ScreenHeight": h}}
     apply_profile(ini, profile)
     if not args.menu and spawner_built():
         launch_spawner(args.game_dir, args.ai)
@@ -297,6 +299,8 @@ def main() -> None:
     ap.add_argument("--game-dir", type=Path, default=L.DEFAULT_GAME_DIR)
     ap.add_argument("--ai", choices=list(AI_TYPES), default="easy", help="AI 難度")
     ap.add_argument("--menu", action="store_true", help="點選單進入（不用 spawner）")
+    ap.add_argument("--resolution", default="800x600",
+                    help="遊戲解析度 WxH（錄影用大一點看得到更多戰場；選單畫面仍是置中的 800x600）")
     ap.add_argument("--stop-at", choices=[s for s, _, _ in STEPS], help="停在這個選單畫面（不點擊）")
     args = ap.parse_args()
     if args.stop_at:

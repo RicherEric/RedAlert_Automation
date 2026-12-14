@@ -4,7 +4,7 @@
     .venv\\Scripts\\python.exe tools\\record_match.py --ai hard --tactics order --timeout 2800 --out thesis\\videos\\raw_hard_v22 \\
         --targets APOC=12 BORIS=1 E2=3 FLAKT=2 HTK=10 HTNK=4 SHK=1 V3=7 --early HARV=2 SENGINEER=2 NAINDP=1
 
-Writes <out>.mp4 (the 800x600 game image, captured from the desktop with ffmpeg gdigrab, so the
+Writes <out>.mp4 (the game image at --resolution, captured from the desktop with ffmpeg gdigrab, so the
 game window must stay uncovered), <out>.jsonl (monitor.py object log), <out>_execute.json and
 <out>.json with the perf_counter time the capture started, to line the video up with game frames.
 Uses the menu launch (--menu): the spawner build pauses whenever its window loses focus.
@@ -35,6 +35,7 @@ def main() -> None:
     ap.add_argument("--early", nargs="*", default=[])
     ap.add_argument("--tactics", default=None, help="execute.py --tactics (hard: order, as in live_series)")
     ap.add_argument("--scenario", default=None, help="hard: scenarios/soviet_vs_hard_quantile.toml, as in live_series")
+    ap.add_argument("--resolution", default="800x600", help="autostart.py --resolution，例如 1600x900")
     ap.add_argument("--idle", type=float, default=120, help="使用者閒置幾秒才開局（開局會動到滑鼠）")
     ap.add_argument("--out", required=True)
     ap.add_argument("--timeout", type=int, default=900)
@@ -49,19 +50,21 @@ def main() -> None:
     while idle_seconds() < args.idle:
         time.sleep(5)
 
-    start = subprocess.Popen([PY, "autostart.py", "start", "--menu", "--ai", args.ai], cwd=ROOT)
-    hwnd = None
-    for _ in range(120):
-        hwnd = L.game_window()
-        if hwnd:
+    start = subprocess.Popen([PY, "autostart.py", "start", "--menu", "--ai", args.ai, "--resolution", args.resolution], cwd=ROOT)
+    if start.wait() != 0:
+        subprocess.run([PY, "autostart.py", "stop"], cwd=ROOT)
+        sys.exit("開局失敗")
+    # Capture from here: at a ScreenWidth/Height above 800x600 the menus run in an 800x600 window
+    # and the window only grows once the battle starts.
+    hwnd, (rw, rh) = L.game_window(), L.game_resolution()
+    for _ in range(40):
+        if L.shown_resolution(hwnd) == (rw, rh):
             break
         time.sleep(0.5)
-    if not hwnd:
-        start.kill()
-        sys.exit("遊戲視窗沒有出現")
-    time.sleep(2)  # let the window settle at its size
+        hwnd = L.game_window()
+    time.sleep(1)  # let the window settle at its size
     left, top, _ = L.geometry(hwnd)
-    rw, rh = L.game_resolution()
+    rw, rh = L.shown_resolution(hwnd)
     ff = subprocess.Popen(
         ["ffmpeg", "-loglevel", "error", "-y", "-f", "gdigrab", "-framerate", "20",
          "-offset_x", str(int(left)), "-offset_y", str(int(top)), "-video_size", f"{rw}x{rh}",
@@ -69,10 +72,7 @@ def main() -> None:
          "-pix_fmt", "yuv420p", str(out.with_suffix(".mp4"))],
         stdin=subprocess.PIPE)
     t0 = time.perf_counter()
-    print(f"錄影開始：視窗 {int(left)},{int(top)} {rw}x{rh}")
-    if start.wait() != 0:
-        ff.communicate(b"q")
-        sys.exit("開局失敗")
+    print(f"錄影開始：視窗 {int(left)},{int(top)} {rw}x{rh}", flush=True)
     mon = subprocess.Popen([PY, "monitor.py", "watch", "--log-objects", "--quiet", "--duration", str(args.timeout + 60),
                             "--log", str(out.with_suffix(".jsonl"))], cwd=ROOT)
     ex = subprocess.run([PY, "execute.py", "--attack", "--camera", "--targets", *args.targets,
