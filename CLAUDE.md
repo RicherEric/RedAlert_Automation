@@ -18,6 +18,7 @@ Optimization Problem*（CCC 2019, IEEE），最後用紅色警戒 2 賣關子。
 | `thesis/update_script.py` | 從 pptx 的備忘稿重建講稿 md 的「使用方式」和「逐頁講稿」兩段 |
 | `thesis/images/`、`thesis/videos/` | 論文截圖（式子、表 1、表 3、圖 1、圖 2）、遊戲圖示、實機影片 |
 | `thesis/NotebookLM_逐字稿.txt` | NotebookLM 對這篇論文的講解，可參考它的講法 |
+| `thesis/build_final.js` → `thesis/最佳化方法_期末報告_M1527488.pptx` | 期末投影片（17 頁，講稿在備忘稿）：數字讀 `results/soviet_vs_hard_robust_20261213_131002.json`、`results/v22_compare_20261213.json`、`logs/series_v23_20261214.tsv`；第 16 頁影片 `thesis/videos/dash_hard_v22.mp4`（`tools/make_side_by_side.py` 產生） |
 
 論文 PDF 因授權不在 git 裡（學校從 IEEE Xplore 下載），要自己放到 `thesis/`。
 

@@ -57,6 +57,11 @@ def main() -> None:
     ap.add_argument("--execute", help="execute.py --log JSON, for the phase labels")
     ap.add_argument("--title", default="")
     ap.add_argument("--max-half", type=float, default=22.0, help="camera: at most this many cells from centre to top")
+    ap.add_argument("--layout", choices=("wide", "dash"), default="wide",
+                    help="dash: 1920x1080 with the top-left 1280x720 left for game footage")
+    ap.add_argument("--fast-until", type=int, default=0, help="before this game frame use --fast-step")
+    ap.add_argument("--fast-step", type=int, default=24)
+    ap.add_argument("--frames-out", help="write the list of game frames drawn (JSON)")
     ap.add_argument("-o", "--out", default="battle.mp4")
     args = ap.parse_args()
 
@@ -93,7 +98,11 @@ def main() -> None:
     # fills the frame; eased so it glides instead of jumping.
     base = [(o["x"], o["y"]) for o in recs[0]["objects"] if o["owner"] == ai and o["kind"] == "building"]
     ai_base = (sum(p[0] for p in base) / len(base), sum(p[1] for p in base) / len(base))
-    aspect = (0.6 * 12.8) / (0.92 * 7.2)  # width / height of the map axes
+    dash = args.layout == "dash"
+    # dash (1920x1080, 16:9): the top-left 1280x720 is left empty for the game footage
+    # (tools/make_side_by_side.py), the map is on its right, the numbers and chart along the bottom.
+    MAP = [0.6725, 0.34, 0.3225, 0.65] if dash else [0.02, 0.04, 0.6, 0.92]
+    aspect = (MAP[2] * (19.2 if dash else 12.8)) / (MAP[3] * (10.8 if dash else 7.2))  # width / height of the map axes
     cam = {"c": None, "h": None}
 
     home = [(o["x"], o["y"]) for o in recs[0]["objects"] if o["owner"] == me and o["kind"] == "building"]
@@ -104,7 +113,7 @@ def main() -> None:
         # map and shrink the fight to dots (2026-12-14, raw_hard_v22_wide): follow the ones out.
         army = [(o["x"], o["y"]) for o in objs if o["owner"] == me and kind_of(o) == "unit"
                 and not (my_base and math.dist((o["x"], o["y"]), my_base) < 20)]
-        pts = army or [ai_base]
+        pts = army or [my_base or ai_base]  # before the army leaves (building up): our base
         med = lambda v: sorted(v)[len(v) // 2]
         cx, cy = med([p[0] for p in pts]), med([p[1] for p in pts])
         # The main body: the 75% of units nearest the median (stragglers do not zoom us out).
@@ -112,7 +121,7 @@ def main() -> None:
         reach = need[min(len(need) - 1, int(len(need) * 0.75))]
         if army and math.dist((cx, cy), ai_base) < 30:  # at the base: keep its centre in view
             reach = max(reach, max(abs(ai_base[0] - cx) / aspect, abs(ai_base[1] - cy)))
-        half = min(max(8.0, reach + 4), args.max_half)
+        half = min(max(8.0, reach + 4), args.max_half) if army else 14.0
         if cam["c"] is None:
             cam["c"], cam["h"] = (cx, cy), half
         k = 0.12
@@ -121,12 +130,24 @@ def main() -> None:
         (x, y), h = cam["c"], cam["h"]
         return x - h * aspect, x + h * aspect, y - h, y + h
 
-    fig = plt.figure(figsize=(12.8, 7.2), dpi=100, facecolor=BG)
-    ax = fig.add_axes([0.02, 0.04, 0.6, 0.92], facecolor=BG)
-    side = fig.add_axes([0.64, 0.04, 0.34, 0.92], facecolor=PANEL)
-    chart = fig.add_axes([0.67, 0.1, 0.28, 0.25], facecolor=PANEL)
+    if dash:
+        fig = plt.figure(figsize=(19.2, 10.8), dpi=100, facecolor=BG)
+        side = fig.add_axes([0.005, 0.01, 0.99, 0.32], facecolor=PANEL)
+        chart = fig.add_axes([0.42, 0.06, 0.56, 0.24], facecolor=PANEL)
+    else:
+        fig = plt.figure(figsize=(12.8, 7.2), dpi=100, facecolor=BG)
+        side = fig.add_axes([0.64, 0.04, 0.34, 0.92], facecolor=PANEL)
+        chart = fig.add_axes([0.67, 0.1, 0.28, 0.25], facecolor=PANEL)
+    ax = fig.add_axes(MAP, facecolor=BG)
 
-    frames = list(range(recs[0]["frame"], recs[-1]["frame"] + 1, args.step))
+    first, last = recs[0]["frame"], recs[-1]["frame"]
+    if args.fast_until and args.fast_until > first:  # the build-up at --fast-step, the rest at --step
+        frames = list(range(first, min(args.fast_until, last + 1), args.fast_step))
+        frames += list(range(frames[-1] + args.fast_step, last + 1, args.step))
+    else:
+        frames = list(range(first, last + 1, args.step))
+    if args.frames_out:
+        Path(args.frames_out).write_text(json.dumps(frames), encoding="utf-8")
     deaths: list[tuple[int, float, float, int]] = []  # frame, x, y, owner
     history: list[tuple[int, int, int]] = []           # frame, ours, theirs
     lost = {me: 0, ai: 0}
@@ -178,19 +199,32 @@ def main() -> None:
 
         side.clear(); side.set_facecolor(PANEL); side.axis("off")
         side.set_xlim(0, 1); side.set_ylim(0, 1)
-        side.text(0.06, 0.95, args.title, color=TEXT, fontsize=15, weight="bold", va="top")
         secs = f / FPS
-        side.text(0.06, 0.86, f"遊戲時間 {int(secs // 60)}:{int(secs % 60):02d}（第 {f} 幀）", color=MUTED, fontsize=11, va="top")
+        clock = f"遊戲時間 {int(secs // 60)}:{int(secs % 60):02d}（第 {f} 幀）"
         rows = [("我方部隊", ours, OURS), ("AI 部隊", theirs, THEIRS), ("AI 建築", blds, THEIRS)]
-        for j, (label, val, col) in enumerate(rows):
-            y = 0.76 - j * 0.075
-            side.text(0.06, y, label, color=TEXT, fontsize=13, va="top")
-            side.text(0.62, y, str(val), color=col, fontsize=17, weight="bold", va="top")
-        side.text(0.06, 0.52, f"陣亡　我方 {lost[me]}　AI {lost[ai]}", color=MUTED, fontsize=12, va="top")
         past = [lab for ef, lab in events if ef <= f]
-        if past:
-            side.text(0.06, 0.45, "▶ " + past[-1], color="#fca311", fontsize=14, weight="bold", va="top")
-        side.text(0.06, 0.39, "部隊數量（紅：我方　藍：AI）　×：陣亡", color=MUTED, fontsize=10, va="top")
+        if dash:
+            step = args.fast_step if args.fast_until and f < args.fast_until else args.step
+            side.text(0.015, 0.92, args.title, color=TEXT, fontsize=20, weight="bold", va="top")
+            side.text(0.015, 0.76, f"{clock}　約 {step * args.fps / FPS:.0f} 倍速", color=MUTED, fontsize=14, va="top")
+            for j, (label, val, col) in enumerate(rows):
+                x = 0.015 + j * 0.13
+                side.text(x, 0.60, label, color=TEXT, fontsize=15, va="top")
+                side.text(x, 0.47, str(val), color=col, fontsize=28, weight="bold", va="top")
+            side.text(0.015, 0.22, "▶ " + (past[-1] if past else "照模型決定的順序建造"), color="#fca311",
+                      fontsize=17, weight="bold", va="top")
+            side.text(0.21, 0.205, f"陣亡　我方 {lost[me]}　AI {lost[ai]}", color=MUTED, fontsize=13, va="top")
+        else:
+            side.text(0.06, 0.95, args.title, color=TEXT, fontsize=15, weight="bold", va="top")
+            side.text(0.06, 0.86, clock, color=MUTED, fontsize=11, va="top")
+            for j, (label, val, col) in enumerate(rows):
+                y = 0.76 - j * 0.075
+                side.text(0.06, y, label, color=TEXT, fontsize=13, va="top")
+                side.text(0.62, y, str(val), color=col, fontsize=17, weight="bold", va="top")
+            side.text(0.06, 0.52, f"陣亡　我方 {lost[me]}　AI {lost[ai]}", color=MUTED, fontsize=12, va="top")
+            if past:
+                side.text(0.06, 0.45, "▶ " + past[-1], color="#fca311", fontsize=14, weight="bold", va="top")
+            side.text(0.06, 0.39, "部隊數量（紅：我方　藍：AI）　×：陣亡", color=MUTED, fontsize=10, va="top")
 
         chart.clear(); chart.set_facecolor(PANEL)
         hf = [h[0] / FPS / 60 for h in history]
@@ -202,6 +236,8 @@ def main() -> None:
         for sp in chart.spines.values():
             sp.set_color("#2b3a55")
         chart.set_xlabel("分鐘", color=MUTED, fontsize=9)
+        if dash:
+            chart.set_title("部隊數量（紅：我方　藍：AI）　地圖：方塊＝建築　×＝陣亡", color=MUTED, fontsize=12, loc="left")
 
     writer = FFMpegWriter(fps=args.fps, bitrate=4000, codec="libx264", extra_args=["-pix_fmt", "yuv420p"])
     with writer.saving(fig, args.out, dpi=100):
