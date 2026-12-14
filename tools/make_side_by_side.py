@@ -49,6 +49,8 @@ def main() -> None:
     ap.add_argument("--layout", choices=("dash", "wide"), default="dash",
                     help="dash: 1920x1080 (16:9), game top-left, map top-right, numbers below; wide: 2560x720 side by side")
     ap.add_argument("--title", default="NSGA-II 方案 vs 困難 AI")
+    ap.add_argument("--music", help="audio file laid under the clip, faded in and out to its length")
+    ap.add_argument("--volume", type=float, default=0.8)
     args = ap.parse_args()
     raw = Path(args.raw)
     cap = json.loads(raw.with_suffix(".json").read_text(encoding="utf-8"))
@@ -88,7 +90,7 @@ def main() -> None:
     OW, OH = (TW, TH) if args.layout == "dash" else (2 * W, H)
     enc = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
                             "-s", f"{OW}x{OH}", "-r", str(args.fps), "-i", "-", "-c:v", "libx264", "-crf", "20",
-                            "-preset", "veryfast", "-pix_fmt", "yuv420p", args.out], stdin=subprocess.PIPE)
+                            "-preset", "veryfast", "-pix_fmt", "yuv420p", str(tmp / "silent.mp4")], stdin=subprocess.PIPE)
     n, cur, cur_t = 0, next(game), t0
     for want, right in zip(targets, tops):
         while cur_t + 1 / src_fps <= want:
@@ -104,6 +106,16 @@ def main() -> None:
         enc.stdin.write(frame.tobytes())
         n += 1
     enc.stdin.close(); enc.wait()
+    dur = n / args.fps
+    if args.music:
+        fade = min(4.0, dur / 4)
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(tmp / "silent.mp4"), "-i", args.music,
+                        "-filter_complex", f"[1:a]atrim=0:{dur:.2f},asetpts=PTS-STARTPTS,afade=t=in:d=1,"
+                        f"afade=t=out:st={dur - fade:.2f}:d={fade:.2f},volume={args.volume}[a]",
+                        "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", args.out],
+                       check=True)
+    else:
+        Path(args.out).write_bytes((tmp / "silent.mp4").read_bytes())
     rate = (frames[-1] - frames[0]) / (walls[-1] - walls[0])
     print(f"已輸出 {args.out}：第 {first}–{end} 幀，{n} 格 {n / args.fps:.0f} 秒，{OW}x{OH}；"
           f"出發前約 {args.fast_step * args.fps / rate:.1f} 倍速，之後約 {args.step * args.fps / rate:.1f} 倍速")
