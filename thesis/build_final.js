@@ -257,13 +257,14 @@ pres.addSection({ title: "方法" });
   text(s, "B", { x: px(0.45) + 0.1, y: py(0.46) - 0.05, w: 0.3, h: 0.25, fontSize: 11, bold: true, color: C.text2 });
   text(s, "A", { x: px(0.25) - 0.4, y: py(0.48) - 0.12, w: 0.3, h: 0.25, fontSize: 11, bold: true, color: C.accent1, align: "right" });
   text(s, "B 比 A 貴、勝率又沒比較高 → B 被 A 比下去", { x: X0, y: Y1 + 0.36, w: 3.6, h: 0.3, fontSize: 10.5, color: C.text2 });
+  text(s, [{ text: "● 第 1 層　", options: { color: C.accent1 } }, { text: "● 第 2 層　", options: { color: C.accent3 } }, { text: "○ 第 3 層", options: { color: C.accent3 } }], { x: X0, y: Y1 + 0.66, w: 3.6, h: 0.25, fontSize: 10 });
   text(s, "示意圖", { x: X1 - 0.8, y: Y0 - 0.3, w: 0.8, h: 0.25, fontSize: 9, color: C.accent3, align: "right" });
 
   text(s, "每一代做這四件事", { x: 5.1, y: 1.25, w: 4.3, h: 0.35, fontSize: 14, bold: true, color: C.accent1 });
   const steps = [
     ["生小孩：", "60 個方案兩兩配對，混合、突變，生出 60 個新方案"],
     ["分層：", "120 個放一起，沒被任何人比下去的是第 1 層；拿掉它們，剩下的再找第 2 層……"],
-    ["留人：", "從第 1 層開始收，收滿 60 個；最後一層收不下，就留旁邊比較空的，讓方案不要擠在一起"],
+    ["留人：", "從第 1 層開始收，收滿 60 個。最後一層收不下時，留旁邊比較空的，讓方案分散"],
     ["重來：", "留下的 60 個進下一代"],
   ];
   steps.forEach(([head, body], i) => {
