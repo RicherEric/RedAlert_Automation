@@ -247,13 +247,16 @@ pres.addSection({ title: "問題" });
     { text: "② 想（Python）", options: { bold: true, fontSize: 15, color: C.accent1, breakLine: true } },
     { text: " ", options: { fontSize: 6, breakLine: true } },
     { text: "蓋什麼：", options: { bold: true, fontSize: 12 } },
-    { text: "工廠一空，快照轉成特徵，問建造模型（LightGBM）下一個蓋什麼，蓋到方案 x* 的數量", options: { fontSize: 11.5, color: C.text2, breakLine: true } },
+    { text: "工廠一空，問建造模型下一個蓋什麼，蓋到 x* 的數量", options: { fontSize: 11.5, color: C.text2, breakLine: true } },
+    { text: "　→ LightGBM", options: { fontSize: 10.5, bold: true, color: C.accent1, breakLine: true } },
     { text: " ", options: { fontSize: 6, breakLine: true } },
     { text: "顧基地：", options: { bold: true, fontSize: 12 } },
     { text: "修建築、工程師佔油井、礦車找礦", options: { fontSize: 11.5, color: C.text2, breakLine: true } },
+    { text: "　→ 手寫規則", options: { fontSize: 10.5, bold: true, color: C.text2, breakLine: true } },
     { text: " ", options: { fontSize: 6, breakLine: true } },
     { text: "打仗：", options: { bold: true, fontSize: 12 } },
-    { text: "兵到齊才出門；每隻兵挑「每幀打掉最多 AI 價值」的目標集火", options: { fontSize: 11.5, color: C.text2 } },
+    { text: "每 30 秒把局面丟進模擬器，試先拆哪一群建築最好", options: { fontSize: 11.5, color: C.text2, breakLine: true } },
+    { text: "　→ 模擬器＋AI 走位的 LightGBM；每隻兵打誰：規則", options: { fontSize: 10.5, bold: true, color: C.accent1 } },
   ], 3.05, y0, 3.75, h0, { align: "left", valign: "top", margin: 0.14, objectName: "think" });
   arrow(s, 6.85, y0 + h0 / 2, 0.35, 0);
   box(s, [
@@ -267,8 +270,8 @@ pres.addSection({ title: "問題" });
   s.addShape(pres.shapes.LINE, { x: 1.6, y: y0 + h0, w: 0, h: 0.22, line: { color: C.text2, width: 1.25, beginArrowType: "triangle" } });
   text(s, "遊戲變了 → 下一輪再讀", { x: 3.5, y: ly + 0.04, w: 3.0, h: 0.26, fontSize: 10.5, color: C.text2, align: "center" });
   next(s, "→ 演算法只決定「蓋什麼、各幾隻」；實機上誰先蓋、打誰，是這個迴圈當場決定");
-  source(s, "建造模型是另一個 LightGBM，模仿基因演算法老師學出來；學 AI 怎麼走的 LightGBM 只用在模擬器裡");
-  s.addNotes("（約 25 秒）實機的時候，Python 每 0.1 秒跑一輪：先讀，從遊戲記憶體拿到一張快照，每個單位在哪、血量多少、錢和工廠進度。再想：工廠空了，就把快照轉成特徵問建造模型，下一個蓋什麼，一直蓋到方案的數量；另外顧基地，修建築、派工程師佔油井；兵到齊才出門，每隻兵挑能打掉最多 AI 價值的目標集火。最後做：送一行文字指令給 C++ 的 DLL，在遊戲裡變成跟玩家點滑鼠一樣的事件。遊戲變了，下一輪再讀。");
+  source(s, "建造模型是另一個 LightGBM，模仿基因演算法老師學出來；何時出門、集合也是規則（兵到齊才走）");
+  s.addNotes("（約 25 秒）實機的時候，Python 每 0.1 秒跑一輪：先讀，從遊戲記憶體拿到一張快照，每個單位在哪、血量多少、錢和工廠進度。再想：工廠空了，就問建造模型下一個蓋什麼，這是 LightGBM；顧基地，像修建築、派工程師佔油井，是手寫規則；兵到齊才出門，打仗時每 30 秒把當下局面丟進模擬器，裡面用前面學的 AI 走位模型，試先拆哪一群建築最好，每隻兵打誰則是規則。最後做：送一行文字指令給 C++ 的 DLL，在遊戲裡變成跟玩家點滑鼠一樣的事件。遊戲變了，下一輪再讀。");
 }
 
 // ================================================================ 3. ① scoring: where the data comes from (~25 s)
