@@ -170,26 +170,38 @@ pres.addSection({ title: "問題" });
   s.addNotes("（約 10 秒）大家好，我這學期做的是：讓程式自己去打紅色警戒 2 裡最難的困難 AI，而且要打贏。蓋什麼兵、蓋幾隻，不是我決定的，是演算法自己找出來的。");
 }
 
-// ================================================================ 2. the problem → two questions (~20 s)
+// ================================================================ 2. the problem as an optimisation problem → two questions (~25 s)
 {
-  const s = slide("問題", "要決定的事：蓋什麼兵、各蓋幾隻");
+  const s = slide("問題", "要決定的事：寫成一個最佳化問題");
   const units = [["APOC", "天啟坦克"], ["HTK", "防空履帶車"], ["HTNK", "犀牛坦克"], ["E2", "動員兵"], ["SHK", "特斯拉步兵"], ["BORIS", "Boris"]];
   units.forEach(([id, name], i) => {
-    const x = 0.6 + (i % 3) * 1.45, y = 1.3 + Math.floor(i / 3) * 1.0;
+    const x = 0.6 + i * 0.74, y = 1.22;
     // 圖示下緣印著遊戲內的舊譯名，裁掉只留圖
-    s.addImage({ path: IMG(`units/${id}.png`), x, y, w: 0.75, h: 0.6, sizing: { type: "crop", x: 0, y: 0, w: 0.75, h: 0.47 }, altText: `${name}的遊戲圖示`, objectName: `cameo ${id}` });
-    text(s, name, { x, y: y + 0.52, w: 1.4, h: 0.28, fontSize: 10, color: C.text2 });
+    s.addImage({ path: IMG(`units/${id}.png`), x, y, w: 0.66, h: 0.53, sizing: { type: "crop", x: 0, y: 0, w: 0.66, h: 0.41 }, altText: `${name}的遊戲圖示`, objectName: `cameo ${id}` });
+    text(s, name, { x: x - 0.04, y: y + 0.43, w: 0.74, h: 0.22, fontSize: 8, color: C.text2, align: "center" });
   });
-  text(s, eq("x = (a_{1}, …, a_{13}, e_{1}, …, e_{13})", M), { x: 0.6, y: 3.45, w: 4.4, h: 0.45, fontSize: 18, color: C.accent1 });
-  text(s, "13 種兵各蓋幾隻＋開局先多蓋什麼，共 26 個整數", { x: 0.6, y: 3.95, w: 4.4, h: 0.3, fontSize: 12, color: C.text2 });
-  const qs = [["① 怎麼知道方案好不好？", "→ 自己寫模擬器，再拿實機紀錄校正"], ["② 怎麼找出好的方案？", "→ 用 NSGA-II"]];
-  qs.forEach(([q, ans], i) => box(s, [
-    { text: q, options: { bold: true, fontSize: 14, breakLine: true } },
-    { text: ans, options: { fontSize: 12.5, bold: true, color: C.accent1 } },
-  ], 5.3, 1.35 + i * 1.35, 4.1, 1.05, { align: "left", margin: 0.16, objectName: `question ${i + 1}` }));
-  next(s, "最後 ③ 驗證：換沒看過的對手、上實機");
-  source(s, "圖示為遊戲內單位圖示（合理使用）；蓋的先後順序交給另一個訓練好的模型，不在這次要找的範圍");
-  s.addNotes("（約 20 秒）我要決定的事很單純：13 種兵各蓋幾隻，加上開局要不要先多蓋採礦車、工程師，寫成一個 26 個整數的向量 x，兵加起來最多 40 隻。卡在兩個問題。第一，怎麼知道一個方案好不好？實機一場要 25 分鐘，不可能每個都去打，所以要自己寫一個模擬器，再拿實機紀錄校正。第二，怎麼找？想打得贏、又想省錢打得快，這幾個目標互相衝突，所以我用 NSGA-II。最後再驗證。接下來就照這三步講。");
+  const row = (label, body, y, o = {}) => {
+    text(s, label, { x: 0.6, y, w: 1.05, h: 0.32, fontSize: 11.5, bold: true, color: C.text2 });
+    text(s, body, { x: 1.65, y, w: 3.55, h: 0.32, fontSize: 13, ...o });
+  };
+  row("決策變數", eq("x = (a_{1}…a_{13}, e_{1}…e_{13}) ∈ ℤ^{26}", M), 2.0, { color: C.accent1 });
+  text(s, "a：13 種兵各蓋幾隻　e：開局先多蓋什麼", { x: 1.65, y: 2.33, w: 3.55, h: 0.26, fontSize: 10, color: C.text2 });
+  row("目標函數", eq("max W(x)、min T(x)、min C(x)、max S(x)", M), 2.7);
+  text(s, "勝率、贏一場要多久、花費、剩下的兵", { x: 1.65, y: 3.03, w: 3.55, h: 0.26, fontSize: 10, color: C.text2 });
+  row("限制式", eq("a_{1} + … + a_{13} ≤ 40，e_{j} ≤ 8，要蓋得完", M), 3.4);
+  text(s, "→ 多目標整數規劃", { x: 0.6, y: 3.9, w: 4.6, h: 0.35, fontSize: 14, bold: true, color: C.accent1 });
+  const qs = [
+    ["① 目標函數沒有公式", "W、T 要打完才知道，實機一場 25 分鐘（黑箱）", "→ 自己寫模擬器來算目標值"],
+    ["② 整數、不可微、目標互相衝突", "不能用梯度法，也沒有單一最佳解", "→ 演化演算法 NSGA-II 找 Pareto 前緣"],
+  ];
+  qs.forEach(([q, why, ans], i) => box(s, [
+    { text: q, options: { bold: true, fontSize: 13.5, breakLine: true } },
+    { text: why, options: { fontSize: 11, color: C.text2, breakLine: true } },
+    { text: ans, options: { fontSize: 12, bold: true, color: C.accent1 } },
+  ], 5.45, 1.3 + i * 1.5, 3.95, 1.25, { align: "left", margin: 0.14, objectName: `question ${i + 1}` }));
+  next(s, "最後 ③ 驗證：找到的解換到沒看過的對手、上實機，還是好的嗎？");
+  source(s, "圖示為遊戲內單位圖示（合理使用），候選共 13 種；蓋的先後順序交給另一個訓練好的模型，不在這次的決策變數裡");
+  s.addNotes("（約 25 秒）先把問題寫成最佳化的形式。決策變數是 26 個整數：13 種兵各蓋幾隻，加上開局先多蓋什麼。目標函數有四個：勝率越高越好、贏一場的時間越短越好、花費越少越好、剩下的兵越多越好。限制式是兵最多 40 隻、要蓋得完。所以這是一個多目標整數規劃。難在兩點：第一，目標函數沒有公式，要打完才知道，實機一場要 25 分鐘，所以我自己寫模擬器來算目標值。第二，變數是整數、函數不可微、目標又互相衝突，不能用梯度法，也沒有單一最佳解，所以用演化演算法 NSGA-II 找 Pareto 前緣。最後再驗證。");
 }
 
 // ================================================================ 3. system: how data flows from training to the live game (~25 s)
@@ -296,12 +308,13 @@ pres.addSection({ title: "方法" });
   arrow(s, 8.1, 2.83, 0, 0.2, { line: { color: C.accent2, width: 1.5, beginArrowType: "triangle" } });
   text(s, lines([
     ["結果：贏／輸、第幾幀贏、花多少錢、剩多少兵", { bold: true, fontSize: 13 }],
-    ["一個方案對 76 場各算一次 → 平均成四個分數", { fontSize: 12.5, color: C.text2 }],
+    ["一個方案對 76 場各算一次，取平均當目標值", { fontSize: 12.5, color: C.text2 }],
+    ["= 樣本平均近似：要對各種對手都好（穩健），不是只贏一場", { fontSize: 12, bold: true, color: C.accent1 }],
     ["算一場約 2 秒；實機一場要 25 分鐘", { fontSize: 12.5, color: C.text2 }],
-  ]), { x: 0.6, y: 3.05, w: 5.9, h: 1.1, paraSpaceAfter: 5 });
+  ]), { x: 0.6, y: 3.05, w: 6.0, h: 1.55, paraSpaceAfter: 5 });
   next(s, "→ 但自己寫的模擬器準不準？拿 117 場實機紀錄對答案");
   source(s, "ra2tools/economy.py、combat.py；沒做的：地形、尋路、單位互相卡位、升級");
-  s.addNotes("（約 25 秒）第一步是評分，所以我自己用 Python 寫了一個模擬器。給它一個方案 x 和一場錄下來的 AI 對局，它先做經濟模擬：照遊戲規則檔的價格、建造時間、電力和礦車採礦，算出兵什麼時候蓋齊；蓋齊就出門，用路程和最慢的兵算抵達時間；到了就做戰鬥模擬，照遊戲的傷害、裝甲、射程、射速，每 5 幀算一次，對手是 AI 在那一刻真實的部隊和整個基地。結果就是輸贏、第幾幀贏、花多少、剩多少。一個方案對 76 場各算一次，平均成四個分數。");
+  s.addNotes("（約 25 秒）第一步是評分，所以我自己用 Python 寫了一個模擬器。給它一個方案 x 和一場錄下來的 AI 對局，它先做經濟模擬：照遊戲規則檔的價格、建造時間、電力和礦車採礦，算出兵什麼時候蓋齊；蓋齊就出門，用路程和最慢的兵算抵達時間；到了就做戰鬥模擬，照遊戲的傷害、裝甲、射程、射速，每 5 幀算一次，對手是 AI 在那一刻真實的部隊和整個基地。結果就是輸贏、第幾幀贏、花多少、剩多少。一個方案對 76 場各算一次取平均，這在最佳化裡叫樣本平均近似，目的是找對各種對手都好的穩健解，而不是剛好贏某一場的解。");
 }
 
 // ================================================================ 6. ① scoring: checking it against the live logs (~25 s)
@@ -357,11 +370,12 @@ pres.addSection({ title: "方法" });
   text(s, lines([
     ["60 個 → 交配、突變 → 再生 60 個", { fontSize: 12.5 }],
     ["120 個分層 F₁, F₂ …，從 F₁ 開始留滿 60 個", { fontSize: 12.5 }],
-    ["同一層留不下：留旁邊比較空的", { fontSize: 12.5 }],
-  ]), { x: 5.0, y: 3.1, w: 4.4, h: 1.2, paraSpaceAfter: 6 });
+    ["同一層留不下：留旁邊比較空的（保持多樣性）", { fontSize: 12.5 }],
+  ]), { x: 5.0, y: 3.1, w: 4.4, h: 1.05, paraSpaceAfter: 6 });
+  text(s, "為什麼不加權成一個目標？權重要先猜，而且前緣凹進去的解，加權和怎麼調都找不到", { x: 5.0, y: 4.15, w: 4.4, h: 0.55, fontSize: 11, color: C.accent2 });
   next(s, "→ 不用事先決定「勝率和花費哪個重要」，跑完再從前緣裡挑");
   source(s, "Deb 等人 2002；「旁邊比較空」是擁擠距離 dᵢ = Σₖ (右鄰 − 左鄰) ⁄ (最大 − 最小)；目標都寫成越小越好");
-  s.addNotes("（約 30 秒）第二步是找。目標互相衝突：想贏就要多花錢。NSGA-II 的核心是「支配」：A 每個目標都不比 B 差、至少一個更好，就說 A 支配 B。看左邊，A 比 B 便宜、勝率又不低，所以 B 被比下去。沒被任何人支配的那一排叫前緣 F1。每一代：60 個方案交配、突變，再生 60 個；新舊 120 個一起分層，從 F1 開始留，留滿 60 個；同一層留不下時，留旁邊比較空的，讓方案分散。所以不用事先決定誰重要，跑完再挑。");
+  s.addNotes("（約 30 秒）第二步是找。目標互相衝突：想贏就要多花錢。NSGA-II 的核心是「支配」：A 每個目標都不比 B 差、至少一個更好，就說 A 支配 B。看左邊，A 比 B 便宜、勝率又不低，所以 B 被比下去。沒被任何人支配的那一排叫前緣 F1。每一代：60 個方案交配、突變，再生 60 個；新舊 120 個一起分層，從 F1 開始留，所以好的解不會被丟掉；同一層留不下時，留旁邊比較空的，保持多樣性，避免太早收斂。為什麼不把目標加權成一個？權重要先猜，而且前緣凹進去的那些解，加權和怎麼調都找不到。所以不用事先決定誰重要，跑完再挑。");
 }
 
 // ================================================================ 6. ② search: my settings (~25 s)
@@ -373,25 +387,26 @@ pres.addSection({ title: "方法" });
   box(s, eq("T(x) = ( Σ 贏的時間 + 48,000 × 輸的場數 ) ⁄ 贏的場數", { ...M, bold: true }),
     0.6, 2.3, 4.5, 0.7, { fontSize: 13.5, color: C.accent1, fill: { color: C.background2 }, objectName: "pick rule" });
   text(s, "輸一場算 48,000 幀（約 38 分鐘），常輸的會被拉得很慢，\n又快又穩的才會勝出", { x: 0.6, y: 3.15, w: 4.5, h: 0.7, fontSize: 12, color: C.text2 });
+  text(s, "先最佳化、後決策：整條前緣算出來，看完取捨才挑", { x: 0.6, y: 3.95, w: 4.5, h: 0.5, fontSize: 12, bold: true, color: C.accent1 });
   const hdr = (t) => ({ text: t, options: { bold: true, color: HEX.lt1, fill: { color: HEX.accent1 } } });
   const rows = [
     [hdr("參數"), hdr("設定")],
     ["族群／代數", `${SET.pop_size} 個，跑 ${SET.generations} 代`],
-    ["起點", `以前最好的 ${SET.top_k} 個方案`],
+    ["起點（暖啟動）", `以前最好的 ${SET.top_k} 個方案`],
     ["交配／突變", `${Math.round(SET.crossover_rate * 100)}%／某種兵 ±1 等`],
     ["花多久", "12 核心約 8 小時"],
   ].map((r, i) => i === 0 ? r : r.map((c, j) => ({ text: c, options: { bold: j === 0, color: j === 0 ? HEX.dk2 : HEX.dk1 } })));
-  s.addTable(rows, { x: 5.6, y: 1.3, w: 3.8, colW: [1.25, 2.55], fontSize: 12, fontFace: "Microsoft JhengHei",
+  s.addTable(rows, { x: 5.6, y: 1.3, w: 3.8, colW: [1.45, 2.35], fontSize: 12, fontFace: "Microsoft JhengHei",
     border: { type: "solid", color: "E5E7EB", pt: 0.75 }, rowH: 0.5, valign: "middle", margin: 0.06, objectName: "parameters" });
   next(s, "→ 跑完 40 代，找到什麼？");
   source(s, `限制：兵最多 40 隻、要蓋得完，超過的排在合格的後面（Deb 的可行性規則）；起點從 ${fmt(SET.known_plans)} 個舊方案挑`);
-  s.addNotes("（約 25 秒）套到我的問題：每個方案有四個目標：勝率、平均贏一場要多久、花多少錢、打完剩多少兵。跑完之後，我從前緣裡挑 T 最小的，也就是平均贏一場最快的。T 是把贏的場次時間加起來，輸一場算 48,000 幀，再除以贏的場數，所以常輸的方案會被拉得很慢。右邊是參數：60 個方案跑 40 代，起點放了以前找過最好的 15 個，12 核心大概跑 8 個小時。");
+  s.addNotes("（約 25 秒）套到我的問題：每個方案有四個目標：勝率、平均贏一場要多久、花多少錢、打完剩多少兵。這是「先最佳化、後決策」：整條前緣都算出來，看完取捨，我才挑 T 最小的，也就是平均贏一場最快的。T 是把贏的場次時間加起來，輸一場算 48,000 幀，再除以贏的場數，所以常輸的方案會被拉得很慢。右邊是參數：60 個方案跑 40 代，起點放了以前找過最好的 15 個，也就是暖啟動，12 核心大概跑 8 個小時。");
 }
 
 // ================================================================ 7. ② search: result (~20 s)
 pres.addSection({ title: "結果" });
 {
-  const s = slide("結果", "② 搜尋的結果：第 13 代就找到");
+  const s = slide("結果", "② 搜尋的結果：第 13 代就收斂");
   crumb(s, 1);
   const labels = GENS.map((g) => String(g.generation));
   s.addChart(pres.charts.LINE, [{ name: "贏一場（千幀）", labels, values: GENS.map((g) => +(g.best_frames_per_win / 1000).toFixed(1)) }], {
@@ -447,9 +462,10 @@ pres.addSection({ title: "結果" });
   stat(s, 5.5, 1.75, 1.8, `${LIVE_WINS.length}／${LIVE.length}`, "全贏，沒輸也沒逾時", C.accent5);
   stat(s, 7.5, 1.75, 1.9, `${mins(win)} 分`, "平均多久打贏", C.text1);
   text(s, `出門時間：實機平均第 ${fmt(dep)} 幀，模擬猜 ${fmt(PICK.ready)}，幾乎一樣`, { x: 5.5, y: 3.05, w: 3.9, h: 0.6, fontSize: 12 });
-  next(s, "→ 換了對手還是比較穩，實機也打得贏。來看其中一場");
+  text(s, "樣本上的最佳解，換到新樣本通常會變差（過度配適）→ 要做樣本外測試", { x: 5.5, y: 3.75, w: 3.9, h: 0.6, fontSize: 11.5, bold: true, color: C.accent1 });
+  next(s, "→ 兩個都會掉，NSGA-II 找的掉得少；實機也打得贏。來看其中一場");
   source(s, "藏起來的 38 場是後來才打的對局，找方案時完全沒用到；results/v22_compare_20261213.json、logs/series_v23_20261214.tsv");
-  s.addNotes(`（約 25 秒）第三步驗證。先換對手考試：拿藏起來的 38 場，NSGA-II 找的從 88% 掉到 74%，我原本手挑的從 78% 直接掉到 50%，所以演算法找的換了對手比較穩。再上實機，對困難 AI 連打 10 場，10 場全贏，平均 ${mins(win)} 分鐘打完，出門時間也跟模擬猜的幾乎一樣。來看其中一場。`);
+  s.addNotes(`（約 25 秒）第三步驗證。在 76 場樣本上找到的最佳解，換到沒看過的對手通常會變差，這是過度配適，所以要做樣本外測試。拿藏起來的 38 場，NSGA-II 找的從 88% 掉到 74%，我原本手挑的從 78% 直接掉到 50%，所以演算法找的換了對手比較穩。再上實機，對困難 AI 連打 10 場，10 場全贏，平均 ${mins(win)} 分鐘打完，出門時間也跟模擬猜的幾乎一樣。來看其中一場。`);
 }
 
 // ================================================================ 9. video (~90 s)
@@ -475,9 +491,9 @@ pres.addSection({ title: "總結" });
 {
   const s = slide("總結", "總結：兩個問題，三步解決");
   const rows = [
-    ["① 評分", "怎麼知道方案好不好？", "自己寫模擬器，用 117 場實機紀錄校正（R² 0.09 → 0.48）"],
-    ["② 搜尋", "目標互相衝突怎麼找？", `NSGA-II 先留下前緣，再挑 T(x) 最小的，第 13 代勝率 ${pct(PICK.win_rate)}`],
-    ["③ 驗證", "是不是只在模擬器裡好看？", `沒看過的對局 ${pct(cmp("v22_pick", "held").win_rate)}，實機 ${LIVE_WINS.length} 戰 ${LIVE_WINS.length} 勝`],
+    ["① 評分", "目標函數沒有公式？", "自己寫模擬器求目標值，用 117 場實機紀錄校正（R² 0.09 → 0.48）"],
+    ["② 搜尋", "多目標、整數、不可微？", `NSGA-II 找 Pareto 前緣，再挑 T(x) 最小的；第 13 代收斂，勝率 ${pct(PICK.win_rate)}`],
+    ["③ 驗證", "會不會過度配適？", `樣本外測試：沒看過的對局 ${pct(cmp("v22_pick", "held").win_rate)}，實機 ${LIVE_WINS.length} 戰 ${LIVE_WINS.length} 勝`],
   ];
   rows.forEach(([tag, q, a], i) => {
     const y = 1.35 + i * 0.85;
