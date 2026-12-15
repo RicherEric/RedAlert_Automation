@@ -395,7 +395,7 @@ pres.addSection({ title: "結果" });
   crumb(s, 1);
   const labels = GENS.map((g) => String(g.generation));
   s.addChart(pres.charts.LINE, [{ name: "贏一場（千幀）", labels, values: GENS.map((g) => +(g.best_frames_per_win / 1000).toFixed(1)) }], {
-    x: 0.5, y: 1.2, w: 4.4, h: 3.5, chartColors: [HEX.accent1], lineSize: 2, lineDataSymbol: "none", showLegend: false,
+    x: 0.5, y: 1.15, w: 4.4, h: 2.6, chartColors: [HEX.accent1], lineSize: 2, lineDataSymbol: "none", showLegend: false,
     valAxisMinVal: 30, valAxisMaxVal: 48, valAxisLabelFormatCode: "0", catAxisLabelFrequency: 5, showCatAxisTitle: true, catAxisTitle: "代",
     title: "每一代最好的 T(x)：贏一場要多久（千幀）", ...AXIS, objectName: "convergence frames",
   });
@@ -407,7 +407,7 @@ pres.addSection({ title: "結果" });
     { name: "挑中的", values: [...pts.map((p) => (p.pick ? p.y : null)), null] },
     { name: "我原本手挑的", values: [...pts.map(() => null), base.y] },
   ], {
-    x: 5.0, y: 1.2, w: 4.5, h: 3.5, chartColors: [HEX.accent3, HEX.accent1, HEX.accent2], lineSize: 0,
+    x: 5.0, y: 1.15, w: 4.5, h: 2.6, chartColors: [HEX.accent3, HEX.accent1, HEX.accent2], lineSize: 0,
     lineDataSymbol: "circle", lineDataSymbolSize: 7, showLegend: true, legendPos: "b",
     valAxisMinVal: 0, valAxisMaxVal: 160, catAxisMinVal: 0, catAxisMaxVal: 100,
     showValAxisTitle: true, valAxisTitle: "贏一場（千幀）", showCatAxisTitle: true, catAxisTitle: "勝率（%）",
@@ -415,8 +415,18 @@ pres.addSection({ title: "結果" });
   });
   const g0 = GENS[0], gb = GENS.find((g) => Math.round(g.best_frames_per_win) === Math.round(PICK.mean_frame));
   next(s, "→ 但這是在模擬器裡、而且對手都看過。換了對手、換到實機，還行嗎？");
-  source(s, `第 0 代 ${fmt(g0.best_frames_per_win)} 幀、勝率 ${pct(g0.its_win_rate)} → 第 ${gb.generation} 代 ${fmt(gb.best_frames_per_win)} 幀、${pct(gb.its_win_rate)}；挑中的：天啟 ×${PICK.army.APOC}、防空履帶車 ×${PICK.army.HTK}、V3 ×${PICK.army.V3}…`);
-  s.addNotes(`（約 20 秒）跑完的結果：左邊是每一代最好的 T，一開始贏一場要 4 萬 6 千幀，第 ${gb.generation} 代降到 3 萬 5 千，勝率從 68% 爬到 88%。右邊是最後的前緣，越右下越好。藍點是我挑的，紅點是我原本手挑的，演算法找到的勝率更高也更快。但這些都是在模擬器裡，而且對手都看過，所以要驗證。`);
+  source(s, `第 0 代 ${fmt(g0.best_frames_per_win)} 幀、勝率 ${pct(g0.its_win_rate)} → 第 ${gb.generation} 代 ${fmt(gb.best_frames_per_win)} 幀、${pct(gb.its_win_rate)}；勝率、時間都是模擬器裡對 76 場的平均`);
+  // 挑中的方案：照數量排，名稱用遊戲內的兵種名（Boris、特斯拉步兵照報告用語）
+  const NAME = { APOC: "天啟坦克", HTK: "防空履帶車", V3: "V3 火箭車", HTNK: "犀牛坦克", E2: "動員兵", FLAKT: "防空步兵", BORIS: "Boris", SHK: "特斯拉步兵",
+    HARV: "採礦車", SENGINEER: "工程師", NAINDP: "工業工廠" };
+  const list = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${NAME[k] || k} ${n}`).join("、");
+  const total = Object.values(PICK.army).reduce((a, b) => a + b, 0);
+  box(s, [
+    { text: `挑中的方案 x*（共 ${total} 隻）`, options: { bold: true, color: C.accent1, breakLine: true } },
+    { text: list(PICK.army), options: { bold: true, breakLine: true } },
+    { text: `開局先多蓋：${list(PICK.early)}`, options: { fontSize: 11, color: C.text2 } },
+  ], 0.6, 3.82, 8.8, 0.88, { align: "left", fontSize: 12, margin: 0.1, fill: { color: C.background2 }, line: { color: C.accent1, width: 1 }, objectName: "picked plan" });
+  s.addNotes(`（約 20 秒）跑完的結果：左邊是每一代最好的 T，一開始贏一場要 4 萬 6 千幀，第 ${gb.generation} 代降到 3 萬 5 千，勝率從 68% 爬到 88%。右邊是最後的前緣，越右下越好。藍點是我挑的，紅點是我原本手挑的，演算法找到的勝率更高也更快。挑中的方案是天啟坦克 12 台、防空履帶車 10 台、V3 火箭車 7 台，再配一些犀牛坦克和步兵，一共 40 隻。但這些都是在模擬器裡，而且對手都看過，所以要驗證。`);
 }
 
 // ================================================================ 8. ③ validation (~25 s)
