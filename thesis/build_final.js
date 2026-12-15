@@ -182,14 +182,14 @@ pres.addSection({ title: "問題" });
   });
   text(s, eq("x = (a_{1}, …, a_{13}, e_{1}, …, e_{13})", M), { x: 0.6, y: 3.45, w: 4.4, h: 0.45, fontSize: 18, color: C.accent1 });
   text(s, "13 種兵各蓋幾隻＋開局先多蓋什麼，共 26 個整數", { x: 0.6, y: 3.95, w: 4.4, h: 0.3, fontSize: 12, color: C.text2 });
-  const qs = [["① 怎麼知道方案好不好？", "→ 做一個跟實機對得上的模擬器"], ["② 怎麼找出好的方案？", "→ 用 NSGA-II"]];
+  const qs = [["① 怎麼知道方案好不好？", "→ 自己寫模擬器，再拿實機紀錄校正"], ["② 怎麼找出好的方案？", "→ 用 NSGA-II"]];
   qs.forEach(([q, ans], i) => box(s, [
     { text: q, options: { bold: true, fontSize: 14, breakLine: true } },
     { text: ans, options: { fontSize: 12.5, bold: true, color: C.accent1 } },
   ], 5.3, 1.35 + i * 1.35, 4.1, 1.05, { align: "left", margin: 0.16, objectName: `question ${i + 1}` }));
   next(s, "最後 ③ 驗證：換沒看過的對手、上實機");
   source(s, "圖示為遊戲內單位圖示（合理使用）；蓋的先後順序交給另一個訓練好的模型，不在這次要找的範圍");
-  s.addNotes("（約 20 秒）我要決定的事很單純：13 種兵各蓋幾隻，加上開局要不要先多蓋採礦車、工程師，寫成一個 26 個整數的向量 x，兵加起來最多 40 隻。卡在兩個問題。第一，怎麼知道一個方案好不好？實機一場要 25 分鐘，不可能每個都去打，所以要先做一個準的模擬器。第二，怎麼找？想打得贏、又想省錢打得快，這幾件事會互相打架，所以我用 NSGA-II。最後再驗證。接下來就照這三步講。");
+  s.addNotes("（約 20 秒）我要決定的事很單純：13 種兵各蓋幾隻，加上開局要不要先多蓋採礦車、工程師，寫成一個 26 個整數的向量 x，兵加起來最多 40 隻。卡在兩個問題。第一，怎麼知道一個方案好不好？實機一場要 25 分鐘，不可能每個都去打，所以要自己寫一個模擬器，再拿實機紀錄校正。第二，怎麼找？想打得贏、又想省錢打得快，這幾個目標互相衝突，所以我用 NSGA-II。最後再驗證。接下來就照這三步講。");
 }
 
 // ================================================================ 3. system: how data flows from training to the live game (~25 s)
@@ -200,7 +200,7 @@ pres.addSection({ title: "問題" });
   // 上排：離線（全部 Python）
   lab("離線訓練：不用開遊戲，全部 Python", 1.15);
   const ty = 1.45, th = 0.75, tw = 1.45, tx = [0.6, 3.05, 5.5, 7.95];
-  [["遊戲規則檔", "rulesmd.ini"], ["模擬器", "經濟＋戰鬥＋LightGBM"], ["NSGA-II", "60 個 × 40 代"], ["方案 x*", "蓋什麼、各幾隻"]].forEach(([h, d], i) => {
+  [["遊戲規則檔", "rulesmd.ini"], ["模擬器", "經濟＋戰鬥"], ["NSGA-II", "60 個 × 40 代"], ["方案 x*", "蓋什麼、各幾隻"]].forEach(([h, d], i) => {
     box(s, two(h, d), tx[i], ty, tw, th, { fontSize: 12.5, objectName: `offline ${i + 1}`,
       ...(i === 3 ? { fill: { color: C.background2 }, line: { color: C.accent1, width: 2 } } : {}) });
   });
@@ -229,7 +229,7 @@ pres.addSection({ title: "問題" });
   s.addShape(pres.shapes.LINE, { x: 1.55, y: ly, w: 6.85, h: 0, line: { color: G, width: 1.5 } });
   s.addShape(pres.shapes.LINE, { x: 8.4, y: gy + gh, w: 0, h: 0.25, line: { color: G, width: 1.5, beginArrowType: "triangle" } });
   text(s, "Python 直接讀遊戲記憶體（只讀不寫）：每秒一筆全場的兵、位置、血量、錢 → 存成 JSONL 紀錄", { x: 1.8, y: ly + 0.04, w: 6.5, h: 0.26, fontSize: 10, color: G, align: "center" });
-  text(s, "→ 這些紀錄回到上排，就是 ① 評分拿來校正模擬器、訓練 LightGBM 的 117 場", { x: 0.6, y: 4.78, w: 8.8, h: 0.3, fontSize: 12.5, bold: true, color: C.accent1 });
+  text(s, "→ 這些紀錄回到上排，就是 ① 評分拿來校正模擬器的 117 場", { x: 0.6, y: 4.78, w: 8.8, h: 0.3, fontSize: 12.5, bold: true, color: C.accent1 });
   source(s, "指令只走本機，網路對戰模式下 DLL 拒絕執行；開遊戲、進遭遇戰也由 Python 自動點選單");
   s.addNotes("（約 20 秒）先講資料怎麼流。上排是離線，全部 Python：從遊戲的規則檔解出每種兵的數值做成模擬器；NSGA-II 每丟一個方案 x 進模擬器，就拿回四個分數，最後的方案存成 JSON。下排是實機：Python 讀這個 JSON，用一行一行的文字指令透過本機連線傳給我用 C++ 寫的 DLL，DLL 在遊戲裡把它變成遊戲事件。另一邊 Python 每秒讀一次遊戲記憶體存成紀錄，這些紀錄就是後面拿來校正模擬器的 117 場。");
 }
@@ -274,49 +274,60 @@ pres.addSection({ title: "問題" });
   s.addNotes("（約 25 秒）實機的時候，Python 每 0.1 秒跑一輪：先讀，從遊戲記憶體拿到一張快照，每個單位在哪、血量多少、錢和工廠進度。再想：工廠空了，就問建造模型下一個蓋什麼，這是 LightGBM；顧基地，像修建築、派工程師佔油井，是手寫規則；兵到齊才出門，打仗時每 30 秒把當下局面丟進模擬器，裡面用前面學的 AI 走位模型，試先拆哪一群建築最好，每隻兵打誰則是規則。最後做：送一行文字指令給 C++ 的 DLL，在遊戲裡變成跟玩家點滑鼠一樣的事件。遊戲變了，下一輪再讀。");
 }
 
-// ================================================================ 3. ① scoring: where the data comes from (~25 s)
+// ================================================================ 5. ① scoring: the simulator I wrote (~25 s)
 pres.addSection({ title: "方法" });
 {
-  const s = slide("方法", "① 評分：先收資料，再讓模擬器對答案");
+  const s = slide("方法", "① 評分：自己用 Python 寫的模擬器");
   crumb(s, 0);
-  const steps = [["我手動打幾場", "量蓋東西、採礦要多久"], ["程式自己打 117 場", "每秒記一次全場"], ["模擬器對答案", "跑 30 秒，跟實機比"]];
-  steps.forEach(([h, d], i) => {
-    box(s, two(h, d, C.text2), 0.6 + i * 3.05, 1.3, 2.7, 0.75, { fontSize: 13, objectName: `data step ${i + 1}` });
-    if (i < 2) arrow(s, 3.33 + i * 3.05, 1.67, 0.3, 0);
+  text(s, "一個方案 x 對上一場錄下來的 AI，模擬器這樣算：", { x: 0.6, y: 1.2, w: 8.8, h: 0.3, fontSize: 13, bold: true });
+  const steps = [
+    ["經濟模擬", "照規則檔的價格、建造時間、電力、礦車採礦，算兵什麼時候蓋齊", C.accent1],
+    ["出門、行軍", "蓋齊就出門；路程 ÷ 最慢的兵速度 = 抵達時間", C.accent1],
+    ["戰鬥模擬", "照遊戲的傷害、裝甲、射程、射速，每 5 幀算一次", C.accent1],
+  ];
+  const bw = 2.6, gap = 0.5;
+  steps.forEach(([h, d, c], i) => {
+    const x = 0.6 + i * (bw + gap);
+    box(s, two(h, d), x, 1.65, bw, 1.15, { fontSize: 13.5, margin: 0.1, objectName: `sim step ${i + 1}` });
+    if (i < 2) arrow(s, x + bw + 0.05, 2.22, gap - 0.1, 0);
   });
-  s.addChart(pres.charts.BAR, [{ name: "我方損失 R²", labels: ["第一版", "＋風暴", "＋戰機彈藥", "＋駐軍等"], values: [0.09, 0.15, 0.27, 0.48] }], {
-    x: 0.5, y: 2.25, w: 5.2, h: 2.45, barDir: "col", chartColors: [HEX.accent1], showValue: true, dataLabelPosition: "outEnd",
-    dataLabelFormatCode: "0.00", valAxisMinVal: 0, valAxisMaxVal: 0.6, valAxisLabelFormatCode: "0.0", showLegend: false, catAxisLabelRotate: 0,
-    title: "猜 30 秒內我方損失，猜得多準（R²）", ...AXIS, objectName: "calibration chart",
-  });
-  text(s, "看差最多的那幾段，\n補上模擬器漏掉的東西\n\n例：AI 的閃電風暴\n在轟我基地", { x: 6.0, y: 2.7, w: 3.4, h: 1.0, fontSize: 13 });
-  next(s, "→ 還剩 AI 的兵怎麼走，規則寫不好 → 改用 LightGBM 學");
-  source(s, "R² = 1 − Σ(實際−猜的)² ⁄ Σ(實際−平均)²：1 是完全猜中，0 是跟只猜平均一樣；都用沒參與校正的對局來算");
-  s.addNotes("（約 20 秒）第一步：評分。一開始我手動打了幾場，量蓋東西、採礦要多久；之後都是程式自己打，記了 117 場。拿實機的某一刻丟進模擬器跑 30 秒，看猜的損失跟實際差多少，用 R² 算，一開始只有 0.09。我沒有亂調參數，而是去看差最多的那幾段，例如 AI 的閃電風暴在轟我的基地，模擬器沒做，就補上。一個一個補，補到 0.48。但 AI 的兵怎麼走，規則一直寫不好。");
+  box(s, two("對手：真實 AI 錄影", "AI 在那一刻有哪些兵、建築；之後會補兵、放閃電風暴"), 6.8, 3.05, 2.6, 1.0,
+    { fontSize: 12.5, margin: 0.1, line: { color: C.accent2, width: 1.25 }, objectName: "opponent" });
+  arrow(s, 8.1, 2.83, 0, 0.2, { line: { color: C.accent2, width: 1.5, beginArrowType: "triangle" } });
+  text(s, lines([
+    ["結果：贏／輸、第幾幀贏、花多少錢、剩多少兵", { bold: true, fontSize: 13 }],
+    ["一個方案對 76 場各算一次 → 平均成四個分數", { fontSize: 12.5, color: C.text2 }],
+    ["算一場約 2 秒；實機一場要 25 分鐘", { fontSize: 12.5, color: C.text2 }],
+  ]), { x: 0.6, y: 3.05, w: 5.9, h: 1.1, paraSpaceAfter: 5 });
+  next(s, "→ 但自己寫的模擬器準不準？拿 117 場實機紀錄對答案");
+  source(s, "ra2tools/economy.py、combat.py；沒做的：地形、尋路、單位互相卡位、升級");
+  s.addNotes("（約 25 秒）第一步是評分，所以我自己用 Python 寫了一個模擬器。給它一個方案 x 和一場錄下來的 AI 對局，它先做經濟模擬：照遊戲規則檔的價格、建造時間、電力和礦車採礦，算出兵什麼時候蓋齊；蓋齊就出門，用路程和最慢的兵算抵達時間；到了就做戰鬥模擬，照遊戲的傷害、裝甲、射程、射速，每 5 幀算一次，對手是 AI 在那一刻真實的部隊和整個基地。結果就是輸贏、第幾幀贏、花多少、剩多少。一個方案對 76 場各算一次，平均成四個分數。");
 }
 
-// ================================================================ 4. ① scoring: AI movement learned with LightGBM (~25 s)
+// ================================================================ 6. ① scoring: checking it against the live logs (~25 s)
 {
-  const s = slide("方法", "① 評分：用 LightGBM 學 AI 怎麼走");
+  const s = slide("方法", "① 評分：拿實機紀錄對答案");
   crumb(s, 0);
-  box(s, two("輸入：一隻 AI 兵的 18 個特徵", "什麼兵、剛剛怎麼動、離我方多遠…"), 0.6, 1.4, 4.2, 0.8, { fontSize: 13, objectName: "features" });
-  arrow(s, 2.7, 2.24, 0, 0.3);
-  box(s, two("LightGBM", "答案：紀錄裡它 5 秒後真的走到哪"), 0.6, 2.6, 4.2, 0.8, { fontSize: 13, objectName: "model" });
-  arrow(s, 2.7, 3.44, 0, 0.3);
-  text(s, eq("輸出：5 秒後的移動 (Δx, Δy)", M), { x: 0.6, y: 3.82, w: 4.2, h: 0.4, fontSize: 15, bold: true, color: C.accent1, align: "center" });
-  s.addChart(pres.charts.BAR, [{ name: "R²", labels: ["規則：衝向最近的我方", "規則：照剛剛的速度走", "LightGBM"], values: [-3.1, 0.48, 0.80] }], {
-    x: 5.1, y: 1.25, w: 4.4, h: 3.35, barDir: "bar", chartColors: [HEX.accent1], invertedColors: [HEX.accent2],
-    showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.00", valAxisMinVal: -5, valAxisMaxVal: 1.5, valAxisMajorUnit: 1,
-    valAxisLabelFormatCode: "0", catAxisLabelPos: "low", showLegend: false, title: "猜 AI 的兵 5 秒後在哪（R²）", ...AXIS, objectName: "ai move chart",
+  s.addChart(pres.charts.BAR, [{ name: "我方損失 R²", labels: ["第一版", "＋風暴", "＋戰機彈藥", "＋駐軍等"], values: [0.09, 0.15, 0.27, 0.48] }], {
+    x: 0.5, y: 1.2, w: 4.5, h: 2.9, barDir: "col", chartColors: [HEX.accent1], showValue: true, dataLabelPosition: "outEnd",
+    dataLabelFormatCode: "0.00", valAxisMinVal: 0, valAxisMaxVal: 0.6, valAxisLabelFormatCode: "0.0", showLegend: false, catAxisLabelRotate: 0,
+    title: "戰鬥：跑 30 秒猜我方損失（R²）", ...AXIS, objectName: "calibration chart",
   });
-  next(s, `→ 模擬器夠準了：每個方案跟 ${RUN.games.length} 場真實 AI 各打一次（另外 38 場先藏起來）`);
-  source(s, "300 棵決策樹；驗證時整場切開，測試的場次訓練時沒看過；ra2tools/ai_move.py");
-  s.addNotes(`（約 20 秒）所以 AI 怎麼走，改用 LightGBM 學：輸入某一隻 AI 兵的 18 個特徵，答案是紀錄裡它 5 秒後真的走到哪。右邊是結果，我原本寫的規則「衝向最近的我方」R² 是負 3.1，比假設它不動還差，因為 80% 的 AI 兵其實沒在動；LightGBM 是 0.80。模擬器夠準以後，每個方案就在模擬器裡跟 ${RUN.games.length} 場真實的 AI 各打一次，另外 38 場先藏起來，最後拿來考試。`);
+  s.addChart(pres.charts.BAR, [{ name: "R²", labels: ["規則：衝向最近的我方", "規則：照剛剛的速度走", "LightGBM"], values: [-3.1, 0.48, 0.80] }], {
+    x: 5.1, y: 1.2, w: 4.4, h: 2.9, barDir: "bar", chartColors: [HEX.accent1], invertedColors: [HEX.accent2],
+    showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.00", valAxisMinVal: -5, valAxisMaxVal: 1.5, valAxisMajorUnit: 1,
+    valAxisLabelFormatCode: "0", catAxisLabelPos: "low", showLegend: false, title: "AI 的兵 5 秒後在哪（R²）", ...AXIS, objectName: "ai move chart",
+  });
+  text(s, "看差最多的幾段，補上漏掉的（例：閃電風暴）", { x: 0.6, y: 4.2, w: 4.4, h: 0.5, fontSize: 11.5, color: C.text2 });
+  text(s, "規則比假設不動還差 → 改用 LightGBM 學\n（用在實機的戰術模擬）", { x: 5.2, y: 4.2, w: 4.2, h: 0.5, fontSize: 11.5, color: C.text2 });
+  next(s, `→ 有了評分，每個方案跟 ${RUN.games.length} 場真實 AI 各算一次（另外 38 場先藏起來）`);
+  source(s, "R² = 1 − Σ(實際−猜的)² ⁄ Σ(實際−平均)²，1 是完全猜中；都用沒參與校正的場次算；LightGBM 輸入 18 個特徵，答案是紀錄裡 5 秒後的位置");
+  s.addNotes(`（約 25 秒）自己寫的模擬器準不準？拿 117 場實機紀錄對答案。左邊：從實機某一刻開始讓戰鬥模擬跑 30 秒，猜我方損失多少，一開始 R² 只有 0.09。我去看差最多的那幾段，例如 AI 的閃電風暴在轟我基地，模擬器沒做，就補上，一個一個補到 0.48。右邊：AI 的兵怎麼走，我寫的規則「衝向最近的我方」是負 3.1，比假設它不動還差，所以改用 LightGBM 從紀錄學，到 0.80，這個用在實機每 30 秒的戰術模擬。有了評分，每個方案就跟 ${RUN.games.length} 場真實 AI 各算一次，另外 38 場先藏起來。`);
 }
 
 // ================================================================ 5. ② search: what NSGA-II does (~30 s)
 {
-  const s = slide("方法", "② 搜尋：NSGA-II，目標會打架就先不選");
+  const s = slide("方法", "② 搜尋：NSGA-II，目標互相衝突就先不選");
   crumb(s, 1);
   const X0 = 0.95, X1 = 4.3, Y0 = 1.55, Y1 = 3.95;
   const px = (f) => X0 + f * (X1 - X0), py = (f) => Y1 - f * (Y1 - Y0);
@@ -350,7 +361,7 @@ pres.addSection({ title: "方法" });
   ]), { x: 5.0, y: 3.1, w: 4.4, h: 1.2, paraSpaceAfter: 6 });
   next(s, "→ 不用事先決定「勝率和花費哪個重要」，跑完再從前緣裡挑");
   source(s, "Deb 等人 2002；「旁邊比較空」是擁擠距離 dᵢ = Σₖ (右鄰 − 左鄰) ⁄ (最大 − 最小)；目標都寫成越小越好");
-  s.addNotes("（約 30 秒）第二步是找。目標會打架：想贏就要多花錢。NSGA-II 的核心是「支配」：A 每個目標都不比 B 差、至少一個更好，就說 A 支配 B。看左邊，A 比 B 便宜、勝率又不低，所以 B 被比下去。沒被任何人支配的那一排叫前緣 F1。每一代：60 個方案交配、突變，再生 60 個；新舊 120 個一起分層，從 F1 開始留，留滿 60 個；同一層留不下時，留旁邊比較空的，讓方案分散。所以不用事先決定誰重要，跑完再挑。");
+  s.addNotes("（約 30 秒）第二步是找。目標互相衝突：想贏就要多花錢。NSGA-II 的核心是「支配」：A 每個目標都不比 B 差、至少一個更好，就說 A 支配 B。看左邊，A 比 B 便宜、勝率又不低，所以 B 被比下去。沒被任何人支配的那一排叫前緣 F1。每一代：60 個方案交配、突變，再生 60 個；新舊 120 個一起分層，從 F1 開始留，留滿 60 個；同一層留不下時，留旁邊比較空的，讓方案分散。所以不用事先決定誰重要，跑完再挑。");
 }
 
 // ================================================================ 6. ② search: my settings (~25 s)
@@ -454,8 +465,8 @@ pres.addSection({ title: "總結" });
 {
   const s = slide("總結", "總結：兩個問題，三步解決");
   const rows = [
-    ["① 評分", "怎麼知道方案好不好？", "用實機紀錄校正模擬器（R² 0.09 → 0.48），AI 怎麼走用 LightGBM 學（0.80）"],
-    ["② 搜尋", "目標互相打架怎麼找？", `NSGA-II 先留下前緣，再挑 T(x) 最小的，第 13 代勝率 ${pct(PICK.win_rate)}`],
+    ["① 評分", "怎麼知道方案好不好？", "自己寫模擬器，用 117 場實機紀錄校正（R² 0.09 → 0.48）"],
+    ["② 搜尋", "目標互相衝突怎麼找？", `NSGA-II 先留下前緣，再挑 T(x) 最小的，第 13 代勝率 ${pct(PICK.win_rate)}`],
     ["③ 驗證", "是不是只在模擬器裡好看？", `沒看過的對局 ${pct(cmp("v22_pick", "held").win_rate)}，實機 ${LIVE_WINS.length} 戰 ${LIVE_WINS.length} 勝`],
   ];
   rows.forEach(([tag, q, a], i) => {
@@ -466,7 +477,7 @@ pres.addSection({ title: "總結" });
   });
   text(s, "還沒做到的：只試過一張地圖、一種對手；方案開打前就固定，不會臨時改", { x: 0.6, y: 4.0, w: 8.8, h: 0.35, fontSize: 11.5, color: C.text2 });
   text(s, "謝謝大家", { x: 0.6, y: 4.5, w: 8.8, h: 0.55, fontSize: 24, bold: true, color: C.text1, align: "center" });
-  s.addNotes("（約 15 秒）總結一下，一開始的兩個問題：怎麼評分，我用實機紀錄把模擬器校正到對得上，AI 怎麼走用 LightGBM 學；怎麼找，用 NSGA-II 先留下前緣再挑；最後驗證，換對手還是比較穩，實機 10 戰 10 勝。還沒做到的是換地圖、換對手。謝謝大家。");
+  s.addNotes("（約 15 秒）總結一下，一開始的兩個問題：怎麼評分，我自己寫了模擬器，再用實機紀錄校正；怎麼找，用 NSGA-II 先留下前緣再挑；最後驗證，換對手還是比較穩，實機 10 戰 10 勝。還沒做到的是換地圖、換對手。謝謝大家。");
 }
 
 pres.writeFile({ fileName: OUT }).then(() => applyTheme(OUT, THEME)).then(() => console.log("wrote " + OUT));
