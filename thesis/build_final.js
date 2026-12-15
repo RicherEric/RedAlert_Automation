@@ -142,6 +142,19 @@ const crumb = (s, k) => STEPS.forEach((t, i) => s.addText(t, {
 }));
 const next = (s, t) => text(s, t, { x: 0.6, y: 4.78, w: 8.8, h: 0.32, fontSize: 12.5, bold: true, color: C.accent1 });
 
+// 數學式：a_{13} 下標、x^{*} 上標，其他照字面
+const eq = (str, o = {}) => str.split(/(_\{[^}]*\}|\^\{[^}]*\})/).filter(Boolean).map((p) =>
+  p.startsWith("_{") ? { text: p.slice(2, -1), options: { ...o, subscript: true } }
+    : p.startsWith("^{") ? { text: p.slice(2, -1), options: { ...o, superscript: true } }
+      : { text: p, options: { ...o } });
+// 多行：每行 [字串, 選項]，行尾自動斷行
+const lines = (rows) => rows.flatMap(([str, o], i) => {
+  const runs = eq(str, o);
+  if (i < rows.length - 1) runs[runs.length - 1].options.breakLine = true;
+  return runs;
+});
+const M = { fontFace: "Cambria Math" };
+
 // ================================================================ 1. title (~10 s)
 pres.addSection({ title: "問題" });
 {
@@ -157,16 +170,22 @@ pres.addSection({ title: "問題" });
   s.addNotes("（約 10 秒）大家好，我這學期做的是：讓程式自己去打紅色警戒 2 裡最難的困難 AI，而且要打贏。蓋什麼兵、蓋幾隻，不是我決定的，是演算法自己找出來的。");
 }
 
-// ================================================================ 2. the problem → two questions (~25 s)
+// ================================================================ 2. the problem → two questions (~20 s)
 {
   const s = slide("問題", "要決定的事：蓋什麼兵、各蓋幾隻");
-  const units = [["APOC", "天啟坦克"], ["HTK", "防空履帶車"], ["HTNK", "犀牛坦克"], ["E2", "動員兵"], ["SHK", "磁爆步兵"], ["BORIS", "菁英戰鬥兵"]];
+  const units = [["APOC", "天啟坦克"], ["HTK", "防空履帶車"], ["HTNK", "犀牛坦克"], ["E2", "動員兵"], ["SHK", "特斯拉步兵"], ["BORIS", "Boris"]];
   units.forEach(([id, name], i) => {
-    const x = 0.6 + (i % 3) * 1.45, y = 1.3 + Math.floor(i / 3) * 1.15;
-    s.addImage({ path: IMG(`units/${id}.png`), x, y, w: 0.85, h: 0.68, altText: `${name}的遊戲圖示`, objectName: `cameo ${id}` });
-    text(s, name, { x, y: y + 0.72, w: 1.4, h: 0.3, fontSize: 10, color: C.text2 });
+    const x = 0.6 + (i % 3) * 1.45, y = 1.25 + Math.floor(i / 3) * 1.0;
+    // 圖示下緣印著遊戲內的舊譯名，裁掉只留圖
+    s.addImage({ path: IMG(`units/${id}.png`), x, y, w: 0.75, h: 0.6, sizing: { type: "crop", x: 0, y: 0, w: 0.75, h: 0.47 }, altText: `${name}的遊戲圖示`, objectName: `cameo ${id}` });
+    text(s, name, { x, y: y + 0.52, w: 1.4, h: 0.28, fontSize: 10, color: C.text2 });
   });
-  text(s, `${SET.candidates.length} 種兵各蓋幾隻，加上開局要不要先多蓋採礦車、工程師……\n一個方案 = 26 個數字`, { x: 0.6, y: 3.75, w: 4.2, h: 0.8, fontSize: 12.5 });
+  text(s, lines([
+    ["一個方案 = 26 個整數：", { bold: true, fontSize: 12.5 }],
+    ["x = (a_{1}, …, a_{13}, e_{1}, …, e_{13})", { ...M, fontSize: 15, color: C.accent1 }],
+    ["a_{i}：第 i 種兵蓋幾隻，a_{1} + … + a_{13} ≤ 40", { fontSize: 11.5, color: C.text2 }],
+    ["e_{j}：開局先多蓋幾個（採礦車、工程師…），每種 ≤ 8", { fontSize: 11.5, color: C.text2 }],
+  ]), { x: 0.6, y: 3.3, w: 4.4, h: 1.4, paraSpaceAfter: 3 });
   text(s, "卡在兩個問題", { x: 5.2, y: 1.3, w: 4.2, h: 0.35, fontSize: 14, bold: true, color: C.text1 });
   const qs = [
     ["① 怎麼知道一個方案好不好？", "實機一場 25 分鐘，不可能每個都真的去打", "→ 做一個跟實機對得上的模擬器"],
@@ -178,36 +197,71 @@ pres.addSection({ title: "問題" });
     { text: ans, options: { fontSize: 11.5, bold: true, color: C.accent1 } },
   ], 5.2, 1.75 + i * 1.45, 4.2, 1.25, { align: "left", margin: 0.14, objectName: `question ${i + 1}` }));
   next(s, "最後再加 ③ 驗證：拿到沒看過的對局和實機上，確認不是只在模擬器裡好看");
-  source(s, "圖示為遊戲內單位圖示（合理使用）；蓋的先後順序交給另一個訓練好的模型，不在這次要找的範圍");
-  s.addNotes("（約 25 秒）我要決定的事很單純：13 種兵各蓋幾隻，加上開局要不要先多蓋採礦車、工程師，一共 26 個數字。但卡在兩個問題。第一，怎麼知道一個方案好不好？實機一場要 25 分鐘，不可能每個都去打，所以我要先做一個準的模擬器。第二，怎麼找？我想打得贏、又想省錢、打得快，這幾件事會互相打架，所以我用 NSGA-II。最後當然要驗證。接下來就照這三步講。");
+  source(s, `圖示為遊戲內單位圖示（合理使用），候選共 ${SET.candidates.length} 種；蓋的先後順序交給另一個訓練好的模型，不在這次要找的範圍`);
+  s.addNotes("（約 20 秒）我要決定的事很單純：13 種兵各蓋幾隻，加上開局要不要先多蓋採礦車、工程師。寫成數學就是一個 26 個整數的向量 x，兵加起來最多 40 隻。但卡在兩個問題。第一，怎麼知道一個方案好不好？實機一場要 25 分鐘，不可能每個都去打，所以要先做一個準的模擬器。第二，怎麼找？想打得贏、又想省錢打得快，這幾件事會互相打架，所以我用 NSGA-II。最後當然要驗證。接下來就照這三步講。");
 }
 
-// ================================================================ 3. ① scoring: the simulator (~30 s)
+// ================================================================ 3. ① scoring: where the data comes from (~25 s)
 pres.addSection({ title: "方法" });
 {
-  const s = slide("方法", "① 評分：先讓模擬器跟實機對得上");
+  const s = slide("方法", "① 評分：先收資料，再讓模擬器對答案");
   crumb(s, 0);
+  const steps = [
+    ["我手動打幾場", "量蓋一個東西要多久、\n礦車跑一趟賺多少"],
+    ["之後程式自己打", "一共記了 117 場，每秒記一次\n全場每個單位的位置、血量"],
+    ["模擬器對答案", "從實機某一刻開始跑 30 秒，\n看猜的損失跟實際差多少"],
+  ];
+  steps.forEach(([h, d], i) => {
+    box(s, two(h, d), 0.6 + i * 3.05, 1.25, 2.7, 0.95, { fontSize: 12.5, objectName: `data step ${i + 1}` });
+    if (i < 2) arrow(s, 3.33 + i * 3.05, 1.72, 0.3, 0);
+  });
   s.addChart(pres.charts.BAR, [{ name: "我方損失 R²", labels: ["第一版", "＋風暴", "＋戰機彈藥", "＋駐軍等"], values: [0.09, 0.15, 0.27, 0.48] }], {
-    x: 0.5, y: 1.2, w: 4.6, h: 3.5, barDir: "col", chartColors: [HEX.accent1], showValue: true, dataLabelPosition: "outEnd",
+    x: 0.5, y: 2.35, w: 4.6, h: 2.4, barDir: "col", chartColors: [HEX.accent1], showValue: true, dataLabelPosition: "outEnd",
     dataLabelFormatCode: "0.00", valAxisMinVal: 0, valAxisMaxVal: 0.6, valAxisLabelFormatCode: "0.0", showLegend: false, catAxisLabelRotate: 0,
     title: "猜 30 秒內我方損失，猜得多準（R²）", ...AXIS, objectName: "calibration chart",
   });
+  text(s, lines([
+    ["R² = 1 − Σ(實際 − 猜的)² ⁄ Σ(實際 − 平均)²", { ...M, fontSize: 12.5, color: C.accent1 }],
+    ["1 是完全猜中，0 是跟只猜平均一樣", { fontSize: 10.5, color: C.text2 }],
+  ]), { x: 5.4, y: 2.45, w: 4.0, h: 0.65, paraSpaceAfter: 2 });
   bullets(s, [
-    ["資料：", "程式自己打了 117 場，每秒記一次全場"],
-    ["怎麼比：", "拿實機某一刻丟進模擬器跑 30 秒，跟實際比"],
-    ["怎麼改：", "去看差最多的那幾段 → 原來 AI 的閃電風暴在轟我基地，模擬器沒做 → 補上"],
-    ["AI 怎麼走：", "手寫規則 R² −3.1，比假設它不動還差 → 改用 LightGBM 學，0.80"],
-  ], { x: 5.4, y: 1.3, w: 4.0, h: 3.4, fontSize: 12 });
-  next(s, `→ 每個方案就在模擬器裡跟 ${RUN.games.length} 場真實 AI 各打一次，得到分數（另外 38 場先藏起來）`);
-  source(s, "R² 都用沒參與校正的對局來算：1 代表完全猜中，0 代表跟只猜平均一樣");
-  s.addNotes(`（約 30 秒）先講第一步：評分。程式自己打了 117 場，每秒記一次全場。我拿實機的某一刻丟進模擬器跑 30 秒，看跟實際差多少，一開始 R² 只有 0.09。我沒有去亂調參數，而是去看差最多的那幾段發生什麼事，結果是 AI 的閃電風暴在轟我的基地，模擬器根本沒做這個。一個一個補，補到 0.48。AI 怎麼走路也一樣，改成用 LightGBM 學。模擬器夠準之後，每個方案就在模擬器裡跟 ${RUN.games.length} 場真實的 AI 各打一次，另外 38 場我先藏起來，最後拿來考試。`);
+    ["不亂調參數：", "去看差最多的那幾段發生什麼事"],
+    ["例如：", "AI 的閃電風暴在轟我基地，模擬器沒做 → 補上"],
+    ["一個一個補：", "R² 0.09 → 0.48"],
+  ], { x: 5.4, y: 3.2, w: 4.0, h: 1.45, fontSize: 11.5 });
+  next(s, "→ 還剩 AI 的兵怎麼走：手寫規則一直寫不好，改用 LightGBM 學");
+  source(s, "R² 都用沒參與校正的對局來算；手動那幾場只拿來量時間和採礦，117 場裡其餘都是程式自己打的");
+  s.addNotes("（約 25 秒）先講第一步：評分。一開始我自己手動打了幾場，量蓋一個東西要多久、礦車跑一趟賺多少；之後就都是程式自己打，一共記了 117 場，每秒記一次全場每個單位的位置和血量。接著拿實機的某一刻丟進模擬器跑 30 秒，看猜的損失跟實際差多少，用 R² 算，一開始只有 0.09。我沒有亂調參數，而是去看差最多的那幾段，結果是 AI 的閃電風暴在轟我的基地，模擬器沒做。一個一個補，補到 0.48。但 AI 的兵怎麼走，規則一直寫不好。");
 }
 
-// ================================================================ 4. ② search: what NSGA-II does (~35 s)
+// ================================================================ 4. ① scoring: AI movement learned with LightGBM (~25 s)
 {
-  const s = slide("方法", "② 搜尋：目標會打架，就先不選");
+  const s = slide("方法", "① 評分：用 LightGBM 學 AI 怎麼走");
+  crumb(s, 0);
+  box(s, [
+    { text: "輸入：某一刻的一隻 AI 兵（18 個特徵）", options: { bold: true, fontSize: 12, breakLine: true } },
+    { text: "• 它是什麼：空軍／步兵、速度、射程、血量\n• 它剛剛 5 秒怎麼動\n• 我方離它多遠：最近的兵、最近的建築、我的基地\n• 它自己的基地在哪、附近有幾個我方", options: { fontSize: 11.5, color: C.text2 } },
+  ], 0.6, 1.25, 4.4, 1.35, { align: "left", valign: "top", margin: 0.12, objectName: "features" });
+  arrow(s, 2.8, 2.63, 0, 0.27);
+  box(s, two("LightGBM（300 棵決策樹）", "答案：117 場紀錄裡，這隻兵 5 秒後真的走到哪"), 0.6, 2.93, 4.4, 0.62, { fontSize: 12, objectName: "model" });
+  arrow(s, 2.8, 3.57, 0, 0.27);
+  text(s, eq("輸出：(Δx, Δy) = f(18 個特徵)　接下來 5 秒往哪走", M), { x: 0.6, y: 3.9, w: 4.4, h: 0.32, fontSize: 12.5, bold: true, color: C.accent1, align: "center" });
+  s.addChart(pres.charts.BAR, [{ name: "R²", labels: ["規則：衝向最近的我方", "規則：照剛剛的速度走", "LightGBM"], values: [-3.1, 0.48, 0.80] }], {
+    x: 5.2, y: 1.2, w: 4.3, h: 2.6, barDir: "bar", chartColors: [HEX.accent3, HEX.accent3, HEX.accent1], invertedColors: [HEX.accent2],
+    showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.00", valAxisMinVal: -5, valAxisMaxVal: 1.5, valAxisMajorUnit: 1,
+    valAxisLabelFormatCode: "0", catAxisLabelPos: "low", showLegend: false, title: "猜 AI 的兵 5 秒後在哪（R²）", ...AXIS, objectName: "ai move chart",
+  });
+  text(s, "其實 80% 的 AI 兵 5 秒內根本沒動，規則卻叫它們全部衝過來，比假設它不動還差。", { x: 5.4, y: 3.9, w: 4.0, h: 0.6, fontSize: 11.5 });
+  next(s, `→ 模擬器夠準了：每個方案就在模擬器裡跟 ${RUN.games.length} 場真實 AI 各打一次（另外 38 場先藏起來）`);
+  source(s, "驗證時整場切開（GroupKFold），測試的場次訓練時完全沒看過；ra2tools/ai_move.py、tools/train_ai_move.py");
+  s.addNotes(`（約 25 秒）所以 AI 怎麼走，改用 LightGBM 學。每一筆資料是某一刻的一隻 AI 兵，輸入 18 個特徵：它是什麼兵、它剛剛怎麼動、我方離它多遠、它的基地在哪；答案就是紀錄裡它 5 秒後真的走到哪。右邊是結果，我原本寫的規則「衝向最近的我方」R² 是負 3.1，比假設它不動還差，因為 80% 的 AI 兵其實沒在動；LightGBM 是 0.80。驗證的時候是整場切開，測的那幾場訓練時完全沒看過。模擬器夠準以後，每個方案就在模擬器裡跟 ${RUN.games.length} 場真實的 AI 各打一次，另外 38 場我先藏起來，最後拿來考試。`);
+}
+
+// ================================================================ 5. ② search: what NSGA-II does (~30 s)
+{
+  const s = slide("方法", "② 搜尋：NSGA-II，目標會打架就先不選");
   crumb(s, 1);
-  const X0 = 0.95, X1 = 4.45, Y0 = 1.55, Y1 = 4.05;
+  const X0 = 0.95, X1 = 4.3, Y0 = 1.55, Y1 = 3.8;
   const px = (f) => X0 + f * (X1 - X0), py = (f) => Y1 - f * (Y1 - Y0);
   s.addShape(pres.shapes.LINE, { x: X0, y: Y1, w: X1 - X0, h: 0, line: { color: C.text2, width: 1.25, endArrowType: "triangle" }, objectName: "x axis" });
   s.addShape(pres.shapes.LINE, { x: X0, y: Y0, w: 0, h: Y1 - Y0, line: { color: C.text2, width: 1.25, beginArrowType: "triangle" }, objectName: "y axis" });
@@ -222,40 +276,45 @@ pres.addSection({ title: "方法" });
     x: px(fx) - 0.08, y: py(fy) - 0.08, w: 0.16, h: 0.16, fill: { color: L.color }, line: { color: k === 2 ? C.accent3 : L.color, width: 0.75 },
     objectName: `layer ${k + 1} point ${i + 1}`,
   })));
-  text(s, "第 1 層 = 前緣", { x: px(0.08) + 0.1, y: py(0.92) - 0.05, w: 1.9, h: 0.25, fontSize: 10, bold: true, color: C.accent1 });
+  text(s, "F₁ = 前緣", { x: px(0.08) + 0.1, y: py(0.92) - 0.05, w: 1.9, h: 0.25, fontSize: 10, bold: true, color: C.accent1 });
   text(s, "A", { x: px(0.25) - 0.4, y: py(0.48) - 0.12, w: 0.3, h: 0.25, fontSize: 11, bold: true, color: C.accent1, align: "right" });
   text(s, "B", { x: px(0.45) + 0.1, y: py(0.46) - 0.05, w: 0.3, h: 0.25, fontSize: 11, bold: true, color: C.text2 });
-  text(s, [{ text: "● 第 1 層　", options: { color: C.accent1 } }, { text: "● 第 2 層　", options: { color: C.accent3 } }, { text: "○ 第 3 層　", options: { color: C.accent3 } }, { text: "（示意圖）", options: { color: C.accent3 } }],
-    { x: X0, y: Y1 + 0.38, w: 3.6, h: 0.25, fontSize: 9.5 });
+  text(s, [{ text: "● F₁　", options: { color: C.accent1 } }, { text: "● F₂　", options: { color: C.accent3 } }, { text: "○ F₃　", options: { color: C.accent3 } }, { text: "（示意圖）", options: { color: C.accent3 } }],
+    { x: X0, y: Y1 + 0.33, w: 3.4, h: 0.25, fontSize: 9.5 });
+  text(s, "A 比 B 便宜、勝率又不低 → A 支配 B，B 排到後面一層", { x: 0.6, y: 4.45, w: 4.3, h: 0.28, fontSize: 11, color: C.text2 });
 
-  text(s, [
-    { text: "B 比 A 貴、勝率又沒比較高 → B 被比下去，可以丟。", options: { breakLine: true } },
-    { text: "但前緣上的方案，一個便宜、一個勝率高，誰都沒有全面贏誰 → 都留著。", options: { breakLine: true } },
-  ], { x: 5.0, y: 1.3, w: 4.4, h: 1.2, fontSize: 12 });
-  text(s, "每一代：", { x: 5.0, y: 2.55, w: 4.4, h: 0.3, fontSize: 12.5, bold: true, color: C.accent1 });
-  bullets(s, [
-    "60 個方案配對、混合、突變，生出 60 個新的",
-    "120 個一起分層，從第 1 層開始留，留滿 60 個",
-    "同一層留不下時，留旁邊比較空的，讓方案分散",
-  ], { x: 5.0, y: 2.9, w: 4.4, h: 1.75, fontSize: 12 });
+  text(s, lines([
+    ["支配：x 比 y 好，要每個目標都不差、至少一個更好", { bold: true, fontSize: 12 }],
+    ["x ≺ y  ⇔  f_{k}(x) ≤ f_{k}(y) ∀k，且某個 k 嚴格 <", { ...M, fontSize: 12.5, color: C.accent1 }],
+    ["誰都沒被支配的就是前緣 F₁；拿掉 F₁ 再找一次得 F₂…", { fontSize: 11, color: C.text2 }],
+  ]), { x: 5.0, y: 1.25, w: 4.4, h: 1.05, paraSpaceAfter: 3 });
+  text(s, "每一代 t：", { x: 5.0, y: 2.4, w: 4.4, h: 0.28, fontSize: 12, bold: true, color: C.text1 });
+  text(s, lines([
+    ["① P_{t}（60 個）錦標賽挑爸媽 → 交配、突變 → Q_{t}（60 個）", { fontSize: 11.5 }],
+    ["② R_{t} = P_{t} ∪ Q_{t}（120 個），分成 F₁, F₂, F₃ …", { fontSize: 11.5 }],
+    ["③ 從 F₁ 開始放進 P_{t+1}，放滿 60 個；最後一層放不下，就留擁擠距離 d 大的（旁邊比較空）", { fontSize: 11.5 }],
+    ["d_{i} = Σ_{k} [ f_{k}(右鄰) − f_{k}(左鄰) ] ⁄ ( f_{k}^{max} − f_{k}^{min} )", { ...M, fontSize: 11.5, color: C.accent1 }],
+  ]), { x: 5.0, y: 2.72, w: 4.4, h: 2.0, paraSpaceAfter: 5 });
   next(s, "→ 不用事先決定「勝率和花費哪個重要」，跑完再從前緣裡挑");
-  source(s, "NSGA-II：Deb 等人 2002 年提出的多目標演化演算法；「旁邊比較空」就是擁擠距離");
-  s.addNotes("（約 35 秒）第二步是找。問題是目標會打架：想贏就要多花錢、晚出門。NSGA-II 的做法是先不選。看左邊這張示意圖：B 比 A 貴、勝率又沒比較高，B 就被比下去，可以丟。但藍色這一排，一個便宜、一個勝率高，誰都沒有全面贏誰，就全部留著，這一排叫前緣。每一代就是生出 60 個新方案，跟舊的一起分層，從第 1 層開始留，留不下的時候留旁邊比較空的，讓方案分散。所以我不用事先決定勝率跟花費哪個重要，跑完再挑。");
+  source(s, "NSGA-II：Deb 等人 2002 年提出的多目標演化演算法；所有目標都寫成越小越好（勝率取負號）");
+  s.addNotes("（約 30 秒）第二步是找。目標會打架：想贏就要多花錢。NSGA-II 的核心是「支配」：x 每個目標都不比 y 差、至少一個更好，就說 x 支配 y。看左邊，A 比 B 便宜、勝率又不低，所以 B 被比下去。誰都沒被支配的那一排叫前緣 F1，拿掉再找一次是 F2。每一代：60 個方案挑爸媽、交配、突變，生 60 個新的；新舊 120 個一起分層，從 F1 開始留，留滿 60 個；最後一層放不下時，留擁擠距離大的，也就是旁邊比較空的，讓方案分散。所以不用事先決定誰重要，跑完再挑。");
 }
 
-// ================================================================ 5. ② search: my settings (~25 s)
+// ================================================================ 6. ② search: my settings (~25 s)
 {
   const s = slide("方法", "② 搜尋：套到我的問題");
   crumb(s, 1);
-  text(s, "每個方案打完 76 場，得到四個分數", { x: 0.6, y: 1.25, w: 4.3, h: 0.35, fontSize: 13, bold: true, color: C.text1 });
-  const objs = [["勝率", "越高越好"], ["平均贏一場要多久", "越短越好"], ["花多少錢", "越少越好"], ["打完剩多少兵", "越多越好"]];
-  objs.forEach(([head, dir], i) => {
-    const x = 0.6 + (i % 2) * 2.15, y = 1.7 + Math.floor(i / 2) * 0.78;
-    box(s, [{ text: head, options: { bold: true, fontSize: 12, breakLine: true } }, { text: dir, options: { fontSize: 10, color: C.accent1 } }],
-      x, y, 2.05, 0.66, { fill: { color: i === 1 ? C.background2 : C.background1 }, line: { color: C.accent1, width: i === 1 ? 2.25 : 1 }, objectName: `objective ${i + 1}` });
-  });
-  text(s, "最後挑：平均贏一場最快的", { x: 0.6, y: 3.35, w: 4.3, h: 0.3, fontSize: 12.5, bold: true, color: C.accent1 });
-  text(s, "輸一場直接算 48,000 幀（約 38 分鐘）。常輸的方案會被拉得很慢，所以又快又穩的才會勝出。", { x: 0.6, y: 3.7, w: 4.3, h: 0.8, fontSize: 11.5, color: C.text2 });
+  text(s, "每個方案在模擬器跟 76 場 AI 各打一次，算四個目標", { x: 0.6, y: 1.25, w: 4.4, h: 0.3, fontSize: 12.5, bold: true, color: C.text1 });
+  text(s, lines([
+    ["max  W(x) = 贏的場數 ⁄ 76", { ...M, fontSize: 12.5 }],
+    ["min  T(x) = ( Σ_{贏} t_{g} + 48,000 × 輸的場數 ) ⁄ 贏的場數", { ...M, fontSize: 12.5, bold: true, color: C.accent1 }],
+    ["min  C(x) = 花的錢　　max  S(x) = 打完剩多少兵", { ...M, fontSize: 12.5 }],
+    ["限制：a_{1} + … + a_{13} ≤ 40，e_{j} ≤ 8，而且要蓋得完", { fontSize: 11, color: C.text2 }],
+  ]), { x: 0.6, y: 1.65, w: 4.4, h: 1.5, paraSpaceAfter: 6 });
+  box(s, [
+    ...eq("最後挑：x^{*} = 前緣裡 T(x) 最小的", { ...M, bold: true, fontSize: 12.5, color: C.accent1 }).map((r, i, a) => i === a.length - 1 ? { ...r, options: { ...r.options, breakLine: true } } : r),
+    ...eq("T 是「平均贏一場要幾幀」，t_{g} 是第 g 場贏的那一幀。輸一場算 48,000 幀（約 38 分鐘），常輸的方案會被拉得很慢，所以又快又穩的才會勝出。", { fontSize: 11, color: C.text2 }),
+  ], 0.6, 3.2, 4.4, 1.1, { align: "left", valign: "top", margin: 0.12, fill: { color: C.background2 }, line: { color: C.accent1, width: 1 }, objectName: "pick rule" });
   const hdr = (t) => ({ text: t, options: { bold: true, color: HEX.lt1, fill: { color: HEX.accent1 } } });
   const rows = [
     [hdr("參數"), hdr("設定")],
@@ -263,17 +322,17 @@ pres.addSection({ title: "方法" });
     ["起點", `以前的 ${fmt(SET.known_plans)} 個方案挑最好的 ${SET.top_k} 個`],
     ["交配", `${Math.round(SET.crossover_rate * 100)}% 機率，每一格各從爸或媽拿`],
     ["突變", "某種兵 ±1、換成一樣貴的兵、或重設"],
-    ["超過上限", "一律排在合格的後面"],
+    ["超過限制", "一律排在合格的後面"],
     ["花多久", "12 核心跑約 8 小時"],
   ].map((r, i) => i === 0 ? r : r.map((c, j) => ({ text: c, options: { bold: j === 0, color: j === 0 ? HEX.dk2 : HEX.dk1 } })));
-  s.addTable(rows, { x: 5.2, y: 1.3, w: 4.2, colW: [1.1, 3.1], fontSize: 11, fontFace: "Microsoft JhengHei",
+  s.addTable(rows, { x: 5.3, y: 1.3, w: 4.1, colW: [1.05, 3.05], fontSize: 11, fontFace: "Microsoft JhengHei",
     border: { type: "solid", color: "E5E7EB", pt: 0.75 }, rowH: 0.42, valign: "middle", margin: 0.05, objectName: "parameters" });
   next(s, "→ 跑完 40 代，找到什麼？");
-  source(s, "上限：最多 40 隻、要蓋得完；超過上限的處理是 Deb 的可行性規則；參數：results/soviet_vs_hard_robust_20261213_131002.json");
-  s.addNotes("（約 25 秒）套到我的問題：每個方案打完 76 場，會得到四個分數，勝率、平均贏一場要多久、花多少錢、打完剩多少兵。跑完之後，我從前緣裡挑「平均贏一場最快」的那個。這裡輸一場直接算 48,000 幀，所以常輸的方案會被拉得很慢，又快又穩的才會勝出。右邊是參數：60 個方案跑 40 代，起點放了以前找過最好的 15 個，12 核心大概跑 8 個小時。");
+  source(s, "超過限制的處理是 Deb 的可行性規則；參數：results/soviet_vs_hard_robust_20261213_131002.json");
+  s.addNotes("（約 25 秒）套到我的問題：每個方案在模擬器裡跟 76 場 AI 各打一次，算四個目標：勝率 W、平均贏一場要幾幀 T、花多少錢 C、打完剩多少兵 S。T 的算法是把贏的場次的時間加起來，輸一場算 48,000 幀，再除以贏的場數，所以常輸的方案會被拉得很慢。跑完之後，我從前緣裡挑 T 最小的那個。右邊是參數：60 個方案跑 40 代，起點放了以前找過最好的 15 個，12 核心大概跑 8 個小時。");
 }
 
-// ================================================================ 6. ② search: result (~25 s)
+// ================================================================ 7. ② search: result (~20 s)
 pres.addSection({ title: "結果" });
 {
   const s = slide("結果", "② 搜尋的結果：第 13 代就找到");
@@ -282,7 +341,7 @@ pres.addSection({ title: "結果" });
   s.addChart(pres.charts.LINE, [{ name: "贏一場（千幀）", labels, values: GENS.map((g) => +(g.best_frames_per_win / 1000).toFixed(1)) }], {
     x: 0.5, y: 1.2, w: 4.4, h: 3.5, chartColors: [HEX.accent1], lineSize: 2, lineDataSymbol: "none", showLegend: false,
     valAxisMinVal: 30, valAxisMaxVal: 48, valAxisLabelFormatCode: "0", catAxisLabelFrequency: 5, showCatAxisTitle: true, catAxisTitle: "代",
-    title: "每一代最快的方案，贏一場要多久（千幀）", ...AXIS, objectName: "convergence frames",
+    title: "每一代最好的 T(x)：贏一場要多久（千幀）", ...AXIS, objectName: "convergence frames",
   });
   const pts = FRONT.map((p, i) => ({ x: Math.round(p.win_rate * 100), y: +(Math.min(p.mean_frame, 160000) / 1000).toFixed(1), pick: i === RUN.chosen }));
   const base = { x: Math.round(BASE_TRAIN.win_rate * 100), y: +(BASE_TRAIN.per_win / 1000).toFixed(1) };
@@ -301,10 +360,10 @@ pres.addSection({ title: "結果" });
   const g0 = GENS[0], gb = GENS.find((g) => Math.round(g.best_frames_per_win) === Math.round(PICK.mean_frame));
   next(s, "→ 但這是在模擬器裡、而且對手都看過。換了對手、換到實機，還行嗎？");
   source(s, `第 0 代 ${fmt(g0.best_frames_per_win)} 幀、勝率 ${pct(g0.its_win_rate)} → 第 ${gb.generation} 代 ${fmt(gb.best_frames_per_win)} 幀、${pct(gb.its_win_rate)}；挑中的：天啟 ×${PICK.army.APOC}、防空履帶車 ×${PICK.army.HTK}、V3 ×${PICK.army.V3}…`);
-  s.addNotes(`（約 25 秒）跑完的結果：左邊是每一代最快的方案，一開始贏一場要 4 萬 6 千幀，第 ${gb.generation} 代降到 3 萬 5 千，勝率從 68% 爬到 88%。右邊是最後的前緣，越右下越好；往左上是比較便宜、但比較常輸的方案，取捨都攤在這裡。藍點是我挑的，紅點是我自己原本手挑的，演算法找到的勝率更高也更快。但這些都是在模擬器裡，而且對手都看過，所以要驗證。`);
+  s.addNotes(`（約 20 秒）跑完的結果：左邊是每一代最好的 T，一開始贏一場要 4 萬 6 千幀，第 ${gb.generation} 代降到 3 萬 5 千，勝率從 68% 爬到 88%。右邊是最後的前緣，越右下越好。藍點是我挑的，紅點是我原本手挑的，演算法找到的勝率更高也更快。但這些都是在模擬器裡，而且對手都看過，所以要驗證。`);
 }
 
-// ================================================================ 7. ③ validation (~25 s)
+// ================================================================ 8. ③ validation (~25 s)
 {
   const s = slide("結果", "③ 驗證：換對手考試，再上實機");
   crumb(s, 2);
@@ -327,28 +386,31 @@ pres.addSection({ title: "結果" });
   s.addNotes(`（約 25 秒）第三步驗證。先換對手考試：拿藏起來的 38 場，NSGA-II 找的從 88% 掉到 74%，我原本手挑的從 78% 直接掉到 50%，所以演算法找的換了對手比較穩。再上實機，對困難 AI 連打 10 場，10 場全贏，平均 ${mins(win)} 分鐘打完，出門時間也跟模擬猜的幾乎一樣。來看其中一場。`);
 }
 
-// ================================================================ 8. video (~90 s)
+// ================================================================ 9. video (~90 s)
+// 影片下緣留空：播放時 PowerPoint 的控制列會疊在影片正下方，下面不放字
 {
   const s = slide("結果", "實機影片：從開局一路打到贏");
   crumb(s, 2);
+  text(s, "左上：遊戲畫面　右上：同一時間的全地圖（紅：我方，藍：AI）　下：雙方兵力", { x: 0.6, y: 1.13, w: 8.8, h: 0.26, fontSize: 10.5, color: C.text2, align: "center" });
   const video = V + "dash_hard_v22_music.mp4", cover = V + "dash_hard_v22_music_cover.png";
+  const vh = 3.4, vw = vh * 16 / 9;
   if (fs.existsSync(video)) {
     s.addMedia({ type: "video", path: video, cover: fs.existsSync(cover) ? "data:image/png;base64," + fs.readFileSync(cover).toString("base64") : undefined,
-      x: 1.6, y: 1.2, w: 6.8, h: 3.825, objectName: "live video" });
+      x: (10 - vw) / 2, y: 1.45, w: vw, h: vh, objectName: "live video" });
   } else {
     text(s, "（影片 thesis/videos/dash_hard_v22_music.mp4 還沒產生）", { x: 1.4, y: 2.8, w: 7.2, h: 0.5, align: "center", color: C.accent3 });
   }
-  source(s, "左上：遊戲畫面；右上：同一時間的全地圖（紅：我方，藍：AI）；下：雙方兵力。配樂：Frank Klepacki〈Grinder〉，紅色警戒 2 原聲帶");
+  text(s, "配樂：Frank Klepacki\n〈Grinder〉紅警 2 原聲帶", { x: 0.4, y: 5.05, w: 1.55, h: 0.4, fontSize: 8, color: C.accent3 });
   s.addNotes("（約 90 秒，影片有配樂、自己會播，不用一直講）左上是遊戲畫面，右上是同一時間的全地圖，紅色是我、藍色是 AI，下面是雙方兵力。前面一段是程式自己在蓋東西、派工程師去佔油井；兵蓋齊了就一起出門，先在 AI 基地外面集合，到齊才衝進去。可以看下面 AI 的建築數字一路往下掉，最後 AI 被打敗。");
 }
 
-// ================================================================ 9. wrap-up (~15 s)
+// ================================================================ 10. wrap-up (~15 s)
 pres.addSection({ title: "總結" });
 {
   const s = slide("總結", "總結：兩個問題，三步解決");
   const rows = [
-    ["① 評分", "怎麼知道方案好不好？", "用實機紀錄把模擬器校正到對得上（R² 0.09 → 0.48）"],
-    ["② 搜尋", "目標互相打架怎麼找？", `NSGA-II 先留下前緣再挑，第 13 代勝率 ${pct(PICK.win_rate)}`],
+    ["① 評分", "怎麼知道方案好不好？", "用實機紀錄校正模擬器（R² 0.09 → 0.48），AI 怎麼走用 LightGBM 學（0.80）"],
+    ["② 搜尋", "目標互相打架怎麼找？", `NSGA-II 先留下前緣，再挑 T(x) 最小的，第 13 代勝率 ${pct(PICK.win_rate)}`],
     ["③ 驗證", "是不是只在模擬器裡好看？", `沒看過的對局 ${pct(cmp("v22_pick", "held").win_rate)}，實機 ${LIVE_WINS.length} 戰 ${LIVE_WINS.length} 勝`],
   ];
   rows.forEach(([tag, q, a], i) => {
@@ -359,7 +421,7 @@ pres.addSection({ title: "總結" });
   });
   text(s, "還沒做到的：只試過一張地圖、一種對手；方案開打前就固定，不會臨時改", { x: 0.6, y: 4.0, w: 8.8, h: 0.35, fontSize: 11.5, color: C.text2 });
   text(s, "謝謝大家", { x: 0.6, y: 4.5, w: 8.8, h: 0.55, fontSize: 24, bold: true, color: C.text1, align: "center" });
-  s.addNotes("（約 15 秒）總結一下，一開始的兩個問題：怎麼評分，我用實機紀錄把模擬器校正到對得上；怎麼找，用 NSGA-II 先留下前緣再挑；最後驗證，換對手還是比較穩，實機 10 戰 10 勝。還沒做到的是換地圖、換對手。謝謝大家。");
+  s.addNotes("（約 15 秒）總結一下，一開始的兩個問題：怎麼評分，我用實機紀錄把模擬器校正到對得上，AI 怎麼走用 LightGBM 學；怎麼找，用 NSGA-II 先留下前緣再挑；最後驗證，換對手還是比較穩，實機 10 戰 10 勝。還沒做到的是換地圖、換對手。謝謝大家。");
 }
 
 pres.writeFile({ fileName: OUT }).then(() => applyTheme(OUT, THEME)).then(() => console.log("wrote " + OUT));
