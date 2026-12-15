@@ -399,7 +399,7 @@ pres.addSection({ title: "方法" });
   s.addTable(rows, { x: 5.6, y: 1.3, w: 3.8, colW: [1.45, 2.35], fontSize: 12, fontFace: "Microsoft JhengHei",
     border: { type: "solid", color: "E5E7EB", pt: 0.75 }, rowH: 0.5, valign: "middle", margin: 0.06, objectName: "parameters" });
   next(s, "→ 跑完 40 代，找到什麼？");
-  source(s, `限制：兵最多 40 隻、要蓋得完，超過的排在合格的後面（Deb 的可行性規則）；起點從 ${fmt(SET.known_plans)} 個舊方案挑`);
+  source(s, `限制：兵最多 40 隻、要蓋得完，超過的排在合格的後面（Deb 的可行性規則）；起點從 ${fmt(SET.known_plans)} 個已知方案挑`);
   s.addNotes("（約 25 秒）套到我的問題：每個方案有四個目標：勝率、平均贏一場要多久、花多少錢、打完剩多少兵。這是「先最佳化、後決策」：整條前緣都算出來，看完取捨，我才挑 T 最小的，也就是平均贏一場最快的。T 是把贏的場次時間加起來，輸一場算 48,000 幀，再除以贏的場數，所以常輸的方案會被拉得很慢。右邊是參數：60 個方案跑 40 代，起點放了以前找過最好的 15 個，也就是暖啟動，12 核心大概跑 8 個小時。");
 }
 
@@ -420,7 +420,7 @@ pres.addSection({ title: "結果" });
     { name: "X", values: [...pts.map((p) => p.x), base.x] },
     { name: "前緣", values: [...pts.map((p) => (p.pick ? null : p.y)), null] },
     { name: "挑中的", values: [...pts.map((p) => (p.pick ? p.y : null)), null] },
-    { name: "我原本手挑的", values: [...pts.map(() => null), base.y] },
+    { name: "舊方案", values: [...pts.map(() => null), base.y] },
   ], {
     x: 5.0, y: 1.15, w: 4.5, h: 2.6, chartColors: [HEX.accent3, HEX.accent1, HEX.accent2], lineSize: 0,
     lineDataSymbol: "circle", lineDataSymbolSize: 7, showLegend: true, legendPos: "b",
@@ -441,14 +441,14 @@ pres.addSection({ title: "結果" });
     { text: list(PICK.army), options: { bold: true, breakLine: true } },
     { text: `開局先多蓋：${list(PICK.early)}`, options: { fontSize: 11, color: C.text2 } },
   ], 0.6, 3.82, 8.8, 0.88, { align: "left", fontSize: 12, margin: 0.1, fill: { color: C.background2 }, line: { color: C.accent1, width: 1 }, objectName: "picked plan" });
-  s.addNotes(`（約 20 秒）跑完的結果：左邊是每一代最好的 T，一開始贏一場要 4 萬 6 千幀，第 ${gb.generation} 代降到 3 萬 5 千，勝率從 68% 爬到 88%。右邊是最後的前緣，越右下越好。藍點是我挑的，紅點是我原本手挑的，演算法找到的勝率更高也更快。挑中的方案是天啟坦克 12 台、防空履帶車 10 台、V3 火箭車 7 台，再配一些犀牛坦克和步兵，一共 40 隻。但這些都是在模擬器裡，而且對手都看過，所以要驗證。`);
+  s.addNotes(`（約 20 秒）跑完的結果：左邊是每一代最好的 T，一開始贏一場要 4 萬 6 千幀，第 ${gb.generation} 代降到 3 萬 5 千，勝率從 68% 爬到 88%。右邊是最後的前緣，越右下越好。藍點是我挑的，紅點是之前實機用的舊方案，演算法找到的勝率更高也更快。挑中的方案是天啟坦克 12 台、防空履帶車 10 台、V3 火箭車 7 台，再配一些犀牛坦克和步兵，一共 40 隻。但這些都是在模擬器裡，而且對手都看過，所以要驗證。`);
 }
 
 // ================================================================ 8. ③ validation (~25 s)
 {
   const s = slide("結果", "③ 驗證：換對手考試，再上實機");
   crumb(s, 2);
-  const plans = [["v22_pick", "NSGA-II 找的"], ["live_APOC10", "我原本手挑的"]];
+  const plans = [["v22_pick", "NSGA-II 找的"], ["live_APOC10", "舊方案"]];
   s.addChart(pres.charts.BAR, [
     { name: `找方案時用的 ${cmp("v22_pick", "train").games} 場`, labels: plans.map((p) => p[1]), values: plans.map(([k]) => Math.round(cmp(k, "train").win_rate * 100)) },
     { name: `藏起來的 ${cmp("v22_pick", "held").games} 場`, labels: plans.map((p) => p[1]), values: plans.map(([k]) => Math.round(cmp(k, "held").win_rate * 100)) },
@@ -465,7 +465,7 @@ pres.addSection({ title: "結果" });
   text(s, "樣本上的最佳解，換到新樣本通常會變差（過度配適）→ 要做樣本外測試", { x: 5.5, y: 3.75, w: 3.9, h: 0.6, fontSize: 11.5, bold: true, color: C.accent1 });
   next(s, "→ 兩個都會掉，NSGA-II 找的掉得少；實機也打得贏。來看其中一場");
   source(s, "藏起來的 38 場是後來才打的對局，找方案時完全沒用到；results/v22_compare_20261213.json、logs/series_v23_20261214.tsv");
-  s.addNotes(`（約 25 秒）第三步驗證。在 76 場樣本上找到的最佳解，換到沒看過的對手通常會變差，這是過度配適，所以要做樣本外測試。拿藏起來的 38 場，NSGA-II 找的從 88% 掉到 74%，我原本手挑的從 78% 直接掉到 50%，所以演算法找的換了對手比較穩。再上實機，對困難 AI 連打 10 場，10 場全贏，平均 ${mins(win)} 分鐘打完，出門時間也跟模擬猜的幾乎一樣。來看其中一場。`);
+  s.addNotes(`（約 25 秒）第三步驗證。在 76 場樣本上找到的最佳解，換到沒看過的對手通常會變差，這是過度配適，所以要做樣本外測試。拿藏起來的 38 場，NSGA-II 找的從 88% 掉到 74%，舊方案從 78% 直接掉到 50%，所以演算法找的換了對手比較穩。再上實機，對困難 AI 連打 10 場，10 場全贏，平均 ${mins(win)} 分鐘打完，出門時間也跟模擬猜的幾乎一樣。來看其中一場。`);
 }
 
 // ================================================================ 9. video (~90 s)
