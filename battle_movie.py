@@ -56,6 +56,8 @@ def main() -> None:
     ap.add_argument("--fps", type=int, default=20, help="video frames per second")
     ap.add_argument("--execute", help="execute.py --log JSON, for the phase labels")
     ap.add_argument("--title", default="")
+    ap.add_argument("--us", default="我方", help="label for our side")
+    ap.add_argument("--them", default="AI", help="label for the opponent")
     ap.add_argument("--max-half", type=float, default=22.0, help="camera: at most this many cells from centre to top")
     ap.add_argument("--layout", choices=("wide", "dash"), default="wide",
                     help="dash: 1920x1080 with the top-left 1280x720 left for game footage")
@@ -81,9 +83,9 @@ def main() -> None:
         if a.get("gathered"):
             events.append((a["gathered"], "集結完成，一起進攻"))
         if a.get("victory"):
-            events.append((a["victory"], "AI 被消滅，獲勝"))
+            events.append((a["victory"], args.them + (" " if args.them[-1:].isascii() else "") + "被消滅，獲勝"))
         if a.get("defeated"):
-            events.append((a["defeated"], "我方被擊敗"))
+            events.append((a["defeated"], args.us + (" " if args.us[-1:].isascii() else "") + "被擊敗"))
 
     def kind_of(o):
         t = db.technos.get(o["type_id"])
@@ -201,7 +203,8 @@ def main() -> None:
         side.set_xlim(0, 1); side.set_ylim(0, 1)
         secs = f / FPS
         clock = f"遊戲時間 {int(secs // 60)}:{int(secs % 60):02d}（第 {f} 幀）"
-        rows = [("我方部隊", ours, OURS), ("AI 部隊", theirs, THEIRS), ("AI 建築", blds, THEIRS)]
+        sp = lambda t: t + (" " if t[-1:].isascii() else "")  # "我的 AI 部隊", "電腦部隊"
+        rows = [(f"{sp(args.us)}部隊", ours, OURS), (f"{sp(args.them)}部隊", theirs, THEIRS), (f"{sp(args.them)}建築", blds, THEIRS)]
         past = [lab for ef, lab in events if ef <= f]
         if dash:
             step = args.fast_step if args.fast_until and f < args.fast_until else args.step
@@ -213,7 +216,7 @@ def main() -> None:
                 side.text(x, 0.47, str(val), color=col, fontsize=28, weight="bold", va="top")
             side.text(0.015, 0.22, "▶ " + (past[-1] if past else "照模型決定的順序建造"), color="#fca311",
                       fontsize=17, weight="bold", va="top")
-            side.text(0.21, 0.205, f"陣亡　我方 {lost[me]}　AI {lost[ai]}", color=MUTED, fontsize=13, va="top")
+            side.text(0.21, 0.205, f"陣亡　{args.us} {lost[me]}　{args.them} {lost[ai]}", color=MUTED, fontsize=13, va="top")
         else:
             side.text(0.06, 0.95, args.title, color=TEXT, fontsize=15, weight="bold", va="top")
             side.text(0.06, 0.86, clock, color=MUTED, fontsize=11, va="top")
@@ -221,10 +224,10 @@ def main() -> None:
                 y = 0.76 - j * 0.075
                 side.text(0.06, y, label, color=TEXT, fontsize=13, va="top")
                 side.text(0.62, y, str(val), color=col, fontsize=17, weight="bold", va="top")
-            side.text(0.06, 0.52, f"陣亡　我方 {lost[me]}　AI {lost[ai]}", color=MUTED, fontsize=12, va="top")
+            side.text(0.06, 0.52, f"陣亡　{args.us} {lost[me]}　{args.them} {lost[ai]}", color=MUTED, fontsize=12, va="top")
             if past:
                 side.text(0.06, 0.45, "▶ " + past[-1], color="#fca311", fontsize=14, weight="bold", va="top")
-            side.text(0.06, 0.39, "部隊數量（紅：我方　藍：AI）　×：陣亡", color=MUTED, fontsize=10, va="top")
+            side.text(0.06, 0.39, f"部隊數量（紅：{args.us}　藍：{args.them}）　×：陣亡", color=MUTED, fontsize=10, va="top")
 
         chart.clear(); chart.set_facecolor(PANEL)
         hf = [h[0] / FPS / 60 for h in history]
@@ -237,7 +240,7 @@ def main() -> None:
             sp.set_color("#2b3a55")
         chart.set_xlabel("分鐘", color=MUTED, fontsize=9)
         if dash:
-            chart.set_title("部隊數量（紅：我方　藍：AI）　地圖：方塊＝建築　×＝陣亡", color=MUTED, fontsize=12, loc="left")
+            chart.set_title(f"部隊數量（紅：{args.us}　藍：{args.them}）　地圖：方塊＝建築　×＝陣亡", color=MUTED, fontsize=12, loc="left")
 
     writer = FFMpegWriter(fps=args.fps, bitrate=4000, codec="libx264", extra_args=["-pix_fmt", "yuv420p"])
     with writer.saving(fig, args.out, dpi=100):

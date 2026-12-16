@@ -49,6 +49,8 @@ def main() -> None:
     ap.add_argument("--layout", choices=("dash", "wide"), default="dash",
                     help="dash: 1920x1080 (16:9), game top-left, map top-right, numbers below; wide: 2560x720 side by side")
     ap.add_argument("--title", default="NSGA-II 方案 vs 困難 AI")
+    ap.add_argument("--us", default="我方", help="label for our side")
+    ap.add_argument("--them", default="AI", help="label for the opponent")
     ap.add_argument("--music", help="audio file laid under the clip, faded in and out to its length")
     ap.add_argument("--volume", type=float, default=0.8)
     args = ap.parse_args()
@@ -75,7 +77,7 @@ def main() -> None:
     top = tmp / "top.mp4"
     subprocess.run([PY, "battle_movie.py", str(raw.with_suffix(".jsonl")), "--from", str(start), "--to", str(end),
                     "--step", str(args.step), "--fps", str(args.fps), "--execute", str(ex_path),
-                    "--title", args.title, "--layout", args.layout, "--fast-until", str(fast_until),
+                    "--title", args.title, "--us", args.us, "--them", args.them, "--layout", args.layout, "--fast-until", str(fast_until),
                     "--fast-step", str(args.fast_step), "--frames-out", str(tmp / "frames.json"),
                     "-o", str(top)], cwd=ROOT, check=True)
     drawn = json.loads((tmp / "frames.json").read_text(encoding="utf-8"))
