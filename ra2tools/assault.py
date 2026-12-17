@@ -395,16 +395,21 @@ class Assault:
                       for u in army if near(u) for e in enemies)
         if engaged and sum(cost(o) for o in army if near(o)) >= ENGAGED_SHARE * sum(map(cost, army)):
             return True
+        # Jets (kind "aircraft": Harriers, Black Eagles) circle and fly back to their pads, so they
+        # never sit at the rally; they catch up in seconds. Live 2026-12-18 (amer_seal game 1) one
+        # Harrier, 14% of the army's value, kept the ground units waiting at the rally ~1300 frames
+        # while the AI added a fifth defence. Kirovs and other slow airships are still waited for.
+        held = [o for o in army if self.db.technos[o.type_id].kind != "aircraft"] or army
         # The timeout counts from the last progress: slow Kirovs still closing in are waited for.
         # Progress of the units alive at both samples only: a death is not progress.
         if snap.frame - self._progress[0] >= 300:
-            now = {o.address: (cost(o), 0.0 if near(o) else math.dist((o.x, o.y), self.rally)) for o in army}
+            now = {o.address: (cost(o), 0.0 if near(o) else math.dist((o.x, o.y), self.rally)) for o in held}
             then = self._progress[1]
             both = [a for a in now if a in then]
             if both and sum(now[a][0] * now[a][1] for a in both) < 0.95 * sum(then[a][0] * then[a][1] for a in both):
                 self.stage_started = snap.frame
             self._progress = (snap.frame, now)
-        if ((sum(cost(o) for o in army if near(o)) >= self.gather_ready * sum(map(cost, army))
+        if ((sum(cost(o) for o in held if near(o)) >= self.gather_ready * sum(map(cost, held))
                 or snap.frame - self.stage_started >= self.gather_timeout)
                 and (self.regrouping or self._opening(snap, army, enemies, cost))):
             if self.regrouping or self.regroup_distance <= 0:

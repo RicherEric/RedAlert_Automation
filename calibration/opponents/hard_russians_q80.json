@@ -1493,7 +1493,7 @@
   }
  ],
  "responses": {},
- "replace_rate": 0.0,
+ "replace_rate": 1.5,
  "notes": {
   "quantile": {
    "p": 0.8,
@@ -1542,7 +1542,8 @@
      "threat": 19150
     }
    ]
-  }
+  },
+  "replace_rate": "2026-12-18 amer_seal_1, amer_prism_1..3 (Americans vs hard Soviet): AI units that appeared in the 2700 frames after our army gathered, $2900-5200 = 1.1-1.9 per frame (prism game 3: 0.04, its factories fell first); was 0.0 (not measured)"
  },
  "raids": [
   {

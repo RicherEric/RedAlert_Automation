@@ -86,9 +86,17 @@ def predict_victory(args, db, country, cal, targets, policy, early: dict | None 
     opp = Opponent.load(Path(args.opponent))
     cands = list(targets)
     early = early or {}
-    p = VictoryProblem(db, country, [], cands, cal, CombatSettings(**args.cfg.get("combat", {})),
+    # The scenario's [victory] settings, as the search scored the plan (ra2tools.mission.victory_problem):
+    # until 2026-12-18 only `garrison` was passed, so the march used travel_factor 1.3 instead of 0.6.
+    v = args.cfg.get("victory", {})
+    p = VictoryProblem(db, country, [], cands, cal,
+                       CombatSettings(**{**args.cfg.get("combat", {}), **v.get("combat", {})}),
                        planner=PolicyPlanner(db, country, cal, args.model), opponent=opp, early=list(early),
-                       garrison=args.cfg.get("victory", {}).get("garrison", 0))
+                       garrison=v.get("garrison", 0), travel_factor=v.get("travel_factor", 1.3),
+                       reinforce=v.get("reinforce", True), rebuild=v.get("rebuild", True),
+                       counterattack=v.get("counterattack", True), storm=v.get("storm", True),
+                       chrono=v.get("chrono", True), feed_rate=v.get("feed_rate", 0.0),
+                       feed_batch=v.get("feed_batch", 4000.0))
     ev = p.evaluate(p.genome_of(targets, early))
     i = ev.info
     out = {"ready": i["finish_frame"], "depart": i.get("depart_frame"), "arrive": i["arrive_frame"],
@@ -96,7 +104,12 @@ def predict_victory(args, db, country, cal, targets, policy, early: dict | None 
            "victory": i.get("victory_frame"), "army": i["army"], "enemy": i.get("enemy"),
            "a_left": i.get("a_left"), "b_left": i.get("b_left"), "start_army": opp.player_start_army,
            "guard": i.get("guard"), "base_lost": (i.get("vs") or {}).get(opp.name, {}).get("base_lost")}
-    win = f"第 {out['victory']:.0f} 幀獲勝" if out["victory"] else f"打不贏（敵方剩 {out['b_left']:.0%}）"
+    if out["victory"]:
+        win = f"第 {out['victory']:.0f} 幀獲勝"
+    elif out["base_lost"] is not None:  # b_left can be 0 here: the AI fell too, but after our base
+        win = f"打不贏：第 {out['base_lost']:.0f} 幀我方基地先被打掉（敵方剩 {out['b_left']:.0%}）"
+    else:
+        win = f"打不贏（敵方剩 {out['b_left']:.0%}）"
     wait = (f"，先在家擋反攻到第 {out['depart']:.0f} 幀才出發"
             if out["depart"] and out["depart"] > out["ready"] + 1 else "")
     print(f"破關預測（對手 {opp.name}）：第 {out['ready']:.0f} 幀蓋好{wait}，第 {out['arrive']:.0f} 幀抵達，{win}")
