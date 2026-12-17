@@ -1,0 +1,1483 @@
+{
+ "name": "hard_russians_obs1",
+ "country": "Russians",
+ "player_country": "Americans",
+ "frames": [
+  23,
+  337,
+  652,
+  966,
+  1281,
+  1596,
+  1911,
+  2226,
+  2540,
+  2855,
+  3169,
+  3484,
+  3799,
+  4114,
+  4429,
+  4743,
+  5058,
+  5374,
+  5689,
+  6004,
+  6318,
+  6633,
+  6948,
+  7263,
+  7578,
+  7893,
+  8208,
+  8523,
+  8838,
+  9153,
+  9468,
+  9783,
+  10098,
+  10413,
+  10728,
+  11043,
+  11358,
+  11673,
+  11988,
+  12304,
+  12618,
+  12934,
+  13249,
+  13564,
+  13879,
+  14195,
+  14510,
+  14826,
+  15141,
+  15457,
+  15772,
+  16087,
+  16402,
+  16718,
+  17033,
+  17348,
+  17663,
+  17978,
+  18294,
+  18609,
+  18925,
+  19240,
+  19555,
+  19871,
+  20186,
+  20502,
+  20817,
+  21133,
+  21448,
+  21764,
+  22079,
+  22395
+ ],
+ "units": [
+  {
+   "HTNK": 4,
+   "E2": 12
+  },
+  {
+   "HTNK": 4,
+   "E2": 12
+  },
+  {
+   "HTNK": 4,
+   "E2": 12
+  },
+  {
+   "HTNK": 4,
+   "E2": 12
+  },
+  {
+   "HTNK": 4,
+   "E2": 12
+  },
+  {
+   "HTNK": 4,
+   "E2": 12
+  },
+  {
+   "HTNK": 4,
+   "E2": 12
+  },
+  {
+   "HTNK": 4,
+   "E2": 12
+  },
+  {
+   "HTNK": 4,
+   "E2": 12,
+   "FLAKT": 2
+  },
+  {
+   "HTNK": 4,
+   "E2": 12,
+   "FLAKT": 4
+  },
+  {
+   "HTNK": 4,
+   "E2": 12,
+   "FLAKT": 4
+  },
+  {
+   "HTNK": 4,
+   "E2": 12,
+   "FLAKT": 4
+  },
+  {
+   "HTNK": 4,
+   "E2": 12,
+   "FLAKT": 4
+  },
+  {
+   "HTNK": 4,
+   "E2": 12,
+   "FLAKT": 4
+  },
+  {
+   "HTNK": 4,
+   "E2": 16,
+   "FLAKT": 4
+  },
+  {
+   "HTNK": 4,
+   "E2": 22,
+   "FLAKT": 4
+  },
+  {
+   "HTNK": 4,
+   "E2": 24,
+   "FLAKT": 4
+  },
+  {
+   "HTNK": 4,
+   "E2": 24,
+   "FLAKT": 4
+  },
+  {
+   "HTNK": 4,
+   "E2": 24,
+   "FLAKT": 4
+  },
+  {
+   "HTNK": 4,
+   "E2": 22,
+   "FLAKT": 4
+  },
+  {
+   "HTNK": 4,
+   "E2": 23,
+   "FLAKT": 4
+  },
+  {
+   "HTNK": 4,
+   "E2": 29,
+   "FLAKT": 4
+  },
+  {
+   "HTNK": 4,
+   "E2": 31,
+   "FLAKT": 4
+  },
+  {
+   "HTNK": 4,
+   "E2": 27,
+   "FLAKT": 4,
+   "SHK": 1
+  },
+  {
+   "HTNK": 4,
+   "E2": 21,
+   "FLAKT": 4,
+   "SHK": 3
+  },
+  {
+   "HTNK": 4,
+   "E2": 14,
+   "FLAKT": 6,
+   "SHK": 3
+  },
+  {
+   "HTNK": 4,
+   "E2": 14,
+   "FLAKT": 6,
+   "SHK": 3
+  },
+  {
+   "HTNK": 4,
+   "E2": 14,
+   "FLAKT": 6,
+   "SHK": 3
+  },
+  {
+   "HTNK": 4,
+   "E2": 14,
+   "FLAKT": 6,
+   "SHK": 3
+  },
+  {
+   "HTNK": 4,
+   "E2": 14,
+   "FLAKT": 6,
+   "SHK": 3
+  },
+  {
+   "HTNK": 4,
+   "E2": 13,
+   "FLAKT": 6,
+   "SHK": 3
+  },
+  {
+   "HTNK": 4,
+   "E2": 12,
+   "FLAKT": 6,
+   "SHK": 3
+  },
+  {
+   "HTNK": 4,
+   "E2": 10,
+   "FLAKT": 4
+  },
+  {
+   "HTNK": 4,
+   "E2": 4,
+   "FLAKT": 4
+  },
+  {
+   "HTNK": 4,
+   "HTK": 1,
+   "E2": 4,
+   "FLAKT": 4,
+   "IVAN": 1
+  },
+  {
+   "HTNK": 4,
+   "HTK": 1,
+   "E2": 4,
+   "FLAKT": 4,
+   "IVAN": 2
+  },
+  {
+   "HTNK": 4,
+   "HTK": 1,
+   "E2": 4,
+   "FLAKT": 4,
+   "IVAN": 3
+  },
+  {
+   "HTNK": 4,
+   "HTK": 1,
+   "E2": 4,
+   "FLAKT": 4,
+   "IVAN": 3
+  },
+  {
+   "HTNK": 4,
+   "HTK": 1,
+   "E2": 4,
+   "FLAKT": 4
+  },
+  {
+   "HTNK": 4,
+   "HTK": 1,
+   "E2": 4,
+   "FLAKT": 4
+  },
+  {
+   "HTNK": 4,
+   "HTK": 1,
+   "E2": 4,
+   "FLAKT": 4
+  },
+  {
+   "HTNK": 5,
+   "HTK": 1,
+   "E2": 4,
+   "FLAKT": 4
+  },
+  {
+   "HTNK": 5,
+   "HTK": 2,
+   "E2": 4,
+   "FLAKT": 4
+  },
+  {
+   "HTNK": 5,
+   "HTK": 3,
+   "E2": 4,
+   "FLAKT": 4
+  },
+  {
+   "HTNK": 5,
+   "HTK": 3,
+   "E2": 4,
+   "FLAKT": 4
+  },
+  {
+   "HTNK": 5,
+   "HTK": 3,
+   "E2": 4,
+   "FLAKT": 4
+  },
+  {
+   "HTNK": 5,
+   "HTK": 1,
+   "E2": 4,
+   "FLAKT": 4
+  },
+  {
+   "HTK": 1,
+   "E2": 4,
+   "FLAKT": 4
+  },
+  {
+   "HTK": 1,
+   "HTNK": 1,
+   "E2": 4,
+   "FLAKT": 4
+  },
+  {
+   "HTK": 1,
+   "HTNK": 1,
+   "E2": 4,
+   "FLAKT": 4
+  },
+  {
+   "HTK": 1,
+   "HTNK": 2,
+   "E2": 4,
+   "FLAKT": 4,
+   "SPYP": 1
+  },
+  {
+   "HTK": 1,
+   "HTNK": 2,
+   "E2": 4,
+   "FLAKT": 4,
+   "SPYP": 1
+  },
+  {
+   "HTK": 1,
+   "HTNK": 2,
+   "E2": 4,
+   "FLAKT": 4
+  },
+  {
+   "HTK": 1,
+   "HTNK": 2,
+   "TTNK": 1,
+   "E2": 4,
+   "FLAKT": 4,
+   "SHK": 1
+  },
+  {
+   "HTK": 1,
+   "HTNK": 2,
+   "TTNK": 1,
+   "E2": 4,
+   "FLAKT": 4,
+   "SHK": 2
+  },
+  {
+   "HTK": 1,
+   "HTNK": 2,
+   "TTNK": 2,
+   "E2": 4,
+   "FLAKT": 4,
+   "SHK": 2
+  },
+  {
+   "HTK": 1,
+   "HTNK": 2,
+   "TTNK": 2,
+   "E2": 4,
+   "FLAKT": 4,
+   "SHK": 2
+  },
+  {
+   "HTK": 1,
+   "HTNK": 2,
+   "TTNK": 2,
+   "E2": 4,
+   "FLAKT": 4,
+   "SHK": 2
+  },
+  {
+   "HTK": 1,
+   "HTNK": 2,
+   "TTNK": 3,
+   "E2": 4,
+   "FLAKT": 4,
+   "SHK": 2
+  },
+  {
+   "HTK": 1,
+   "HTNK": 2,
+   "TTNK": 3,
+   "E2": 4,
+   "FLAKT": 4,
+   "SHK": 2
+  },
+  {
+   "HTK": 1,
+   "HTNK": 2,
+   "TTNK": 3,
+   "E2": 4,
+   "FLAKT": 4,
+   "SHK": 2
+  },
+  {
+   "HTK": 1,
+   "HTNK": 1,
+   "E2": 4,
+   "FLAKT": 4,
+   "SHK": 2
+  },
+  {
+   "HTK": 1,
+   "ZEP": 1,
+   "E2": 4,
+   "FLAKT": 4,
+   "SHK": 2,
+   "SPYP": 1
+  },
+  {
+   "HTK": 1,
+   "ZEP": 1,
+   "E2": 4,
+   "FLAKT": 4,
+   "SHK": 2,
+   "SPYP": 1
+  },
+  {
+   "HTK": 1,
+   "ZEP": 1,
+   "E2": 4,
+   "FLAKT": 4,
+   "SHK": 2
+  },
+  {
+   "HTK": 1,
+   "ZEP": 1,
+   "E2": 4,
+   "FLAKT": 4,
+   "SHK": 2
+  },
+  {
+   "HTK": 1,
+   "ZEP": 2,
+   "E2": 4,
+   "FLAKT": 4,
+   "SHK": 2
+  },
+  {
+   "HTK": 1,
+   "ZEP": 2,
+   "E2": 4,
+   "FLAKT": 4,
+   "SHK": 2
+  },
+  {
+   "HTK": 1,
+   "ZEP": 2,
+   "E2": 4,
+   "FLAKT": 4,
+   "SHK": 2
+  },
+  {
+   "HTK": 1,
+   "ZEP": 2,
+   "E2": 4,
+   "FLAKT": 4,
+   "SHK": 2
+  },
+  {
+   "HTK": 1,
+   "ZEP": 3,
+   "E2": 4,
+   "FLAKT": 4,
+   "SHK": 2
+  },
+  {
+   "HTK": 1,
+   "ZEP": 3,
+   "E2": 4,
+   "FLAKT": 4,
+   "SHK": 2
+  }
+ ],
+ "buildings": [
+  {},
+  {
+   "NACNST": 1
+  },
+  {
+   "NACNST": 1,
+   "NAPOWR": 1
+  },
+  {
+   "NACNST": 1,
+   "NAPOWR": 1,
+   "NAHAND": 1
+  },
+  {
+   "NACNST": 1,
+   "NAPOWR": 1,
+   "NAHAND": 1
+  },
+  {
+   "NACNST": 1,
+   "NAPOWR": 1,
+   "NAHAND": 1
+  },
+  {
+   "NACNST": 1,
+   "NAPOWR": 1,
+   "NAHAND": 1,
+   "NAREFN": 1
+  },
+  {
+   "NACNST": 1,
+   "NAPOWR": 1,
+   "NAHAND": 1,
+   "NAREFN": 1,
+   "NABNKR": 1
+  },
+  {
+   "NACNST": 1,
+   "NAPOWR": 1,
+   "NAHAND": 1,
+   "NAREFN": 1,
+   "NABNKR": 2
+  },
+  {
+   "NACNST": 1,
+   "NAPOWR": 1,
+   "NAHAND": 1,
+   "NAREFN": 1,
+   "NABNKR": 3
+  },
+  {
+   "NACNST": 1,
+   "NAPOWR": 1,
+   "NAHAND": 1,
+   "NAREFN": 1,
+   "NABNKR": 4
+  },
+  {
+   "NACNST": 1,
+   "NAPOWR": 1,
+   "NAHAND": 1,
+   "NAREFN": 1,
+   "NABNKR": 4
+  },
+  {
+   "NACNST": 1,
+   "NAPOWR": 1,
+   "NAHAND": 1,
+   "NAREFN": 1,
+   "NABNKR": 4
+  },
+  {
+   "NACNST": 1,
+   "NAPOWR": 1,
+   "NAHAND": 1,
+   "NAREFN": 1,
+   "NABNKR": 4,
+   "NALASR": 1
+  },
+  {
+   "NACNST": 1,
+   "NAPOWR": 1,
+   "NAHAND": 1,
+   "NAREFN": 1,
+   "NABNKR": 5,
+   "NALASR": 1
+  },
+  {
+   "NACNST": 1,
+   "NAPOWR": 1,
+   "NAHAND": 1,
+   "NAREFN": 1,
+   "NABNKR": 5,
+   "NALASR": 2
+  },
+  {
+   "NACNST": 1,
+   "NAPOWR": 1,
+   "NAHAND": 1,
+   "NAREFN": 1,
+   "NABNKR": 6,
+   "NALASR": 3
+  },
+  {
+   "NACNST": 1,
+   "NAPOWR": 1,
+   "NAHAND": 1,
+   "NAREFN": 1,
+   "NABNKR": 7,
+   "NALASR": 3
+  },
+  {
+   "NACNST": 1,
+   "NAPOWR": 1,
+   "NAHAND": 1,
+   "NAREFN": 1,
+   "NABNKR": 7,
+   "NALASR": 4
+  },
+  {
+   "CASTL02": 1,
+   "CAMIAM01": 1,
+   "NACNST": 1,
+   "NAPOWR": 1,
+   "NAHAND": 1,
+   "NAREFN": 1,
+   "NABNKR": 7,
+   "NALASR": 4
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "NACNST": 1,
+   "NAPOWR": 1,
+   "NAHAND": 1,
+   "NAREFN": 1,
+   "NABNKR": 7,
+   "NALASR": 4,
+   "NAFLAK": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "NACNST": 1,
+   "NAPOWR": 2,
+   "NAHAND": 1,
+   "NAREFN": 1,
+   "NABNKR": 7,
+   "NALASR": 4,
+   "NAFLAK": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "NACNST": 1,
+   "NAPOWR": 2,
+   "NAHAND": 1,
+   "NAREFN": 1,
+   "NABNKR": 7,
+   "NALASR": 4,
+   "NAFLAK": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "NACNST": 1,
+   "NAPOWR": 2,
+   "NAHAND": 1,
+   "NAREFN": 1,
+   "NABNKR": 7,
+   "NALASR": 4,
+   "NAFLAK": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "NACNST": 1,
+   "NAPOWR": 2,
+   "NAHAND": 1,
+   "NAREFN": 1,
+   "NABNKR": 7,
+   "NALASR": 4,
+   "NAFLAK": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "NACNST": 1,
+   "NAPOWR": 2,
+   "NAHAND": 1,
+   "NAREFN": 2,
+   "NABNKR": 7,
+   "NALASR": 4,
+   "NAFLAK": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "NACNST": 1,
+   "NAPOWR": 2,
+   "NAHAND": 1,
+   "NAREFN": 2,
+   "NABNKR": 8,
+   "NALASR": 4,
+   "NAFLAK": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "NACNST": 1,
+   "NAPOWR": 2,
+   "NAHAND": 1,
+   "NAREFN": 2,
+   "NABNKR": 8,
+   "NALASR": 4,
+   "NAFLAK": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 2,
+   "NAHAND": 1,
+   "NAREFN": 2,
+   "NABNKR": 8,
+   "NALASR": 4,
+   "NAFLAK": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 2,
+   "NAHAND": 1,
+   "NAREFN": 2,
+   "NABNKR": 8,
+   "NALASR": 4,
+   "NAFLAK": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 2,
+   "NAHAND": 1,
+   "NAREFN": 2,
+   "NABNKR": 8,
+   "NALASR": 4,
+   "NAFLAK": 1,
+   "NAWEAP": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 2,
+   "NAHAND": 1,
+   "NAREFN": 2,
+   "NABNKR": 8,
+   "NALASR": 5,
+   "NAFLAK": 1,
+   "NAWEAP": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 2,
+   "NAHAND": 1,
+   "NAREFN": 2,
+   "NABNKR": 9,
+   "NALASR": 5,
+   "NAFLAK": 1,
+   "NAWEAP": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 2,
+   "NAHAND": 1,
+   "NAREFN": 2,
+   "NABNKR": 9,
+   "NALASR": 5,
+   "NAFLAK": 1,
+   "NAWEAP": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 2,
+   "NAHAND": 1,
+   "NAREFN": 2,
+   "NABNKR": 9,
+   "NALASR": 5,
+   "NAFLAK": 1,
+   "NAWEAP": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 2,
+   "NAHAND": 1,
+   "NAREFN": 2,
+   "NABNKR": 9,
+   "NALASR": 5,
+   "NAFLAK": 1,
+   "NAWEAP": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 2,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 9,
+   "NALASR": 6,
+   "NAFLAK": 1,
+   "NAWEAP": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 2,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 9,
+   "NALASR": 6,
+   "NAFLAK": 1,
+   "NAWEAP": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 2,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 9,
+   "NALASR": 6,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 3,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 9,
+   "NALASR": 6,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 3,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 9,
+   "NALASR": 6,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 3,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 9,
+   "NALASR": 6,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 3,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 9,
+   "NALASR": 6,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 3,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 9,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 3,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 10,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 3,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 10,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 3,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 10,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 3,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 10,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 3,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 10,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 3,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 10,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 2
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 4,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 10,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 2
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 4,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 10,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 2
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 4,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 10,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 2
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 4,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 10,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 2
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 4,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 10,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 2,
+   "NATECH": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 5,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 10,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 2,
+   "NATECH": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 5,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 10,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 2,
+   "NATECH": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 5,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 10,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 2,
+   "NATECH": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 5,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 10,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 3,
+   "NATECH": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 5,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 10,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 3,
+   "NATECH": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 5,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 10,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 3,
+   "NATECH": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 5,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 11,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 3,
+   "NATECH": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 6,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 11,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 3,
+   "NATECH": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 6,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 11,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 3,
+   "NATECH": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 6,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 11,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 3,
+   "NATECH": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 6,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 11,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 3,
+   "NATECH": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 6,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 11,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 3,
+   "NATECH": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 6,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 11,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 3,
+   "NATECH": 1,
+   "NAIRON": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 7,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 11,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 3,
+   "NATECH": 1,
+   "NAIRON": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 7,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 11,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 3,
+   "NATECH": 1,
+   "NAIRON": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 7,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 11,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 3,
+   "NATECH": 1,
+   "NAIRON": 1
+  },
+  {
+   "CASTL02": 1,
+   "CASTL01": 1,
+   "CAMIAM01": 1,
+   "CAOILD": 1,
+   "NACNST": 1,
+   "NAPOWR": 7,
+   "NAHAND": 1,
+   "NAREFN": 3,
+   "NABNKR": 11,
+   "NALASR": 7,
+   "NAFLAK": 1,
+   "NAWEAP": 1,
+   "NARADR": 1,
+   "TESLA": 3,
+   "NATECH": 1,
+   "NAIRON": 1
+  }
+ ],
+ "base_distance": 78.08969202141856,
+ "player_start_army": {
+  "MTNK": 5,
+  "E1": 7
+ },
+ "source": "logs\\observe_hard_americans_vs_russians_1.jsonl",
+ "difficulty": "hard",
+ "attacks": [
+  {
+   "frame": 9783,
+   "units": {
+    "SHK": 3,
+    "FLAKT": 2
+   }
+  },
+  {
+   "frame": 14195,
+   "units": {
+    "HTNK": 5,
+    "HTK": 1
+   }
+  },
+  {
+   "frame": 16087,
+   "units": {
+    "SPYP": 1
+   }
+  },
+  {
+   "frame": 18925,
+   "units": {
+    "HTNK": 1,
+    "TTNK": 1,
+    "SPYP": 1
+   }
+  }
+ ],
+ "responses": {},
+ "replace_rate": 0.0,
+ "notes": {},
+ "raids": []
+}

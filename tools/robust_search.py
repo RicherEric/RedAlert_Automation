@@ -2,6 +2,10 @@
 win rate over the games, mean victory frame, spent, army left. TopK seeds as in ra2opt victory.
 
     .venv\Scripts\python.exe tools\robust_search.py scenarios\soviet_vs_hard_quantile.toml
+    .venv\Scripts\python.exe tools\robust_search.py scenarios\americans_vs_hard_soviet.toml
+
+[victory] logs / template / results_prefix pick the recorded games, the opponent template and the
+results file name; without them it is the original matchup (Soviet vs the hard American AI).
 """
 from __future__ import annotations
 
@@ -32,7 +36,7 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
     ap = argparse.ArgumentParser()
     ap.add_argument("scenario")
-    ap.add_argument("--template", default="calibration/opponents/hard_americans_firestorm.json")
+    ap.add_argument("--template", help="同難度的對手 json（預設 [victory] template，再預設 hard_americans_firestorm）")
     ap.add_argument("--generations", type=int)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--workers", type=int, help="override [victory] workers (fewer = less memory)")
@@ -41,17 +45,20 @@ def main() -> None:
     v = cfg["victory"]
     prefer = v.get("robust_prefer", PREFER)  # e.g. frames first for the shortest time per win
     db = load_db()
-    paths = [p for pattern in LOGS for p in sorted(glob.glob(str(ROOT / pattern)))]
+    logs = v.get("logs", LOGS)
+    template = args.template or v.get("template", "calibration/opponents/hard_americans_firestorm.json")
+    prefix = v.get("results_prefix", "soviet_vs_hard_robust")
+    paths = [p for pattern in logs for p in sorted(glob.glob(str(ROOT / pattern)))]
     # min_frames (2026-11-11): at 16000 nearly every series_v6/v7 game was dropped (the record
     # stops when we reach the AI, ~16000 there), leaving only later, stronger AIs for an early army.
-    games = games_from_logs(db, paths, Opponent.load(ROOT / args.template), min_frames=v.get("min_frames", 16000))
+    games = games_from_logs(db, paths, Opponent.load(ROOT / template), min_frames=v.get("min_frames", 16000))
     print(f"對手：{len(games)} 場真實對局（{', '.join(g.name for g in games)}）")
     v = {**v, **({"workers": args.workers} if args.workers else {})}
     cfg = {**cfg, "victory": {**v, "robust": True}}
     problem = victory_problem(db, cfg, load_calibration(cfg), games, model=str(ROOT / "models" / "build"))
     known = list(v.get("seeds", []))
     patterns = v.get("seed_results", [])
-    for pattern in [patterns] if isinstance(patterns, str) else patterns + ["results/soviet_vs_hard_robust_*.json"]:
+    for pattern in [patterns] if isinstance(patterns, str) else patterns + [f"results/{prefix}_*.json"]:
         for path in sorted(glob.glob(str(ROOT / pattern))):
             front = json.loads(Path(path).read_text(encoding="utf-8")).get("front", [])  # not the _cv_ results
             known += [{**r["army"], **({"early": r["early"]} if r.get("early") else {})}
@@ -72,8 +79,8 @@ def main() -> None:
                 "commit": subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True,
                                          text=True).stdout.strip(),
                 "known_plans": len(known), "seeds": [{"army": problem.army(g), "early": problem.early_of(g)} for g in seeds],
-                "games": [g.name for g in games], "started": time.strftime('%Y-%m-%d %H:%M:%S')}
-    gen_csv = ROOT / "results" / f"soviet_vs_hard_robust_{stamp}_generations.csv"
+                "games": [g.name for g in games], "template": template, "country": cfg["country"], "started": time.strftime('%Y-%m-%d %H:%M:%S')}
+    gen_csv = ROOT / "results" / f"{prefix}_{stamp}_generations.csv"
     gen_csv.write_text("generation,seconds,front_size,best_frames_per_win,its_win_rate,best_win_rate,its_spent,its_ready,its_plan\n",
                        encoding="utf-8")
     gen_log = []
@@ -122,7 +129,7 @@ def main() -> None:
         print(f"  {name:<20} " + (f"第 {w:.0f} 幀獲勝" if w else "輸"))
     print("實機執行：execute.py --attack --targets " + " ".join(f"{t}={n}" for t, n in c["army"].items())
           + (" --early " + " ".join(f"{t}={n}" for t, n in c["early"].items()) if c["early"] else ""))
-    out = ROOT / "results" / f"soviet_vs_hard_robust_{stamp}.json"
+    out = ROOT / "results" / f"{prefix}_{stamp}.json"
     settings["finished"] = time.strftime('%Y-%m-%d %H:%M:%S')
     out.write_text(json.dumps({"games": [g.name for g in games], "preference": prefer, "front": rows,
                                "chosen": order.index(pick), "history": res.history, "settings": settings,

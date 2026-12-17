@@ -72,8 +72,10 @@ class Opponent:
 
 def _is_combat_unit(db: GameData, tid: str) -> bool:
     t = db.technos.get(tid)
-    return t is not None and t.kind != "building" and bool(t.combat_weapons) and not t.harvester \
-        and tid not in MCVS and tid not in TRANSPORT_PLANES
+    # A weapon that hurts some armor: the Soviet spy plane's SpyCameraWeapon has Damage=6 but 0%
+    # against everything, and its flyovers were read as AI attacks (2026-12-17, 8 games vs Russians).
+    return t is not None and t.kind != "building" and any(w.verses.max() > 0 for w in t.combat_weapons) \
+        and not t.harvester and tid not in MCVS and tid not in TRANSPORT_PLANES
 
 
 ATTACK_RADIUS = 35.0   # AI combat units this close to our base centre are attacking it
