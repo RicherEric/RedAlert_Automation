@@ -67,3 +67,22 @@
 ## 搜尋（訓練）
 
 `scenarios/americans_vs_hard_soviet.toml`，`tools/robust_search.py` 對這 8 場一起評分（NSGA-II，60 × 40 代），結果見下一節。
+
+### 第一次搜尋（2026-12-17，各 40 代、約 20 分鐘，只有模擬、還沒上實機）
+
+| 版本 | 情境 | 挑出的方案 | 蓋好 | 模擬：每贏一場 | 模擬勝率 |
+|---|---|---|---:|---:|---:|
+| 全部兵種 | `americans_vs_hard_soviet.toml` | 警犬 ×4、海豹部隊 ×3、入侵者戰機 ×1（加開局送的灰熊 ×5、大兵 ×5） | 5,069 | 8,477 幀 | 8/8 |
+| 不用海豹、譚雅 | `americans_vs_hard_soviet_nocommando.toml` | 先蓋 IFV ×1、光稜塔 ×1、工程師 ×2、電廠、第二座戰車工廠 → 警犬 ×2、灰熊 ×3、光稜坦克 ×4 | 11,744 | 15,637 幀 | 8/8 |
+
+- 全部兵種版：每一代都是海豹部隊突襲，約第 5000 幀出發、第 8000–9200 幀拆光。靠的是 C4 秒殺坦克（實機看過譚雅這樣炸掉 7 台天啟坦克）、
+  開局的 5 台灰熊拆建築，以及電腦蘇聯開局很弱（只有開局部隊和幾座哨戒砲）。模擬器以前對突襲偏樂觀，要實機驗證。
+- 不用海豹版：前緣 60 個，主力都是光稜坦克（拆磁爆線圈、哨戒砲最快，見兵種資料的相剋表）。
+- 結果：`results/americans_vs_hard_soviet_robust_20261217_113027.json`、`results/americans_vs_hard_soviet_nocommando_20261217_115045.json`。
+
+實機指令（要先問使用者）：
+
+```
+execute.py --attack --targets ADOG=4 GHOST=3 ORCA=1
+execute.py --attack --targets ADOG=2 MTNK=3 SREF=4 --early FV=1 ATESLA=1 ENGINEER=2 GAPOWR=1 GAWEAP=1
+```
