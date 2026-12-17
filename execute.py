@@ -121,7 +121,9 @@ CHRONOSPHERES = {"GACSPH"}
 CHRONO_ALERT = 7000  # seen only once the attack phase runs: it may have stood a while
 CHRONO_DROP = {"MTNK": 4, "SREF": 1, "MGTK": 1}
 ADAPT_EVERY = 3000  # frames between counter checks while building
-ADAPT_UNITS = ["FLAKT", "HTK", "HTNK", "E2", "TTNK", "APOC", "V3", "DRON"]  # always weighed as counters
+# Always weighed as counters; those our country cannot own are dropped (country_can_own).
+ADAPT_UNITS = ["FLAKT", "HTK", "HTNK", "E2", "TTNK", "APOC", "V3", "DRON",          # Soviet
+               "E1", "GGI", "MTNK", "FV", "SREF", "MGTK", "ORCA", "SNIPE", "TNKD"]  # Allied
 
 
 def follow_camera(bridge, a, snap, every: int = 15) -> None:
@@ -445,7 +447,8 @@ def run_policy(args, cfg, db) -> None:
             steward.power_reserve = args.power_reserve
             combat = CombatSettings(**{**cfg.get("combat", {}), **vcfg.get("combat", {})})
             counters = sorted({t for t in [*targets, *early, *ADAPT_UNITS] if t in policy.vocab
-                               and db.technos[t].kind != "building" and db.technos[t].combat_weapons})
+                               and db.technos[t].kind != "building" and db.technos[t].combat_weapons
+                               and db.country_can_own(db.technos[t], country)})
             adapted, adapt_spent, adapt_at = [], 0.0, 0
             reinforcer = None
             start_army = (victory or {}).get("start_army") or {}

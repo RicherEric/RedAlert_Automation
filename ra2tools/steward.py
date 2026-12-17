@@ -39,7 +39,7 @@ REBUILD_START = 300  # frames a rebuild may wait to start (prerequisite lost too
 # frames after departure, while the factories fed the attack; at departure 4 Tesla reactors gave
 # 600 for 485 drain, so one lost slowed production to 80%. Built after departure, from the bank
 # ($12-26k then), so the army does not leave later. Best first: a nuclear reactor where it can be built.
-RESERVE_PLANTS = ("NANRCT", "NAPOWR")
+RESERVE_PLANTS = ("NANRCT", "NAPOWR", "GAPOWR")  # the first one our country can build
 
 
 @dataclass

@@ -71,18 +71,20 @@ SPAWNER_FILES = {
 SPAWN_MAP = "mp29u2.map"
 SPAWN_MAP_FILE = "spawnmap.ini"
 SPAWN_POSITION = 1         # 0-based: the menu's position 2
-COUNTRIES = {"Americans": 0, "Russians": 8}
+# Country indexes of the skirmish menu (and SPAWN.INI Side / HouseCountries), in menu order.
+COUNTRIES = {"Americans": 0, "Alliance": 1, "French": 2, "Germans": 3, "British": 4,
+             "Africans": 5, "Arabs": 6, "Confederation": 7, "Russians": 8, "YuriCountry": 9}
 # AISlots difficulty, as HouseClass::AIDifficulty (0 = hard); checked from memory after the start.
 SPAWN_DIFFICULTY = {"easy": 2, "medium": 1, "hard": 0}
 
 
-def spawn_ini(ai: str, seed: int) -> str:
+def spawn_ini(ai: str, seed: int, side: str = "Russians", ai_country: str = "Americans") -> str:
     return "\n".join([
         "[Settings]", "Name=Bot", f"Scenario={SPAWN_MAP_FILE}", "GameMode=1", "GameSpeed=3",
         "Credits=10000", "UnitCount=10", "Bases=Yes", "ShortGame=Yes", "Superweapons=Yes",
         "Crates=Yes", "MCVRedeploy=Yes", "BuildOffAlly=Yes", "AIPlayers=1", f"Seed={seed}",
-        f"Side={COUNTRIES['Russians']}", "Color=0", "SkipScoreScreen=Yes", "",
-        "[HouseCountries]", f"Multi2={COUNTRIES['Americans']}", "",
+        f"Side={COUNTRIES[side]}", "Color=0", "SkipScoreScreen=Yes", "",
+        "[HouseCountries]", f"Multi2={COUNTRIES[ai_country]}", "",
         "[HouseColors]", "Multi2=1", "",
         "[HouseHandicaps]", f"Multi2={SPAWN_DIFFICULTY[ai]}", "",
         "[SpawnLocations]", f"Multi1={SPAWN_POSITION}", f"Multi2={1 - SPAWN_POSITION}", "",
@@ -93,7 +95,7 @@ def spawner_built() -> bool:
     return all(p.exists() for p in SPAWNER_FILES.values())
 
 
-def launch_spawner(game_dir: Path, ai: str) -> int:
+def launch_spawner(game_dir: Path, ai: str, side: str = "Russians", ai_country: str = "Americans") -> int:
     for name, src in SPAWNER_FILES.items():
         dst = game_dir / name
         if not dst.exists() or dst.read_bytes() != src.read_bytes():
@@ -102,7 +104,7 @@ def launch_spawner(game_dir: Path, ai: str) -> int:
     if found is None:
         raise RuntimeError(f"遊戲資料裡找不到地圖 {SPAWN_MAP}")
     (game_dir / SPAWN_MAP_FILE).write_bytes(found[1])
-    (game_dir / "SPAWN.INI").write_text(spawn_ini(ai, random.randrange(1, 2**31)), encoding="latin-1")
+    (game_dir / "SPAWN.INI").write_text(spawn_ini(ai, random.randrange(1, 2**31), side, ai_country), encoding="latin-1")
     # Syringe takes the raw command line: "<exe>" <arguments>.
     subprocess.Popen(f'"{game_dir / "Syringe.exe"}" "gamemd.exe" -SPAWN -WIN', cwd=game_dir)
     end = time.monotonic() + 60
@@ -229,11 +231,12 @@ def start(args) -> None:
         shutil.copy2(ini, backup)
         print(f"已備份你的設定到 {backup.name}")
     w, _, h = args.resolution.partition("x")
-    profile = {**PROFILE, "Skirmish": {**PROFILE["Skirmish"], "Slot01": f"{AI_TYPES[args.ai]},0,-2"},
+    profile = {**PROFILE, "MultiPlayer": {"Side": args.side},
+               "Skirmish": {**PROFILE["Skirmish"], "Slot01": f"{AI_TYPES[args.ai]},{COUNTRIES[args.ai_country]},-2"},
                "Video": {**PROFILE["Video"], "ScreenWidth": w, "ScreenHeight": h}}
     apply_profile(ini, profile)
     if not args.menu and spawner_built():
-        launch_spawner(args.game_dir, args.ai)
+        launch_spawner(args.game_dir, args.ai, args.side, args.ai_country)
         print("遊戲已用 spawner 啟動（不需要滑鼠），等待進入對戰...")
         report(wait_in_game(timeout=120), args)
         return
@@ -267,6 +270,10 @@ def report(gm: GameMemory, args) -> None:
     if ai is not None:
         ok = "" if ai.ai_difficulty == args.ai else f"（要求的是 {args.ai}：難度代碼對應有誤）"
         print(f"AI 難度：{ai.ai_difficulty}{ok}")
+        if ai.country != args.ai_country:
+            print(f"注意：電腦是 {ai.country}，要求的是 {args.ai_country}")
+    if snap.player is not None and snap.player.country != args.side:
+        print(f"注意：我方是 {snap.player.country}，要求的是 {args.side}")
 
 
 def stop(args) -> None:
@@ -298,6 +305,8 @@ def main() -> None:
     ap.add_argument("cmd", choices=["start", "stop", "remove-spawner"])
     ap.add_argument("--game-dir", type=Path, default=L.DEFAULT_GAME_DIR)
     ap.add_argument("--ai", choices=list(AI_TYPES), default="easy", help="AI 難度")
+    ap.add_argument("--side", choices=list(COUNTRIES), default="Russians", help="我方國家")
+    ap.add_argument("--ai-country", choices=list(COUNTRIES), default="Americans", help="電腦的國家")
     ap.add_argument("--menu", action="store_true", help="點選單進入（不用 spawner）")
     ap.add_argument("--resolution", default="800x600",
                     help="遊戲解析度 WxH（錄影用大一點看得到更多戰場；選單畫面仍是置中的 800x600）")

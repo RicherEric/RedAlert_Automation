@@ -1,6 +1,7 @@
 """Observation games for the quantile opponent: we build an army and only defend, the AI plays on.
 
     .venv\\Scripts\\python.exe tools\\observe_games.py --ai hard --games 8 --targets HTNK=10
+    .venv\\Scripts\\python.exe tools\\observe_games.py --ai hard --side Americans --ai-country Russians --targets MTNK=10
 
 Each game: autostart (menu launch), monitor.py object log to logs/observe_<ai>_<n>.jsonl,
 execute.py --defend until --minutes, then autostart stop (closes the game, restores RA2MD.INI).
@@ -27,17 +28,23 @@ def main() -> None:
     ap.add_argument("--games", type=int, default=8)
     ap.add_argument("--first", type=int, default=1, help="第一場的編號（接續之前的紀錄）")
     ap.add_argument("--targets", nargs="+", default=["HTNK=10"])
+    ap.add_argument("--side", default="Russians", help="我方國家（autostart --side）")
+    ap.add_argument("--ai-country", default="Americans", help="電腦的國家（autostart --ai-country）")
     ap.add_argument("--minutes", type=float, default=18, help="每場進遊戲後觀察幾分鐘")
     args = ap.parse_args()
-    opponent = ROOT / "calibration" / "opponents" / f"{args.ai}_americans_firestorm.json"
+    opponent = ROOT / "calibration" / "opponents" / f"{args.ai}_americans_firestorm.json"  # only read by --attack
+    # The original matchup keeps its old names (logs/observe_hard_<n>); others carry both countries.
+    stem = f"observe_{args.ai}" if (args.side, args.ai_country) == ("Russians", "Americans") else \
+        f"observe_{args.ai}_{args.side.lower()}_vs_{args.ai_country.lower()}"
     summary = []
     for n in range(args.first, args.first + args.games):
-        tag = f"observe_{args.ai}_{n}"
+        tag = f"{stem}_{n}"
         log = ROOT / "logs" / f"{tag}.jsonl"
         print(f"\n===== 第 {n} 場（{args.ai}）{time.strftime('%H:%M:%S')} =====")
         row = {"game": n, "log": str(log), "start": time.strftime("%H:%M:%S")}
         try:
-            if subprocess.run([PY, "autostart.py", "start", "--menu", "--ai", args.ai], cwd=ROOT).returncode != 0:
+            if subprocess.run([PY, "autostart.py", "start", "--menu", "--ai", args.ai,
+                               "--side", args.side, "--ai-country", args.ai_country], cwd=ROOT).returncode != 0:
                 raise RuntimeError("開局失敗")
             secs = args.minutes * 60
             mon = subprocess.Popen([PY, "monitor.py", "watch", "--log-objects", "--quiet", "--duration", str(secs + 30),
@@ -59,7 +66,7 @@ def main() -> None:
         row["last_frame"] = last
         summary.append(row)
         print(f"第 {n} 場結束：紀錄到第 {last} 幀")
-        (ROOT / "logs" / f"observe_{args.ai}_summary.json").write_text(
+        (ROOT / "logs" / f"{stem}_summary.json").write_text(
             json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     print("\n全部結束")
 
