@@ -75,8 +75,11 @@ def result(path: Path, text: Path | None = None) -> dict:
 
 
 def play(tag: str, timeout: int, targets: list[str], early: list[str], tactics: str = "rule",
-         extra: tuple = ()) -> dict:
-    if subprocess.run([PY, "autostart.py", "start", "--menu", "--ai", "hard"], cwd=ROOT).returncode != 0:
+         extra: tuple = (), side: str = "Russians", ai_country: str = "Americans",
+         opponent: str = "calibration/opponents/hard_q80.json",
+         scenario: str = "scenarios/soviet_vs_hard_quantile.toml") -> dict:
+    if subprocess.run([PY, "autostart.py", "start", "--menu", "--ai", "hard", "--side", side, "--ai-country", ai_country],
+                      cwd=ROOT).returncode != 0:
         subprocess.run([PY, "autostart.py", "stop"], cwd=ROOT)
         return {"result": "開局失敗"}
     mon = subprocess.Popen([PY, "monitor.py", "watch", "--log-objects", "--quiet", "--duration", str(timeout + 100),
@@ -84,8 +87,7 @@ def play(tag: str, timeout: int, targets: list[str], early: list[str], tactics: 
     try:
         with open(ROOT / "logs" / f"{tag}.txt", "w", encoding="utf-8") as out:
             subprocess.run([PY, "execute.py", "--attack", "--targets", *targets, *(["--early", *early] if early else []),
-                            "--opponent", "calibration/opponents/hard_q80.json",
-                            "--scenario", "scenarios/soviet_vs_hard_quantile.toml", "--timeout", str(timeout),
+                            "--opponent", opponent, "--scenario", scenario, "--timeout", str(timeout),
                             "--tactics", tactics, *extra, "--log", f"logs/{tag}_execute.json"], cwd=ROOT, stdout=out, stderr=subprocess.STDOUT)
     finally:
         kill_tree(mon.pid)
@@ -106,6 +108,10 @@ def main() -> None:
     ap.add_argument("--early", nargs="*", default=EARLY)
     ap.add_argument("--name", default="series_hard", help="表格與記錄的檔名開頭")
     ap.add_argument("--tactics", choices=("rule", "order", "planner", "squads"), default="rule", help="execute.py --tactics")
+    ap.add_argument("--side", default="Russians", help="我方國家（autostart --side）")
+    ap.add_argument("--ai-country", default="Americans", help="電腦的國家（autostart --ai-country）")
+    ap.add_argument("--opponent", default="calibration/opponents/hard_q80.json", help="execute.py --opponent")
+    ap.add_argument("--scenario", default="scenarios/soviet_vs_hard_quantile.toml", help="execute.py --scenario")
     for flag in ("--no-scout", "--no-paradrop", "--no-power-reserve"):
         ap.add_argument(flag, action="store_true", help=f"execute.py {flag}")
     args = ap.parse_args()
@@ -128,7 +134,8 @@ def main() -> None:
         tag = f"{args.name}_{day}_{n}"
         start = datetime.now().strftime("%H:%M")
         print(f"[{start}] 第 {n} 場開局")
-        r = play(tag, args.timeout, args.targets, args.early, args.tactics, extra)
+        r = play(tag, args.timeout, args.targets, args.early, args.tactics, extra,
+                 args.side, args.ai_country, args.opponent, args.scenario)
         fails = fails + 1 if r["result"] == "開局失敗" else 0
         with open(table, "a", encoding="utf-8") as f:
             f.write("\t".join(str(x if x is not None else "") for x in (
