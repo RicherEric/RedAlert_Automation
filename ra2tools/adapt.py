@@ -11,6 +11,7 @@ reads the whole map: fine against the computer, never to be used online), so:
 """
 from __future__ import annotations
 
+import math
 from collections import Counter
 from dataclasses import dataclass, field
 
@@ -229,3 +230,58 @@ class Rebuilder:
             self.log.append((snap.frame, "rebuild", tid))
             return True
         return False
+
+
+@dataclass
+class AirDefence:
+    """Once the AI fields bombers (Kirovs), anti-air towers at our base: `per_bomber` towers per
+    bomber seen, one at a time, placed where the bridge puts defences (next to the base).
+
+    Live 2026-12-18 (Americans vs hard Soviet) three Kirovs razed the base in 4 of 6 lost games; in
+    amer_prism2 game 7 the Reinforcer's four IFVs and five undeployed Guardian GIs (no anti-air
+    until deployed, which the live controller never orders) did not down one in 3000 frames."""
+    db: GameData
+    commander: object
+    tower: str | None             # our anti-air tower type (NASAM, NAFLAK); None: nothing to build
+    placer: object = None
+    per_bomber: float = 1.0
+    reserve: int = 500
+    log: list = field(default_factory=list)
+    _adding: object = None
+
+    @staticmethod
+    def tower_for(db: GameData, country: str) -> str | None:
+        """The cheapest building with an anti-air weapon our country can own."""
+        can = db.buildable_closure(country)
+        towers = [t for t in db.technos.values() if t.kind == "building" and t.cost and t.id in can
+                  and any(w.aa for w in t.combat_weapons)]
+        return min(towers, key=lambda t: t.cost).id if towers else None
+
+    def tick(self, snap: Snapshot, bombers: int) -> None:
+        from .executor import BuildExecutor
+        if self._adding is not None:
+            try:
+                self._adding.tick(snap)
+            except BridgeError:
+                pass
+            if self._adding.done:
+                self._adding = None
+            return
+        if self.tower is None or bombers <= 0:
+            return
+        if "building" in {f.category for f in snap.factories}:
+            return
+        credits = snap.player.credits if snap.player else 0
+        if credits < self.db.technos[self.tower].cost + self.reserve:
+            return
+        have = sum(1 for o in snap.objects if o.owner == snap.player_index and o.type_id == self.tower
+                   and o.on_map and o.health > 0)
+        if have >= math.ceil(bombers * self.per_bomber):
+            return
+        self._adding = BuildExecutor(self.db, [self.tower], self.commander, placer=self.placer)
+        self._adding.deploy_frame = snap.frame
+        self.log.append((snap.frame, "air_defence", self.tower))
+        try:
+            self._adding.tick(snap)
+        except BridgeError:
+            self._adding = None

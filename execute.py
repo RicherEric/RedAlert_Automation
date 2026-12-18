@@ -146,7 +146,10 @@ CHRONO_DROP = {"MTNK": 4, "SREF": 1, "MGTK": 1}
 ADAPT_EVERY = 3000  # frames between counter checks while building
 # Always weighed as counters; those our country cannot own are dropped (country_can_own).
 ADAPT_UNITS = ["FLAKT", "HTK", "HTNK", "E2", "TTNK", "APOC", "V3", "DRON",          # Soviet
-               "E1", "GGI", "MTNK", "FV", "SREF", "MGTK", "ORCA", "SNIPE", "TNKD"]  # Allied
+               "MTNK", "FV", "SREF", "MGTK", "ORCA", "SNIPE", "TNKD"]  # Allied
+# No GI / Guardian GI (removed 2026-12-18): their anti-armour and anti-air weapons need deploying,
+# which the live controller never orders, while counter_pick's Battle deploys them; amer_prism2
+# game 7 bought five Guardian GIs against three Kirovs and none fired.
 
 
 def follow_camera(bridge, a, snap, every: int = 15) -> None:
@@ -246,6 +249,9 @@ def run_attack(args, db, gm, bridge, ex, end, hold: int = 0, guard: frozenset = 
     regroup = False
     chrono_seen = None  # frame we first saw the AI's Chronosphere
     kirovs = 0  # most Kirovs (BOMBERS) seen at once: from then on the Reinforcer buys to stop them at home
+    from ra2tools.adapt import AirDefence
+    air = AirDefence(db, bridge, AirDefence.tower_for(db, snap.player.country) if snap.player else None,
+                     placer=getattr(rebuilder, "placer", None))
     known: set = set()   # our combat units seen so far
     fresh: set = set()   # made during the attack, waiting at home for a batch (FEED_BATCH)
     while time.monotonic() < end:
@@ -287,8 +293,14 @@ def run_attack(args, db, gm, bridge, ex, end, hold: int = 0, guard: frozenset = 
         seen_kirovs = sum(1 for o in a.enemies(snap) if o.type_id in BOMBERS)
         if seen_kirovs > kirovs:
             kirovs = seen_kirovs
-            print(f"  {snap.frame:>6} 幀  看到 AI 的基洛夫 ×{kirovs}，開始補防空守家")
+            print(f"  {snap.frame:>6} 幀  看到 AI 的基洛夫 ×{kirovs}，開始補防空守家（{air.tower} 每艘一座）")
             log["kirovs_seen"] = (snap.frame, kirovs)
+        if kirovs:
+            n = len(air.log)
+            air.tick(snap, kirovs)
+            if len(air.log) > n:
+                print(f"  {snap.frame:>6} 幀  蓋防空塔 {air.tower}（第 {len(air.log)} 座）")
+                log["air_defence"] = air.log
         if chrono_seen is None and any(o.type_id in CHRONOSPHERES for o in a.enemies(snap)):
             chrono_seen = snap.frame
             print(f"  {snap.frame:>6} 幀  看到 AI 的超時空傳送儀，第 {snap.frame + CHRONO_ALERT} 幀起留兵守家")
@@ -348,8 +360,8 @@ def run_attack(args, db, gm, bridge, ex, end, hold: int = 0, guard: frozenset = 
             if plan_log is not None:
                 a.plan_log = plan_log
             a.skip = claimed()
-            if reinforcer and not alert:
-                reinforcer.units.clear()  # what it kept home joins the next wave (unless a drop is due)
+            if reinforcer and not alert and not kirovs:
+                reinforcer.units.clear()  # what it kept home joins the next wave (unless a drop or Kirovs are due)
             regroup, wave_value, ai_low = True, None, None
             fresh = set()  # they join the next wave
         if regroup:
@@ -362,7 +374,7 @@ def run_attack(args, db, gm, bridge, ex, end, hold: int = 0, guard: frozenset = 
                 print(f"  {snap.frame:>6} 幀  第 {len(log['waves']) + 1} 波組好：{dict(have)}，${snap.player.credits}")
                 log["waves"][-1]["ready"] = snap.frame
             elif not (reinforcer and raid):  # the factories are the Reinforcer's while raided
-                if reinforcer and not alert:
+                if reinforcer and not alert and not kirovs:
                     reinforcer.units.clear()  # its raid defenders join the next wave
                 rebuilder.tick(snap, have)
         elif rebuilder and a.attack_started is not None and not (reinforcer and (raid or reinforcer._queued)):

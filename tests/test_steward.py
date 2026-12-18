@@ -655,3 +655,9 @@ def test_defence_crushes_engineers_instead_of_shooting(db):
     d.tick(snap(100, [yard, grizzly, eng]))
     assert ("move", 2, (16, 12)) in rec.calls
     assert not any(c[0] == "attack" and c[1] == 2 for c in rec.calls)
+
+
+def test_air_defence_tower_per_side(db):
+    from ra2tools.adapt import AirDefence
+    assert AirDefence.tower_for(db, "Americans") == "NASAM"   # Patriot
+    assert AirDefence.tower_for(db, "Russians") == "NAFLAK"   # flak cannon
