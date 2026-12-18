@@ -147,6 +147,9 @@ class Reinforcer:
             self.log.append((snap.frame, "reinforce", tid))
 
 
+MAX_SCALE = 3  # Rebuilder: at most this many copies of the plan
+
+
 @dataclass
 class Rebuilder:
     """After a wave is lost: spend the bank on the plan's units again, for the next wave.
@@ -188,12 +191,24 @@ class Rebuilder:
         credits = (snap.player.credits if snap.player else 0) - self.reserve
         busy = {f.category for f in snap.factories}
         self._add_factory(snap, credits, busy)
+        scale = self.scale(credits, have)
         for cat in sorted({self.category(t) for t in self.plan} - busy):
             # Up to the plan's count of each: live 2026-11-09 (series_v10 game 4) the barracks kept
             # making the plan's only infantry and wave 2 left with 83 conscripts and 4 Apocalypses.
             options = [t for t in self.plan if self.category(t) == cat and self.db.technos[t].cost <= credits
-                       and have.get(t, 0) < self.plan[t]]
+                       and have.get(t, 0) < self.plan[t] * scale]
             self._queue(snap, options, have)
+
+    def scale(self, credits: int, have: Counter) -> int:
+        """How many copies of the plan to fill: one more for each plan's worth of credits the bank
+        holds beyond what tops the current army up to the plan (at most MAX_SCALE). Live 2026-12-18
+        (amer_prism2 game 15) the army was at the plan's counts, so the factories stood idle and the
+        bank grew to $15k during one wave; the mix keeps the plan's shares (no 83 conscripts)."""
+        price = sum(self.db.technos[t].cost * n for t, n in self.plan.items())
+        short = sum(self.db.technos[t].cost * max(0, n - have.get(t, 0)) for t, n in self.plan.items())
+        if price <= 0:
+            return 1
+        return max(1, min(MAX_SCALE, 1 + int((credits - short) // price)))
 
     def _add_factory(self, snap: Snapshot, credits: int, busy: set) -> None:
         from .executor import BuildExecutor

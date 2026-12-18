@@ -695,3 +695,15 @@ def test_crusher_far_from_home_is_not_called_back(db):
     d.tick(snap(100, [yard, grizzly, eng]))
     moves = [c for c in rec.calls if c[0] == "move" and c[1] == 2]
     assert moves == [("move", 2, (10, 30))]
+
+
+def test_rebuilder_spends_a_full_bank_beyond_the_plan(db):
+    # Live 2026-12-18 (amer_prism2 game 15): the army was at the plan's counts and $15k sat unspent.
+    from ra2tools.adapt import Rebuilder
+    r = Rebuilder(db, Recorder(), {"MTNK": 3, "SREF": 4})
+    have = Counter({"MTNK": 3, "SREF": 4})
+    price = 3 * db.technos["MTNK"].cost + 4 * db.technos["SREF"].cost
+    assert r.scale(price - 1, have) == 1
+    assert r.scale(price, have) == 2
+    assert r.scale(100 * price, have) == 3
+    assert r.scale(price, Counter({"MTNK": 3})) == 1   # first the plan's own missing units

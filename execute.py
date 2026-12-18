@@ -132,6 +132,11 @@ FEED_BATCH = 4000
 # buildings than at the start; the reinforcements went in a few at a time and the base fell at 27354.
 STALL_SHARE = 0.5
 STALL_FRAMES = 2500
+# Fed waves never drop under STALL_SHARE: also lost after 2 x STALL_FRAMES with no new low once the
+# AI has more buildings than when the wave arrived. Live 2026-12-18 (amer_prism2 game 15) wave 4 sat
+# at the AI base from 24538 to 38753 while the reinforcements kept it at half strength and the AI
+# rebuilt from 27 to 39 buildings. Replayed on all 33 games of that day this fires in that wave
+# (at 31529) and in no wave that went on to win.
 REGROUP_MAX = 6000  # frames: then it leaves at 0.3 too (the plan's tech may be gone, so the rest never comes)
 # The AI's Chronosphere drops 4-6 tanks next to our base 10-15k frames after it stands (median
 # 13000, series_v4-v7): from CHRONO_ALERT after first seeing it, the reinforcements are bought to
@@ -245,7 +250,7 @@ def run_attack(args, db, gm, bridge, ex, end, hold: int = 0, guard: frozenset = 
     last_buildings = None
     value = lambda units: sum(db.technos[o.type_id].cost or 1 for o in units)
     first_value = wave_value = None  # army value as the first / the current wave attacked
-    ai_low = ai_low_at = None  # lowest AI building value this wave, and when it was reached (STALL_*)
+    ai_low = ai_low_at = ai_start = None  # lowest AI building value this wave, when it was reached, and at its start (STALL_*)
     regroup = False
     chrono_seen = None  # frame we first saw the AI's Chronosphere
     kirovs = 0  # most Kirovs (BOMBERS) seen at once: from then on the Reinforcer buys to stop them at home
@@ -340,12 +345,17 @@ def run_attack(args, db, gm, bridge, ex, end, hold: int = 0, guard: frozenset = 
         stalled = False
         if wave_value and a.attack_started is not None:
             ai_now = sum(db.technos[o.type_id].cost or 0 for o in a.enemies(snap) if o.kind == "building")
+            if ai_low is None:
+                ai_start = ai_now
             if ai_low is None or ai_now < ai_low:
                 ai_low, ai_low_at = ai_now, snap.frame
-            stalled = (snap.frame - ai_low_at >= STALL_FRAMES
-                       and value(a.army(snap)) < STALL_SHARE * wave_value)
-            if stalled:
+            idle = snap.frame - ai_low_at
+            if idle >= STALL_FRAMES and value(a.army(snap)) < STALL_SHARE * wave_value:
+                stalled = True
                 print(f"  {snap.frame:>6} 幀  {STALL_FRAMES} 幀沒有拆掉新東西，部隊剩不到 {STALL_SHARE:.0%}")
+            elif idle >= 2 * STALL_FRAMES and ai_now > ai_start:
+                stalled = True
+                print(f"  {snap.frame:>6} 幀  {2 * STALL_FRAMES} 幀沒有拆掉新東西，AI 建築比這波剛到時還多")
         if (rebuilder and wave_value and a.attack_started is not None
                 and (value(a.army(snap)) < WAVE_LOST * wave_value or stalled)):
             # Live 2026-11-07 (series_v7 games 1-3) the army died at the AI base and the game sat
