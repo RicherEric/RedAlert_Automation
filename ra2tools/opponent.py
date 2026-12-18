@@ -171,6 +171,9 @@ def threat(db: GameData, units: dict[str, int], buildings: dict[str, int]) -> fl
         + sum(db.technos[t].cost * n for t, n in buildings.items() if db.technos[t].combat_weapons)
 
 
+WAVE_WINDOW = 3000  # frames: quantile() draws a wave's army from the waves this close after its time
+
+
 def _rank(n: int, p: float) -> int:
     """Index in ascending order of the p-quantile of n samples: the ceil(n*p)-th smallest."""
     return min(n - 1, max(0, math.ceil(n * p) - 1))
@@ -213,7 +216,12 @@ def quantile(db: GameData, games: list[Opponent], p: float, name: str, template:
         if len(waves) < (1 - p) * len(lasted):
             break
         when = sorted(w["frame"] for w in waves)[_rank(len(waves), 1 - p)]
-        army = sorted(waves, key=lambda w: threat(db, w["units"], {}))[_rank(len(waves), p)]["units"]
+        # The army from the k-th waves that came about then: frame and army quantiles taken apart
+        # paired 3 Kirovs + 6 Rhinos (game 2's 2nd wave, frame 20811) with game 8's 2nd-wave time
+        # (11042) in hard_russians_q80 (2026-12-18), a wave no game had, and every plan lost its
+        # base to it in the sim while live none did.
+        near = [w for w in waves if w["frame"] <= when + WAVE_WINDOW]
+        army = sorted(near, key=lambda w: threat(db, w["units"], {}))[_rank(len(near), p)]["units"]
         attacks.append({"frame": max(when, prev + 1), "units": dict(army)})
         prev = attacks[-1]["frame"]
     raids, prev = [], -1

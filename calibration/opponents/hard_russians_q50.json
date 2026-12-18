@@ -1386,15 +1386,15 @@
   {
    "frame": 9781,
    "units": {
-    "FLAKT": 2,
-    "SHK": 3
+    "HTNK": 1,
+    "TTNK": 3
    }
   },
   {
    "frame": 14825,
    "units": {
-    "TTNK": 2,
-    "HTNK": 1
+    "HTNK": 2,
+    "TTNK": 1
    }
   },
   {
@@ -1408,6 +1408,7 @@
  "responses": {},
  "replace_rate": 1.5,
  "notes": {
+  "replace_rate": "2026-12-18 amer_seal_1, amer_prism_1..3 (Americans vs hard Soviet): AI units that appeared in the 2700 frames after our army gathered, $2900-5200 = 1.1-1.9 per frame (prism game 3: 0.04, its factories fell first); was 0.0 (not measured)",
   "quantile": {
    "p": 0.5,
    "games": 8,
@@ -1455,8 +1456,7 @@
      "threat": 19150
     }
    ]
-  },
-  "replace_rate": "2026-12-18 amer_seal_1, amer_prism_1..3 (Americans vs hard Soviet): AI units that appeared in the 2700 frames after our army gathered, $2900-5200 = 1.1-1.9 per frame (prism game 3: 0.04, its factories fell first); was 0.0 (not measured)"
+  }
  },
  "raids": []
 }
