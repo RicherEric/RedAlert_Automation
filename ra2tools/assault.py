@@ -817,6 +817,7 @@ class Defence(Assault):
                 if g.address not in self._target and math.dist((g.x, g.y), (yard.x, yard.y)) > self.guard_radius:
                     self._move(snap, g, (yard.x, yard.y))
         rest = [o for o in army if o.address not in self._guards] if guards else army
+        crushing: set = set()
         if threats:
             sent = self._responders(rest, threats)
             for o in rest:
@@ -825,6 +826,10 @@ class Defence(Assault):
             crushing = self._crush_saboteurs(snap, [o for o in rest if o.address in sent], threats)
             self._engage(snap, [o for o in rest if o.address in sent and o.address not in crushing], threats)
         for o in rest:
+            # Not the crushers: live 2026-12-18 (amer_mirage game 15) this sent them home on the same
+            # tick as their MOVE onto the engineers, who took the war factory 2 cells from them.
+            if o.address in crushing:
+                continue
             if (o.address not in self._target or not threats) and math.dist((o.x, o.y), home) > self.return_distance:
                 self._move(snap, o, home)
 

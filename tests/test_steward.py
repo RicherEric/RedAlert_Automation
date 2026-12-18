@@ -682,3 +682,16 @@ def test_gather_shoots_back_on_the_way(db):
     s = snap(1200, [tank] + base)          # the drone is dead: on to the rally at once
     a._gather(s, a.army(s), a.enemies(s))
     assert ("move", 1, a.rally) in rec.calls
+
+
+def test_crusher_far_from_home_is_not_called_back(db):
+    # Live 2026-12-18 (amer_mirage game 15): the walk-home order undid the crush order each tick.
+    from ra2tools.assault import Defence
+    rec = Recorder()
+    d = Defence(db, rec, AI, yard_guard=0)
+    yard = obj(1, "GACNST", ME, 10, 10, 1000, "building")
+    grizzly = obj(2, "MTNK", ME, 10, 26, 300, "vehicle")     # 16 cells out (> return_distance)
+    eng = obj(31, "SENGINEER", AI, 10, 30, 75, "infantry")
+    d.tick(snap(100, [yard, grizzly, eng]))
+    moves = [c for c in rec.calls if c[0] == "move" and c[1] == 2]
+    assert moves == [("move", 2, (10, 30))]
