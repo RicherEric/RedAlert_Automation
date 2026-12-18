@@ -267,14 +267,15 @@ def test_gather_stuck_units_go_in_legs_and_gathering_is_capped():
     army = [tank(0x10 + i, 0) for i in range(4)]
     a.tick(Snapshot(0, 0, 20, 0, houses, army + [cy]))
     assert a.rally == (78, 0)
-    # Nobody moves for STUCK_FRAMES: sent aside; next order is a leg, not the far rally.
+    # Nobody moves on the far MOVE: from then on legs (QUICK_STUCK), never the far rally again.
     a.tick(Snapshot(0, STUCK_FRAMES, 20, 0, houses, army + [cy]))
-    aside = [tank(0x10 + i, 2) for i in range(4)]  # they did move for the aside
+    aside = [tank(0x10 + i, 2) for i in range(4)]  # they did move (2 cells) on the first leg
     for f in range(2 * STUCK_FRAMES, 2 * STUCK_FRAMES + 1000, 300):
         a.tick(Snapshot(0, f, 20, 0, houses, aside + [cy]))
     moves = [e for e in cmd.log if e[0] == "move" and e[1] == 0x10]
     legs = [c for _, _, c in moves if c != (78, 0) and abs(c[1]) < 2 and c[0] > 2]
-    assert legs and legs[0][0] == 2 + round(GATHER_LEG)  # GATHER_LEG on from where the aside left it
+    assert legs[0][0] == round(GATHER_LEG)                # the first leg from home
+    assert legs[1][0] == 2 + round(GATHER_LEG)            # then GATHER_LEG on from where it got to
     # The others die one by one: no progress, so the 2000-frame timeout runs out.
     a2 = Assault(db, Cmd(), enemy=1, opening_ratio=0, regroup_distance=0)
     a2.tick(Snapshot(0, 0, 20, 0, houses, army + [cy]))

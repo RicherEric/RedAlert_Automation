@@ -53,6 +53,13 @@ ENGAGED_SHARE = 0.5  # share of the army (by cost) at the rally before a fight t
 # (mirage 9: 11 units left, 5 gathered). The games without it all won their first wave.
 STUCK_FRAMES = 300  # the soonest a unit can be ordered again (300-frame order spacing)
 STUCK_MOVE = 1.0     # cells: less than this since its order counts as not moving
+# Long MOVEs are what the vehicles ignore, short ones they take: in the 4 live games of 2026-12-18
+# where they sat (amer_prism2 4 and 13, amer_mirage 1 and 9), every vehicle ignored the ~50-cell MOVE
+# to the rally, and in game 13 (STUCK_FRAMES 300) each then took every 8-cell leg, so the army
+# arrived but 1100 frames late (300 frames a leg). So a unit that has not moved QUICK_STUCK frames
+# after its order goes in legs at once, and the next leg goes as soon as it is LEG_REACHED of the last.
+QUICK_STUCK = 90
+LEG_REACHED = 2.0
 GATHER_LEAD = 10.0   # cells ahead of the army's (value-weighted) median distance to the rally
 # The leg to the second rally ends inside the AI's reach, so there nobody may run ahead of the rear
 # of the army: within REGROUP_LEAD cells of where the rearmost REGROUP_REAR of its value is. Live
@@ -145,6 +152,8 @@ class Assault:
     _commit: dict[int, float] = field(default_factory=dict)    # enemy -> damage per frame aimed at it
     _moved_from: dict[int, tuple] = field(default_factory=dict)  # our unit -> (frame, x, y) of its gather order
     _unstick: dict[int, int] = field(default_factory=dict)       # our unit -> times sent aside
+    _leg_to: dict[int, tuple] = field(default_factory=dict)      # our unit -> its last leg's cell
+    _rally_at: dict[int, int] = field(default_factory=dict)      # our unit -> frame of its last MOVE to the rally
 
     def army(self, snap: Snapshot) -> list[ObjectState]:
         out = []
@@ -481,10 +490,20 @@ class Assault:
             ahead = lead is not None and math.dist(pos, self.rally) < lead
             if ahead:
                 self._moved_from[unit.address] = (snap.frame, *pos)  # waiting is not being stuck
-            if snap.frame - self._ordered_at.get(unit.address, -10**9) < 300:
+            since = snap.frame - self._ordered_at.get(unit.address, -10**9)
+            leg = self._leg_to.get(unit.address)
+            leg_done = leg is not None and math.dist(pos, leg) <= LEG_REACHED
+            went = self._rally_at.get(unit.address)
+            quick = (not self._unstick.get(unit.address) and went is not None
+                     and snap.frame - went >= QUICK_STUCK and seen[0] <= went)
+            if since < 300 and (ahead or not (leg_done or quick)):
                 continue
             if ahead:
                 cell, why = (round(unit.x), round(unit.y)), "hold"  # until the army catches up
+            elif quick:
+                self._unstick[unit.address] = 1
+                self._moved_from[unit.address] = (snap.frame, *pos)
+                cell, why = self._leg(unit), "leg"
             elif snap.frame - seen[0] >= STUCK_FRAMES:
                 cell, why = self._aside(unit), "aside"
                 self._moved_from[unit.address] = (snap.frame, *pos)
@@ -494,6 +513,14 @@ class Assault:
                 cell, why = self.rally, "rally"
             if self._order_move(snap, unit, cell, why):
                 self._ordered_at[unit.address] = snap.frame
+                if why == "leg":
+                    self._leg_to[unit.address] = cell
+                else:
+                    self._leg_to.pop(unit.address, None)
+                if why == "rally":
+                    self._rally_at[unit.address] = snap.frame
+                else:
+                    self._rally_at.pop(unit.address, None)
         return False
 
     def ai_home_value(self, enemies: list[ObjectState]) -> float:

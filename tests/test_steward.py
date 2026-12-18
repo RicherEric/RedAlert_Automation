@@ -430,7 +430,7 @@ def test_rebuilder_adds_war_factories_with_a_full_bank(db):
 
 def test_gather_sends_a_stuck_unit_aside_and_holds_runaways(db):
     """series_v11 game 1: vehicles sat at home for 3800 frames while the infantry ran ahead."""
-    from ra2tools.assault import STUCK_FRAMES, Assault
+    from ra2tools.assault import GATHER_LEG, STUCK_FRAMES, Assault
     rec = Recorder()
     a = Assault(db, rec, AI)
     base = [obj(50, "GACNST", AI, 52, 97, 1000, "building")]
@@ -447,8 +447,16 @@ def test_gather_sends_a_stuck_unit_aside_and_holds_runaways(db):
     s = snap(f, tanks + base + [e2])
     a._gather(s, a.army(s), a.enemies(s))
     moves = {c[1]: c[2] for c in rec.calls if c[0] == "move"}
-    assert all(moves[i] != rally for i in range(1, 5))                # each tank sent beside itself
-    assert all(math.dist(moves[i], (66, 20 + i)) <= 4.5 for i in range(1, 5))
+    assert all(moves[i] != rally for i in range(1, 5))                # each tank: a short leg instead
+    assert all(math.dist(moves[i], (66, 20 + i)) <= GATHER_LEG + 1 for i in range(1, 5))
+    # a leg reached: the next one goes at once, not 300 frames after the last order
+    rec.calls.clear()
+    f2 = f + 40
+    moved = [obj(i, "APOC", ME, *moves[i], 800, "vehicle") for i in range(1, 5)]
+    s = snap(f2, moved + base + [e2])
+    a._gather(s, a.army(s), a.enemies(s))
+    nxt = {c[1]: c[2] for c in rec.calls if c[0] == "move"}
+    assert all(math.dist(nxt[i], rally) < math.dist(moves[i], rally) for i in range(1, 5))
     assert moves[9] == (round(e2.x), round(e2.y))                      # the conscript holds
 
 
