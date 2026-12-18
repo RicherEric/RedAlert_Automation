@@ -37,7 +37,11 @@ ENGAGED_SHARE = 0.5  # share of the army (by cost) at the rally before a fight t
 # (MOVE answers "ERR event queue full" when the game's event list is full), so now every MOVE
 # result goes to `move_log`, a unit that has not moved for STUCK_FRAMES is sent to a free cell
 # beside it first, and units more than GATHER_LEAD cells ahead of the army hold.
-STUCK_FRAMES = 600
+# 600 until 2026-12-18: in 3 of 8 live games vs the Soviet AI the vehicles did not move on the first
+# MOVE to the rally and sat at home 600 frames until the first aside (amer_prism2 4, amer_mirage 1
+# and 9); the army left strung out behind the dogs and the AI's second wave caught it piecemeal
+# (mirage 9: 11 units left, 5 gathered). The games without it all won their first wave.
+STUCK_FRAMES = 300  # the soonest a unit can be ordered again (300-frame order spacing)
 STUCK_MOVE = 1.0     # cells: less than this since its order counts as not moving
 GATHER_LEAD = 10.0   # cells ahead of the army's (value-weighted) median distance to the rally
 # The leg to the second rally ends inside the AI's reach, so there nobody may run ahead of the rear

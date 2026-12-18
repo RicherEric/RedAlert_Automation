@@ -215,7 +215,8 @@ def test_assault_gathers_before_attacking():
     assert sorted(cmd.log) == [("move", 0x10, (78, 0)), ("move", 0x11, (78, 0))]
     # The Rhino is there, the Apocalypse (most of the value) is not: still waiting.
     fast_there = ObjectState(0x10, "vehicle", "HTNK", 0, 100, 78, 0, True, False)
-    a.tick(Snapshot(0, 400, 20, 0, houses, [fast_there, slow, cy]))
+    slow_on_way = ObjectState(0x11, "vehicle", "APOC", 0, 100, 40, 0, True, False)  # moving: not stuck
+    a.tick(Snapshot(0, 400, 20, 0, houses, [fast_there, slow_on_way, cy]))
     assert a.attack_started is None and not any(e[0] == "attack" for e in cmd.log)
     slow_there = ObjectState(0x11, "vehicle", "APOC", 0, 100, 76, 1, True, False)
     a.tick(Snapshot(0, 800, 20, 0, houses, [fast_there, slow_there, cy]))
@@ -241,7 +242,7 @@ def test_gather_stuck_units_go_in_legs_and_gathering_is_capped():
     data = Path(__file__).parent.parent / "data"
     if not (data / "rulesmd.ini").exists():
         pytest.skip("run extract.py first")
-    from ra2tools.assault import GATHER_LEG, Assault
+    from ra2tools.assault import GATHER_LEG, STUCK_FRAMES, Assault
     from ra2tools.gamedata import GameData
     from ra2tools.memory import HouseState, ObjectState, Snapshot
 
@@ -267,11 +268,13 @@ def test_gather_stuck_units_go_in_legs_and_gathering_is_capped():
     a.tick(Snapshot(0, 0, 20, 0, houses, army + [cy]))
     assert a.rally == (78, 0)
     # Nobody moves for STUCK_FRAMES: sent aside; next order is a leg, not the far rally.
-    for f in range(300, 1300, 300):
-        a.tick(Snapshot(0, f, 20, 0, houses, army + [cy]))
+    a.tick(Snapshot(0, STUCK_FRAMES, 20, 0, houses, army + [cy]))
+    aside = [tank(0x10 + i, 2) for i in range(4)]  # they did move for the aside
+    for f in range(2 * STUCK_FRAMES, 2 * STUCK_FRAMES + 1000, 300):
+        a.tick(Snapshot(0, f, 20, 0, houses, aside + [cy]))
     moves = [e for e in cmd.log if e[0] == "move" and e[1] == 0x10]
     legs = [c for _, _, c in moves if c != (78, 0) and abs(c[1]) < 2 and c[0] > 2]
-    assert legs and legs[-1][0] == round(GATHER_LEG)
+    assert legs and legs[0][0] == 2 + round(GATHER_LEG)  # GATHER_LEG on from where the aside left it
     # The others die one by one: no progress, so the 2000-frame timeout runs out.
     a2 = Assault(db, Cmd(), enemy=1, opening_ratio=0, regroup_distance=0)
     a2.tick(Snapshot(0, 0, 20, 0, houses, army + [cy]))
