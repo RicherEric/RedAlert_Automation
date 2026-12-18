@@ -668,6 +668,11 @@ class Assault:
 # 2026-11-11 (series_v13 game 3) two of them took our construction yard (962/1000 HP) in 900
 # frames while the guards shot the Grizzlies next to them, and with it went any rebuilding.
 SABOTEURS = {"TANY", "GHOST", "ENGINEER", "SENGINEER", "YENGINEER", "SPY", "CLEG"}
+# Capturers on foot are crushed rather than shot (_crush_saboteurs); Tanya, SEALs and the Chrono
+# Legionnaire are shot: they kill or erase a tank that drives at them.
+CRUSHED = {"ENGINEER", "SENGINEER", "YENGINEER", "SPY"}
+CRUSH_REACH = 12.0  # cells: Defence sends a crusher at a saboteur on foot this close (_crush_saboteurs)
+CRUSH_EVERY = 45    # frames between its MOVEs onto the saboteur's (moving) cell
 
 
 @dataclass
@@ -694,6 +699,7 @@ class Defence(Assault):
     respond_min: int = 2
     _guards: set = field(default_factory=set)
     _buildings: list = field(default_factory=list)
+    _crush_at: dict = field(default_factory=dict)  # unit address -> frame of its last crush MOVE
 
     def _home(self, snap: Snapshot) -> tuple[float, float] | None:
         ours = [(o.x, o.y) for o in snap.objects
@@ -779,10 +785,38 @@ class Defence(Assault):
             for o in rest:
                 if o.address not in sent:
                     self._target.pop(o.address, None)  # not needed: back home
-            self._engage(snap, [o for o in rest if o.address in sent], threats)
+            crushing = self._crush_saboteurs(snap, [o for o in rest if o.address in sent], threats)
+            self._engage(snap, [o for o in rest if o.address in sent and o.address not in crushing], threats)
         for o in rest:
             if (o.address not in self._target or not threats) and math.dist((o.x, o.y), home) > self.return_distance:
                 self._move(snap, o, home)
+
+    def _crush_saboteurs(self, snap: Snapshot, army: list[ObjectState], threats: list[ObjectState]) -> set:
+        """Crushers drive over saboteurs on foot within CRUSH_REACH cells instead of shooting them
+        (a MOVE onto their cell, renewed every CRUSH_EVERY frames as they walk). Live 2026-12-18
+        (amer_mirage game 2) five Soviet engineers walked 2 cells past four Grizzlies, whose 105mm
+        does a quarter of its damage to infantry, and took the Battle Lab: no Prism tank for 6000
+        frames. Returns the addresses sent to crush."""
+        feet = [t for t in threats if t.type_id in CRUSHED]
+        out: set = set()
+        if not feet:
+            return out
+        taken: set = set()
+        for unit in army:
+            t = self.db.technos.get(unit.type_id)
+            if t is None or not t.crusher or t.kind != "vehicle":
+                continue
+            free = [f for f in feet if f.address not in taken] or feet
+            prey = min(free, key=lambda f: math.dist((unit.x, unit.y), (f.x, f.y)))
+            if math.dist((unit.x, unit.y), (prey.x, prey.y)) > CRUSH_REACH:
+                continue
+            taken.add(prey.address)
+            out.add(unit.address)
+            if snap.frame - self._crush_at.get(unit.address, -10**9) >= CRUSH_EVERY:
+                if self._order_move(snap, unit, (round(prey.x), round(prey.y)), "crush"):
+                    self._crush_at[unit.address] = snap.frame
+                    self._target.pop(unit.address, None)
+        return out
 
     def _engage(self, snap: Snapshot, army: list[ObjectState], enemies: list[ObjectState]) -> None:
         """Like Assault._engage, but a unit with nothing it can hurt drops its target."""

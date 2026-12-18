@@ -641,3 +641,17 @@ def test_steward_reports_a_reserve_drop(db):
     st.tick(snap(1000 + HOLD_MAX, objs))
     assert any("傘兵空降 reserve" in line for _, line in st.news)
     assert st.paradrop.dropped["E2"] == 9
+
+
+def test_defence_crushes_engineers_instead_of_shooting(db):
+    # Live 2026-12-18 (amer_mirage game 2): five Soviet engineers walked past four Grizzlies
+    # shooting at them and took the Battle Lab.
+    from ra2tools.assault import Defence
+    rec = Recorder()
+    d = Defence(db, rec, AI, yard_guard=0)
+    yard = obj(1, "GACNST", ME, 10, 10, 1000, "building")
+    grizzly = obj(2, "MTNK", ME, 14, 10, 300, "vehicle")
+    eng = obj(31, "SENGINEER", AI, 16, 12, 75, "infantry")
+    d.tick(snap(100, [yard, grizzly, eng]))
+    assert ("move", 2, (16, 12)) in rec.calls
+    assert not any(c[0] == "attack" and c[1] == 2 for c in rec.calls)
