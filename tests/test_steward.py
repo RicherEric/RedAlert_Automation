@@ -707,3 +707,14 @@ def test_rebuilder_spends_a_full_bank_beyond_the_plan(db):
     assert r.scale(price, have) == 2
     assert r.scale(100 * price, have) == 3
     assert r.scale(price, Counter({"MTNK": 3})) == 1   # first the plan's own missing units
+
+
+def test_gun_reach_counts_from_the_building_edge(db):
+    # Live 2026-12-18 (amer_prism2 game 11): 7.1 cells from a garrisoned 4x2 house was "out of reach".
+    from ra2tools.assault import Assault, _seg_dist
+    a = Assault(db, Recorder(), AI)
+    house = obj(50, "CAMIAM01", AI, 50, 50, 1000, "building")
+    tank = obj(1, "MTNK", ME, 50, 58, 300, "vehicle")
+    assert a._half(house) == 2.0 and a._half(tank) == 0.0
+    assert a._under_towers(tank, [house])
+    assert _seg_dist((5, 5), (0, 0), (10, 0)) == 5.0 and _seg_dist((15, 0), (0, 0), (10, 0)) == 5.0

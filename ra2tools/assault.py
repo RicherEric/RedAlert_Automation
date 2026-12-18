@@ -20,6 +20,16 @@ from .bridge import BridgeError
 from .gamedata import GameData
 from .memory import ObjectState, Snapshot
 
+def _seg_dist(p: tuple[float, float], a: tuple[float, float], b: tuple[float, float]) -> float:
+    """Distance from point p to the segment a-b."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    n = dx * dx + dy * dy
+    t = 0.0 if n == 0 else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / n))
+    return math.dist(p, (a[0] + t * dx, a[1] + t * dy))
+
+
+_FOUNDATIONS: dict | None = None  # building type -> (w, h) cells, loaded on first use (Assault._half)
+
 NOT_ARMY = {"AMCV", "SMCV", "PCV", "BPLN"}  # BPLN: the MiGs Boris calls in, not ours to command
 CONSTRUCTION_YARDS = {"GACNST", "NACNST", "YACNST"}
 PARADROP = {"CAAIRP"}  # tech airport: its owner gets paratroopers
@@ -177,6 +187,22 @@ class Assault:
             cache[key] = tdb.technos.get(ids.get(o.address, o.type_id), t)
         return cache[key]
 
+    def _half(self, o: ObjectState) -> float:
+        """Cells from a building's centre to its far edge (half its longer side; 0 for units): a
+        gun's range counts from its edge. Live 2026-12-18 (amer_prism2 game 11) the siege spot was
+        7.1 cells from the centre of the AI's garrisoned 4x2 house, out of reach by its 6 + 1, and
+        the conscripts inside and around it killed 3 Grizzlies there."""
+        if o.kind != "building":
+            return 0.0
+        global _FOUNDATIONS
+        if _FOUNDATIONS is None:
+            try:
+                from .placement import foundations
+                _FOUNDATIONS = foundations()
+            except OSError:
+                _FOUNDATIONS = {}
+        return max(_FOUNDATIONS.get(o.type_id, (1, 1))) / 2
+
     def _armed(self, o: ObjectState) -> bool:
         t = self._techno(o)
         return t is not None and bool(t.combat_weapons)
@@ -310,11 +336,11 @@ class Assault:
             return None  # already that close: nothing to gather for
         # Back off (up to 16 cells) out of reach of the AI's guns: live 2026-11-06 a Tesla coil
         # 14 cells from the rally point shot at whoever arrived first.
-        guns = [(e.x, e.y) for e in enemies if e.kind == "building" and self._fighter(e)]
+        guns = [(e.x, e.y, self._half(e)) for e in enemies if e.kind == "building" and self._fighter(e)]
         point = lambda d: (bx + (ax - bx) * d / dist, by + (ay - by) * d / dist)
         reach = self.threat_range + self.gather_radius + 2
         limit = min(distance + 16, dist - 5)
-        while distance + 4 <= limit and any(math.dist(point(distance), p) <= reach for p in guns):
+        while distance + 4 <= limit and any(math.dist(point(distance), (x, y)) <= reach + h for x, y, h in guns):
             distance += 4
         x, y = point(distance)
         return round(x), round(y)
@@ -364,12 +390,16 @@ class Assault:
                 hit = [o for o in buildings if math.dist(c, (o.x, o.y)) <= reach + SIEGE_SLACK]
                 if not hit:
                     continue
-                covered = [o for o, r in guns if math.dist(c, (o.x, o.y)) <= r + 1]
+                covered = [o for o, r in guns if math.dist(c, (o.x, o.y)) <= r + 1 + self._half(o)]
                 if covered:
                     # The army waits here for the slow ones: live series_v20 game 9 the spot was
                     # under a Tesla coil and a pillbox, the flak tracks got there first and 7 of 8 died.
                     continue
-                k = (sum(worth[o.address] for o in hit), -math.dist(c, (ax, ay)))
+                # Rather a spot whose straight way from the army passes no defence: live 2026-12-18
+                # (amer_prism2 game 15) the way to (41, 84) ran past the AI's garrisoned castle,
+                # whose conscripts killed a Grizzly, a flak track and a dog before the spot.
+                clear = not any(_seg_dist((o.x, o.y), (ax, ay), c) <= r + 1 + self._half(o) for o, r in guns)
+                k = (clear, sum(worth[o.address] for o in hit), -math.dist(c, (ax, ay)))
                 if key is None or k > key:
                     best, key = (c, hit, covered), k
         if best is None:
@@ -626,7 +656,8 @@ class Assault:
 
     def _under_towers(self, unit: ObjectState, enemies: list[ObjectState]) -> bool:
         """Within range (+1) of an enemy defence building that can hurt `unit`."""
-        return any(e.kind == "building" and math.dist((unit.x, unit.y), (e.x, e.y)) <= self._range(e, unit) + 1
+        return any(e.kind == "building"
+                   and math.dist((unit.x, unit.y), (e.x, e.y)) <= self._range(e, unit) + 1 + self._half(e)
                    for e in enemies if self._range(e, unit) >= 0)
 
     def _engage(self, snap: Snapshot, army: list[ObjectState], enemies: list[ObjectState]) -> None:
