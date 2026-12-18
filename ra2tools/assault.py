@@ -40,6 +40,13 @@ ENGAGED_SHARE = 0.5  # share of the army (by cost) at the rally before a fight t
 STUCK_FRAMES = 600
 STUCK_MOVE = 1.0     # cells: less than this since its order counts as not moving
 GATHER_LEAD = 10.0   # cells ahead of the army's (value-weighted) median distance to the rally
+# The leg to the second rally ends inside the AI's reach, so there nobody may run ahead of the rear
+# of the army: within REGROUP_LEAD cells of where the rearmost REGROUP_REAR of its value is. Live
+# 2026-12-18 (amer_prism2 game 1) the Grizzlies (speed 6) reached the siege spot, 12 cells from the
+# AI yard, 5-10 cells before the Prism tanks (speed 4) and died to 21 conscripts and a Tesla coil;
+# only one Prism tank came back. The median rule did not hold them: the Grizzlies were the median.
+REGROUP_LEAD = 4.0
+REGROUP_REAR = 0.8
 # A unit once stuck goes on in legs this long, the last to a cell beside the rally (cycling):
 # live series_v19 game 1 the vehicles did not move on a MOVE to the rally (57, 57) but did on each
 # 3-cell aside, so they crawled for 9400 frames while the infantry got there.
@@ -423,7 +430,8 @@ class Assault:
             self.regrouping, self.rally, self.stage_started = True, nxt, snap.frame
             self._progress = (-10**9, {})
             self._ordered_at.clear()  # and order everyone on to it below
-        lead = self._lead_limit(army, cost)
+        lead = (self._lead_limit(army, cost, REGROUP_REAR, REGROUP_LEAD) if self.regrouping
+                else self._lead_limit(army, cost))
         for unit in army:
             if near(unit):
                 self._moved_from.pop(unit.address, None)
@@ -489,17 +497,20 @@ class Assault:
                         "waited": waited, "reason": reason}
         return True
 
-    def _lead_limit(self, army: list[ObjectState], cost) -> float | None:
+    def _lead_limit(self, army: list[ObjectState], cost, share: float = 0.5,
+                    lead: float = GATHER_LEAD) -> float | None:
         """Distance to the rally under which a unit is too far ahead of the army and waits: the
-        value-weighted median distance minus GATHER_LEAD (None with fewer than 2 units)."""
+        distance by which `share` of the army's value (nearest first; 0.5 = the value-weighted
+        median) is counted, minus `lead` (None with fewer than 2 units). Jets are left out."""
+        army = [o for o in army if self.db.technos[o.type_id].kind != "aircraft"]
         if len(army) < 2:
             return None
         dists = sorted((math.dist((o.x, o.y), self.rally), cost(o)) for o in army)
-        half, acc = sum(c for _, c in dists) / 2, 0.0
+        need, acc = sum(c for _, c in dists) * share, 0.0
         for d, c in dists:
             acc += c
-            if acc >= half:
-                return d - GATHER_LEAD
+            if acc >= need:
+                return d - lead
         return None
 
     def _leg(self, unit: ObjectState) -> tuple[int, int]:
