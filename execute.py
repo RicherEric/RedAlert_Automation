@@ -137,6 +137,10 @@ REGROUP_MAX = 6000  # frames: then it leaves at 0.3 too (the plan's tech may be 
 # 13000, series_v4-v7): from CHRONO_ALERT after first seeing it, the reinforcements are bought to
 # beat such a drop and stay home instead of joining the next wave.
 CHRONOSPHERES = {"GACSPH"}
+# Kirovs razed our base after a failed first wave in 3 of 5 lost games vs the Soviet AI (2026-12-18:
+# amer_prism2 1, amer_mirage 7 and 10; 3 Kirovs ~frame 24000-27000) while no plan had anti-air.
+# Once seen, the Reinforcer buys what beats that many at home first (home_threat) and keeps it there.
+BOMBERS = {"ZEP"}
 CHRONO_ALERT = 7000  # seen only once the attack phase runs: it may have stood a while
 CHRONO_DROP = {"MTNK": 4, "SREF": 1, "MGTK": 1}
 ADAPT_EVERY = 3000  # frames between counter checks while building
@@ -241,6 +245,7 @@ def run_attack(args, db, gm, bridge, ex, end, hold: int = 0, guard: frozenset = 
     ai_low = ai_low_at = None  # lowest AI building value this wave, and when it was reached (STALL_*)
     regroup = False
     chrono_seen = None  # frame we first saw the AI's Chronosphere
+    kirovs = 0  # most Kirovs (BOMBERS) seen at once: from then on the Reinforcer buys to stop them at home
     known: set = set()   # our combat units seen so far
     fresh: set = set()   # made during the attack, waiting at home for a batch (FEED_BATCH)
     while time.monotonic() < end:
@@ -279,6 +284,11 @@ def run_attack(args, db, gm, bridge, ex, end, hold: int = 0, guard: frozenset = 
                 near = {o.address for o in a.army(snap) if math.dist((o.x, o.y), centre) <= home.radius}
                 home.extra = home.extra | near
                 a.skip = a.skip | near
+        seen_kirovs = sum(1 for o in a.enemies(snap) if o.type_id in BOMBERS)
+        if seen_kirovs > kirovs:
+            kirovs = seen_kirovs
+            print(f"  {snap.frame:>6} 幀  看到 AI 的基洛夫 ×{kirovs}，開始補防空守家")
+            log["kirovs_seen"] = (snap.frame, kirovs)
         if chrono_seen is None and any(o.type_id in CHRONOSPHERES for o in a.enemies(snap)):
             chrono_seen = snap.frame
             print(f"  {snap.frame:>6} 幀  看到 AI 的超時空傳送儀，第 {snap.frame + CHRONO_ALERT} 幀起留兵守家")
@@ -286,7 +296,7 @@ def run_attack(args, db, gm, bridge, ex, end, hold: int = 0, guard: frozenset = 
         alert = chrono_seen is not None and snap.frame >= chrono_seen + CHRONO_ALERT
         raid = home.threats(snap) if a.attack_started is not None or regroup else []
         if reinforcer:
-            reinforcer.home_threat = CHRONO_DROP if alert else {}
+            reinforcer.home_threat = dict(Counter(CHRONO_DROP if alert else {}) + Counter({"ZEP": kirovs} if kirovs else {}))
             # Raiders at the base while the army is away or rebuilding: counters to them first,
             # every few seconds, from whatever is home (series_v13 game 3: the base fell with $12k).
             centre = home._home(snap)
