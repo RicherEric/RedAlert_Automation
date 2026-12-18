@@ -625,7 +625,11 @@ def run_policy(args, cfg, db) -> None:
                                "steward": steward.log, "adapted": adapted,
                                "surveys": steward.surveys, "strategies": STRATEGIES,
                                "paradrops": steward.paradrop.log if steward.paradrop else [],
-                               "reinforced": reinforcer.log if reinforcer else []},
+                               "reinforced": reinforcer.log if reinforcer else [],
+                               # The build-phase Defence's orders: live 2026-12-18 (amer_mirage game 15)
+                               # engineers took the war factory before the attack and nothing showed why.
+                               "build_defence": {"moves": defence.move_log, "orders": defence.order_log}
+                               if defence is not None else None},
                               ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"記錄已存到 {log}")
 
