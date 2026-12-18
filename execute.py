@@ -126,6 +126,12 @@ NEXT_WAVE = 0.7   # the next wave leaves at this share of the first one's value 
 # Live series_v19 game 2 the factories sat idle from the departure to the win while the bank
 # went from $12k to $26k.
 FEED_BATCH = 4000
+# A wave that has stopped razing the base is lost too: under STALL_SHARE of its value and no new low
+# in the AI's building value for STALL_FRAMES. Live 2026-12-18 (amer_prism2 game 5) 3-5 Prism tanks
+# and Grizzlies (~40% of the wave) sat at the AI base from 13590 to 20507 while it rebuilt to more
+# buildings than at the start; the reinforcements went in a few at a time and the base fell at 27354.
+STALL_SHARE = 0.5
+STALL_FRAMES = 2500
 REGROUP_MAX = 6000  # frames: then it leaves at 0.3 too (the plan's tech may be gone, so the rest never comes)
 # The AI's Chronosphere drops 4-6 tanks next to our base 10-15k frames after it stands (median
 # 13000, series_v4-v7): from CHRONO_ALERT after first seeing it, the reinforcements are bought to
@@ -232,6 +238,7 @@ def run_attack(args, db, gm, bridge, ex, end, hold: int = 0, guard: frozenset = 
     last_buildings = None
     value = lambda units: sum(db.technos[o.type_id].cost or 1 for o in units)
     first_value = wave_value = None  # army value as the first / the current wave attacked
+    ai_low = ai_low_at = None  # lowest AI building value this wave, and when it was reached (STALL_*)
     regroup = False
     chrono_seen = None  # frame we first saw the AI's Chronosphere
     known: set = set()   # our combat units seen so far
@@ -308,8 +315,17 @@ def run_attack(args, db, gm, bridge, ex, end, hold: int = 0, guard: frozenset = 
             # take raiders. Live 2026-11-06 single raiders kept recalling it, the gather timer ran
             # out meanwhile and the ground went in without the Kirovs (games 4-7).
             threats = threats if value(threats) >= RECALL_SHARE * value(a.army(snap)) else []
+        stalled = False
+        if wave_value and a.attack_started is not None:
+            ai_now = sum(db.technos[o.type_id].cost or 0 for o in a.enemies(snap) if o.kind == "building")
+            if ai_low is None or ai_now < ai_low:
+                ai_low, ai_low_at = ai_now, snap.frame
+            stalled = (snap.frame - ai_low_at >= STALL_FRAMES
+                       and value(a.army(snap)) < STALL_SHARE * wave_value)
+            if stalled:
+                print(f"  {snap.frame:>6} 幀  {STALL_FRAMES} 幀沒有拆掉新東西，部隊剩不到 {STALL_SHARE:.0%}")
         if (rebuilder and wave_value and a.attack_started is not None
-                and value(a.army(snap)) < WAVE_LOST * wave_value):
+                and (value(a.army(snap)) < WAVE_LOST * wave_value or stalled)):
             # Live 2026-11-07 (series_v7 games 1-3) the army died at the AI base and the game sat
             # out the timeout on $30-40k. A fresh Assault walks the survivors home and gathers again.
             print(f"  {snap.frame:>6} 幀  這一波打輸了（剩 {dict(Counter(o.type_id for o in a.army(snap)))}），"
@@ -324,7 +340,7 @@ def run_attack(args, db, gm, bridge, ex, end, hold: int = 0, guard: frozenset = 
             a.skip = claimed()
             if reinforcer and not alert:
                 reinforcer.units.clear()  # what it kept home joins the next wave (unless a drop is due)
-            regroup, wave_value = True, None
+            regroup, wave_value, ai_low = True, None, None
             fresh = set()  # they join the next wave
         if regroup:
             ready = a.army(snap)
@@ -368,6 +384,7 @@ def run_attack(args, db, gm, bridge, ex, end, hold: int = 0, guard: frozenset = 
             log.setdefault("openings", []).append(a.opening)
             wave_value = value(a.army(snap))
             first_value = first_value or wave_value
+            ai_low = None
         nb = sum(1 for o in a.enemies(snap) if o.kind == "building")
         if nb != last_buildings:
             mine = len(a.army(snap))
