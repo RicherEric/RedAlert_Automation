@@ -661,3 +661,24 @@ def test_air_defence_tower_per_side(db):
     from ra2tools.adapt import AirDefence
     assert AirDefence.tower_for(db, "Americans") == "NASAM"   # Patriot
     assert AirDefence.tower_for(db, "Russians") == "NAFLAK"   # flak cannon
+
+
+def test_gather_shoots_back_on_the_way(db):
+    # Live 2026-12-18 (amer_prism2 game 9): terror drones ate the army on its way to the rally.
+    from ra2tools.assault import Assault
+    rec = Recorder()
+    a = Assault(db, rec, AI)
+    base = [obj(50, "NACNST", AI, 52, 97, 1000, "building")]
+    tank = obj(1, "MTNK", ME, 64, 30, 300, "vehicle")
+    s = snap(1000, [tank] + base)
+    a._gather(s, a.army(s), a.enemies(s))
+    assert ("move", 1, a.rally) in rec.calls
+    rec.calls.clear()
+    drone = obj(60, "DRON", AI, 64, 33, 200, "vehicle")
+    s = snap(1100, [tank, drone] + base)
+    a._gather(s, a.army(s), a.enemies(s))
+    assert rec.calls == [("attack", 1, 60)]
+    rec.calls.clear()
+    s = snap(1200, [tank] + base)          # the drone is dead: on to the rally at once
+    a._gather(s, a.army(s), a.enemies(s))
+    assert ("move", 1, a.rally) in rec.calls

@@ -436,9 +436,13 @@ class Assault:
             self._ordered_at.clear()  # and order everyone on to it below
         lead = (self._lead_limit(army, cost, REGROUP_REAR, REGROUP_LEAD) if self.regrouping
                 else self._lead_limit(army, cost))
+        fighting = self._fight_on_the_way(snap, army, enemies)
         for unit in army:
             if near(unit):
                 self._moved_from.pop(unit.address, None)
+                continue
+            if unit.address in fighting:
+                self._moved_from[unit.address] = (snap.frame, unit.x, unit.y)  # fighting is not being stuck
                 continue
             pos = (unit.x, unit.y)
             seen = self._moved_from.get(unit.address)
@@ -577,6 +581,35 @@ class Assault:
             return None
         d = sorted(math.dist((o.x, o.y), base) for o in core)[len(core) // 2]
         return base, d, (sum(o.x for o in core) / len(core), sum(o.y for o in core) / len(core))
+
+    def _fight_on_the_way(self, snap: Snapshot, army: list[ObjectState], enemies: list[ObjectState]) -> set:
+        """While gathering, a unit with an enemy unit (not a building: no walking into the base)
+        that can hurt it already in its reach shoots it instead of walking on; no chasing.
+        Returns the addresses now fighting. Live 2026-12-18 (amer_prism2 game 9) three terror
+        drones caught the army on its MOVE to the rally near our base and ate 3 Grizzlies, the
+        IFV and the dogs, which never fired back; 6 of 13 reached the rally and died there."""
+        hunters = [e for e in enemies if e.kind != "building" and self._fighter(e)]
+        out: set = set()
+        for unit in army:
+            reach = [e for e in self._in_reach(unit, hunters) if self._dps(e, unit) > 0]
+            if not reach:
+                if self._target.pop(unit.address, None) is not None:
+                    self._ordered_at.pop(unit.address, None)  # done fighting: walk on at once
+                continue
+            out.add(unit.address)
+            best = max(reach, key=lambda o: (self._focus(unit, o, self._dps(unit, o)),
+                                             -math.dist((unit.x, unit.y), (o.x, o.y))))
+            if self._target.get(unit.address) == best.address:
+                continue
+            try:
+                self.commander.attack(unit.address, best.address)
+            except BridgeError:
+                continue
+            self._target[unit.address] = best.address
+            self._ordered_at[unit.address] = snap.frame
+            self.orders += 1
+            self.order_log.append((snap.frame, unit.type_id, best.type_id, round(best.x), round(best.y)))
+        return out
 
     def _in_reach(self, unit: ObjectState, enemies: list[ObjectState]) -> list[ObjectState]:
         """Enemies `unit` can hurt without moving (range + 1 of a weapon that hits them)."""
