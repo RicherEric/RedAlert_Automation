@@ -529,8 +529,20 @@ class VictoryProblem(MissionProblem):
         free = army & start
         built = army - free
         if events is not None:
-            out = Counter(t for f, kind, t in events if kind == "done" and f <= frame and t in built)
-            return guard + free + (out & built)
+            done = Counter(t for f, kind, t in events if kind == "done" and f <= frame)
+            out = Counter()
+            for t, n in sorted(built.items(), key=lambda kv: self.db.technos[kv[0]].carrier is not None):
+                tech = self.db.technos[t]
+                if tech.carrier:  # an IFV with its passenger: out once both are (plain IFVs first)
+                    k = min(n, done[tech.carrier], done[tech.passenger])
+                    done[tech.carrier] -= k
+                    done[tech.passenger] -= k
+                else:
+                    k = min(n, done[t])
+                    done[t] -= k
+                if k:
+                    out[t] = k
+            return guard + free + out
         frac = max(0.0, frame / finish) if finish > 0 else 1.0
         return guard + free + Counter({t: int(n * frac) for t, n in built.items() if int(n * frac)})
 

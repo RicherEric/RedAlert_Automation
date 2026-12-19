@@ -156,6 +156,11 @@ class Techno:
     cash_startup: int = 0
     cash_amount: int = 0
     cash_delay: int = 0
+    # A gunner vehicle with a passenger aboard (GameData.add_gunners): "FV+E1" is an IFV carrying a GI,
+    # which fires the weapon the GI's IFVMode picks; `heal` is a repair weapon (an engineer aboard).
+    carrier: str | None = None
+    passenger: str | None = None
+    heal: Weapon | None = None
 
     @property
     def is_air(self) -> bool:
@@ -377,6 +382,51 @@ class GameData:
         t = self.technos.get(tid)
         return t is not None and self.country_can_own(t, country) and self.prereqs_met(t, owned)
 
+    def add_gunners(self, passengers: list[str]) -> list[str]:
+        """Add "carrier+passenger" technos for every Gunner=yes vehicle and each of `passengers`
+        (2026-12-19, user: the IFV takes the weapon of who rides in it, IFVMode -> Weapon{n+1}:
+        a GI gives it a machine gun, a Guardian GI an anti-tank launcher, an engineer a repair
+        gun). Cost, prerequisites and owners are both units'; speed, armour and strength the
+        vehicle's. Returns the ids added. They are not in any build vocabulary: the economy
+        builds the two parts (split_gunners)."""
+        from dataclasses import replace
+        out = []
+        for tid in [t.id for t in self.technos.values() if t.kind == "vehicle" and t.carrier is None]:
+            sec = self.rules.section(tid)
+            if not _yes(sec.get("Gunner")) or not self.rules.get_int(tid, "WeaponCount"):
+                continue
+            base = self.technos[tid]
+            for pid in passengers:
+                p = self.technos.get(pid)
+                if p is None or p.kind != "infantry":
+                    continue
+                mode = self.rules.get_int(pid, "IFVMode", 0)
+                w = self.weapon(sec.get(f"Weapon{mode + 1}"))
+                if w is None:
+                    continue
+                vid = f"{tid}+{pid}"
+                heal = w if w.damage < 0 else None
+                self.technos[vid] = replace(
+                    base, id=vid, name=f"{base.name}（{p.name}）", cost=base.cost + p.cost,
+                    prerequisites=base.prerequisites + [x for x in p.prerequisites if x not in base.prerequisites],
+                    owners=base.owners & p.owners if p.owners else base.owners,
+                    required_houses=base.required_houses | p.required_houses,
+                    forbidden_houses=base.forbidden_houses | p.forbidden_houses,
+                    techlevel=max(base.techlevel, p.techlevel),
+                    weapons=[] if heal else [w], carrier=tid, passenger=pid, heal=heal)
+                out.append(vid)
+        return out
+
+    def split_gunners(self, army: dict[str, int]) -> dict[str, int]:
+        """`army` with each "carrier+passenger" as its two units, for building it."""
+        out: dict[str, int] = {}
+        for t, n in army.items():
+            tech = self.technos.get(t)
+            parts = (tech.carrier, tech.passenger) if tech is not None and tech.carrier else (t,)
+            for x in parts:
+                out[x] = out.get(x, 0) + n
+        return out
+
     def buildable_closure(self, country: str, owned: set[str] | None = None) -> set[str]:
         """Everything this country could eventually build starting from its construction yard."""
         owned = set(owned or {self.basics(country)["cnst"]})
@@ -398,7 +448,7 @@ class GameData:
         units = []
         for tid in sorted(pool):
             t = self.technos[tid]
-            if t.kind == "building" or t.naval or t.harvester or t.cost <= 0 or not t.combat_weapons:
+            if t.kind == "building" or t.naval or t.harvester or t.cost <= 0 or not (t.combat_weapons or t.heal):
                 continue
             if t.is_air and not include_air:
                 continue

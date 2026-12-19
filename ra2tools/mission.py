@@ -57,6 +57,7 @@ class PolicyPlanner:
 
         self.calls += 1
         weights = self.weights or {"frames": 1.0, "spent": 0.0}
+        army = self.db.split_gunners(army)  # an IFV with a GI aboard is built as an IFV and a GI
         total = dict(Counter(army) + Counter(early or {}))
         options = []
         res = EconomySim(self.db, self.country, self.cal).run([], total, max_frames=HORIZON)
@@ -131,6 +132,8 @@ def victory_problem(db: GameData, cfg: dict, cal: Calibration, opponents, model:
     v = cfg.get("victory", {})
     country = cfg["country"]
     exclude = set(v.get("exclude", []))
+    if v.get("gunners"):  # IFVs with a passenger as units of their own (GameData.add_gunners)
+        db.add_gunners(list(v["gunners"]))
     candidates = [t.id for t in db.combat_units(country, include_air=v.get("include_air", True))
                   if t.id not in exclude]
     if v.get("only"):

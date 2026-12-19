@@ -888,3 +888,18 @@ def test_paradrops_follow_the_air_force_command():
     assert VictoryProblem.paradrops(me, events[:1]) == []
     me.paradrop = False
     assert VictoryProblem.paradrops(me, events) == []
+
+
+def test_ifv_passengers_change_its_gun_and_engineers_repair():
+    # 2026-12-19 (user): an IFV takes the weapon of who rides in it; with an engineer it repairs.
+    from pathlib import Path
+    from ra2tools.combat import Battle
+    from ra2tools.gamedata import GameData
+    db = GameData.load(Path(__file__).resolve().parent.parent / "data")
+    assert db.add_gunners(["E1", "GGI", "ENGINEER"]) == ["FV+E1", "FV+GGI", "FV+ENGINEER"]
+    assert db.technos["FV+GGI"].combat_weapons[0].id == "CRMissileLauncher"
+    assert db.technos["FV+ENGINEER"].heal.id == "RepairBullet"
+    assert db.split_gunners({"FV+E1": 3, "FV": 1}) == {"FV": 4, "E1": 3}
+    plain = Battle(db, {"MTNK": 6}, {"HTNK": 4}, spacing=1.5).run(5, 5400, True, True, True)
+    healed = Battle(db, {"MTNK": 6, "FV+ENGINEER": 2}, {"HTNK": 4}, spacing=1.5).run(5, 5400, True, True, True)
+    assert healed.a_value_left > plain.a_value_left or (healed.winner == "A" and plain.winner != "A")

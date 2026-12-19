@@ -143,6 +143,17 @@ class Battle:
         self.spread, self.pam, self.suicide, self.verses = spread, pam, suicide, verses
         self.armor = armor
         self.deployer = deployer
+        # Repair guns (an engineer in an IFV, GameData.add_gunners): heal the most hurt friendly unit
+        # its warhead mends (vehicles) instead of shooting; heal_amt is hit points per shot by armour.
+        self.healer = np.array([t.heal is not None for t in technos], bool)
+        self.heal_amt = np.zeros((n, len(ARMOR_TYPES)))
+        self.heal_rof = np.ones(n)
+        self.heal_rng = np.zeros(n)
+        for i, t in enumerate(technos):
+            if t.heal is not None:
+                self.heal_amt[i] = -t.heal.damage * t.heal.burst * t.heal.verses
+                self.heal_rof[i] = t.heal.rof
+                self.heal_rng[i] = t.heal.range
         # Siege Chopper style units land when deployed and become ground targets.
         self.lands = np.array([t.is_air for t in technos], bool) & deployer
 
@@ -303,6 +314,9 @@ class Battle:
                     step = np.minimum(self.speed[bi] * dt, rng[bi] * 0.95 - tdist[bi])
                     pos[bi] += vec / np.maximum(tdist[bi], 1e-9)[:, None] * step[:, None]
 
+            if self.healer.any():
+                self._heal(present, pos, dist, hp, cool, dt)
+
             # Damage, including splash on same-layer units of the target's side.
             if fire.any():
                 fi = np.nonzero(fire)[0]
@@ -341,6 +355,30 @@ class Battle:
             if not (alive & (self.side == 0)).any() or not (alive & (self.side == 1)).any():
                 break
         return self._result(frame, alive, hp, appeared)
+
+    def _heal(self, present: np.ndarray, pos: np.ndarray, dist: np.ndarray, hp: np.ndarray,
+              cool: np.ndarray, dt: int) -> None:
+        """Each repair unit drives to the most hurt (share of health lost) friendly unit it can
+        mend and repairs it once in range; with none hurt it keeps to the middle of its side."""
+        for i in np.nonzero(self.healer & present)[0]:
+            mend = self.heal_amt[i, self.armor]
+            want = present & (self.side == self.side[i]) & (mend > 0) & (hp < self.max_hp) & (np.arange(len(hp)) != i)
+            if not want.any():
+                friends = present & (self.side == self.side[i]) & ~self.building & ~self.healer
+                if friends.any():
+                    goal = pos[friends].mean(axis=0)
+                    d = float(np.linalg.norm(goal - pos[i]))
+                    if d > 2.0:
+                        pos[i] += (goal - pos[i]) / d * min(self.speed[i] * dt, d - 2.0)
+                continue
+            j = int(np.argmax(np.where(want, 1 - hp / self.max_hp, -1.0)))
+            d = dist[i, j]
+            if d > self.heal_rng[i]:
+                step = min(self.speed[i] * dt, d - self.heal_rng[i] * 0.9)
+                pos[i] += (pos[j] - pos[i]) / max(d, 1e-9) * step
+            elif cool[i] <= 0:
+                hp[j] = min(self.max_hp[j], hp[j] + mend[j] * max(1.0, dt / self.heal_rof[i]))
+                cool[i] = self.heal_rof[i]
 
     def _result(self, frame: int, alive: np.ndarray, hp: np.ndarray,
                 appeared: np.ndarray | None = None) -> CombatResult:
