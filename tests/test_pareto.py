@@ -870,3 +870,21 @@ def test_defence_sends_only_enough_units_at_a_lone_raider():
     wave = [ObjectState(0x50 + i, "vehicle", "MTNK", 1, 300, 14, i, True, False) for i in range(6)]
     d.tick(Snapshot(0, 200, 20, 0, houses, [yard, *tanks, gi, *wave]))
     assert len({u for u, _ in cmd.attacks}) == 10  # a real wave: everyone
+
+
+def test_paradrops_follow_the_air_force_command():
+    # 2026-12-19 (user): our 8 paratroopers every ~3650 frames once the Air Force Command stands.
+    from pathlib import Path
+    from types import SimpleNamespace
+    from ra2tools.gamedata import GameData
+    from ra2tools.problems import VictoryProblem
+    db = GameData.load(Path(__file__).resolve().parent.parent / "data")
+    me = SimpleNamespace(paradrop=True, db=db, PARA_BUILDINGS=VictoryProblem.PARA_BUILDINGS,
+                         PARA_FIRST=VictoryProblem.PARA_FIRST, PARA_EVERY=VictoryProblem.PARA_EVERY)
+    events = [(1000, "done", "GAPOWR"), (4000, "done", "AMRADR")]
+    drops = VictoryProblem.paradrops(me, events)
+    assert drops[0] == (4000 + VictoryProblem.PARA_FIRST, "E1", 8)
+    assert drops[1][0] - drops[0][0] == VictoryProblem.PARA_EVERY
+    assert VictoryProblem.paradrops(me, events[:1]) == []
+    me.paradrop = False
+    assert VictoryProblem.paradrops(me, events) == []

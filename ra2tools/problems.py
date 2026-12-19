@@ -231,6 +231,7 @@ class VictoryProblem(MissionProblem):
     counterattack: bool = True     # its attack waves (Opponent.attacks) meet our army first
     storm: bool = True             # its Lightning Storm delays our build (VictoryProblem.stormed)
     chrono: bool = True            # its Chronosphere drops tanks next to our base (VictoryProblem.chronos)
+    paradrop: bool = True          # our own paratroopers join the home guard (VictoryProblem.paradrops)
     # Our production during the attack (VictoryProblem.feed, 0: off). Live series_v19 game 3 made
     # ~$11,900 of combat units in the ~6000 frames from departure to victory (~2 credits/frame),
     # sent forward in FEED_BATCH lots. Each lightning storm after departure takes our largest power
@@ -456,6 +457,31 @@ class VictoryProblem(MissionProblem):
     CHRONOSPHERE = ("GACSPH",)
     CHRONO_UNITS = {"MTNK": 4, "SREF": 1, "MGTK": 1}
 
+    # Our paratroopers (2026-12-19, user): the American Air Force Command grants 8 GIs every 4 minutes
+    # (rulesmd AmerParaDropInf=E1, AmerParaDropNum=8, RechargeTime=4) and execute.py fires them
+    # (ra2tools/paradrop.py), but the sim left them out. Live (amer_ifv 2, amer_mirage3 5) the
+    # first drop came ~3500 frames after the building was done, then every ~3650 (it is fired
+    # when charged, some held a little). Most landed at or near our base and the GIs, not in any
+    # plan, stayed there as the home guard (execute.py: the start army's unplanned infantry), so
+    # here they join the guard. Drops at the front during the attack are left out.
+    PARA_BUILDINGS = {"AMRADR": ("E1", 8)}
+    PARA_FIRST = 3500
+    PARA_EVERY = 3650
+
+    def paradrops(self, events: list | None) -> list[tuple[float, str, int]]:
+        """(frame, infantry type, count) of our paratrooper drops, from the build plan's `events`."""
+        if not self.paradrop or not events:
+            return []
+        done = sorted((f, t) for f, kind, t in events if kind == "done" and t in self.PARA_BUILDINGS)
+        if not done:
+            return []
+        f0, t = done[0]
+        inf, n = self.PARA_BUILDINGS[t]
+        if inf not in self.db.technos:
+            return []
+        return [(f0 + self.PARA_FIRST + k * self.PARA_EVERY, inf, n)
+                for k in range(int((HORIZON * 2 - f0) // self.PARA_EVERY) + 1)]
+
     def chronos(self, opponent) -> list[dict]:
         """The AI's chronoshifted tank drops on our base, as attack waves (none without the device)."""
         built = next((f for f, b in zip(opponent.frames, opponent.buildings)
@@ -570,12 +596,22 @@ class VictoryProblem(MissionProblem):
         raids = opponent.raids if self.counterattack else []
         hits = sorted([(w["frame"], 0, w) for w in self.attacks(opponent)]
                       + [(r["frame"], 1, r) for r in raids], key=lambda h: (h[0], h[1]))
+        drops = self.paradrops(events)
+
+        def landed(guard: Counter, frame: float) -> Counter:
+            """The guard with our paratroopers dropped by `frame` (each drop joins it once)."""
+            while drops and drops[0][0] <= frame:
+                _, inf, n = drops.pop(0)
+                guard = guard + Counter({inf: n})
+            return guard
+
         for frame, is_raid, wave in hits:  # in time order: a raid meets who survived the waves before it
             # Once the army is out it keeps going and the guard alone holds home (below), as live:
             # until 2026-11-09 a wave that came while it marched pulled it home first, which put
             # the series_v6 plan's arrival ~5000 frames after the live one.
             if not math.isfinite(arrive) or frame >= depart:
                 break
+            guard = landed(guard, frame)
             if is_raid:
                 if frame < depart and not self.raid_held(
                         self.at_home(army, guard, free, frame, finish, events), wave["units"]):
@@ -609,17 +645,19 @@ class VictoryProblem(MissionProblem):
         won = res.winner == "A"
         lost_home = None
         end = arrive + res.frames
-        for wave in self.attacks(opponent):
-            if not depart <= wave["frame"] < end:
+        for frame, is_raid, wave in hits:  # while it is away, the guard alone (with the paratroopers)
+            if not depart <= frame < end:
                 continue
-            held, guard, frames = self.defend(guard, wave["units"], wave["frame"], events)
+            guard = landed(guard, frame)
+            if is_raid:
+                if not self.raid_held(guard, wave["units"]):
+                    fell = frame + self.RAID_FUSE
+                    lost_home = fell if lost_home is None else min(lost_home, fell)
+                    break
+                continue
+            held, guard, frames = self.defend(guard, wave["units"], frame, events)
             if not held:
-                lost_home = wave["frame"] + frames
-                break
-        for raid in raids:  # and while it is away, the guard alone
-            if depart <= raid["frame"] < end and not self.raid_held(guard, raid["units"]):
-                fell = raid["frame"] + self.RAID_FUSE
-                lost_home = fell if lost_home is None else min(lost_home, fell)
+                lost_home = frame + frames
                 break
         if won and lost_home is not None and lost_home < end:
             won = False  # the base fell before the AI did
