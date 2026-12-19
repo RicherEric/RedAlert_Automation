@@ -1,0 +1,80 @@
+# 2026-12-19 evening (user): the anti-infantry scenario plus four things the sim and the live
+# controller now do: GIs deploy (live), our paratroopers join the home guard (sim), IFVs carry a
+# passenger (FV+E1 machine gun, FV+GGI launcher, FV+ENGINEER repair; both), the Ore Purifier pays +25% (sim).
+# Was: americans_vs_hard_soviet_nocommando.toml plus at least 4 anti-infantry units (2026-12-19, user).
+# 驗證實機 10 場輸 3 場，其中 2 場是灰熊、光稜坦克被大批動員兵和戰鬥碉堡吃掉（電腦 24 個動員兵、7 座碉堡），
+# 觀察局沒有出現過這麼多步兵，模擬器以為只用坦克就打得贏。這裡規定主力加先蓋的單位裡
+# 至少 4 台反步兵單位：IFV、幻影坦克、火箭飛行兵、戰鬥要塞（對步兵的傷害不低於對重甲）。
+# 警犬不算：方案本來就有，實機一下就被打死。
+# Same as americans_vs_hard_soviet.toml without the SEAL and Tanya (their C4 rush wins every sim game early; 2026-12-17).
+# 新實驗（2026-12-17）：我的 AI 用美國，打冷酷電腦的蘇聯。
+# 對手 = 8 場觀察局（tools/observe_games.py --side Americans --ai-country Russians：我方 10 台灰熊坦克守家，
+# 電腦照打 18 分鐘），見 docs/americans_vs_russians_observe.md。
+# 時間單位一律是「遊戲幀」；換算秒數 = 幀 / calibration.fps
+country = "Americans"
+
+# 校準參數：預設讀 calibration/calibration.toml（calibrate.py fit 產生），這裡寫的值會覆寫它。
+# 經濟：8 場實際的建造順序放回模擬器，模擬比實機慢約 5%（和蘇聯那邊同一個等級），先不另外校正。
+[calibration]
+start_credits = 10000
+
+[combat]
+distance = 12
+dt = 5
+max_frames = 5400
+crush = true
+kite = true
+spacing = 1.5
+base_spacing = 4
+# 電腦主場加成：1.5 是 2026-11-07 用美國電腦的實機對局校正的，蘇聯電腦還沒有實機進攻資料，先沿用。
+b_damage = 1.5
+focus = true
+
+[victory]
+logs = ["logs/observe_hard_americans_vs_russians_[0-9].jsonl"]
+template = "calibration/opponents/hard_russians_obs1.json"
+results_prefix = "americans_vs_hard_soviet_gunners"
+seed_results = ["results/americans_vs_hard_soviet_nocommando_*.json", "results/americans_vs_hard_soviet_antiinf_*.json"]
+opponents = [
+  "calibration/opponents/hard_russians_q50.json",
+  "calibration/opponents/hard_russians_q80.json",
+]
+# 手挑的起點（還沒有實機驗證過，只是讓第 0 代不全是隨機）：
+seeds = [
+  { MTNK = 10 },                                   # 觀察局守家的部隊
+  { MTNK = 14, FV = 4 },                           # 灰熊海＋IFV 防空（電腦第 18 分鐘有基洛夫）
+  { MTNK = 8, SREF = 6, FV = 4 },                  # 光稜坦克拆磁爆線圈和哨戒砲
+  { MTNK = 10, ORCA = 6 },                         # 入侵者戰機（電腦有防空步兵、防空砲）
+  { MTNK = 12, SREF = 4, FV = 4, early = { GAPILL = 2, ENGINEER = 2 } },
+  # 實機的兩個方案加反步兵：
+  { ADOG = 2, MTNK = 3, SREF = 4, FV = 4, early = { FV = 1, ATESLA = 1, ENGINEER = 2, GAPOWR = 1, GAWEAP = 1 } },
+  { ADOG = 1, MGTK = 4, MTNK = 1, SREF = 4, early = { MTNK = 1, ATESLA = 1, ENGINEER = 2, GAPOWR = 2, GAWEAP = 1 } },
+  { ADOG = 1, MGTK = 2, MTNK = 1, SREF = 4, JUMPJET = 3, early = { MTNK = 1, ATESLA = 1, ENGINEER = 2, GAPOWR = 2, GAWEAP = 1 } },
+  { MTNK = 4, SREF = 3, BFRT = 2, FV = 2, early = { ATESLA = 1, ENGINEER = 2, GAPOWR = 2, GAWEAP = 1 } },
+  # IFVs with passengers:
+  { ADOG = 2, "FV+E1" = 4, MTNK = 2, ORCA = 1, SREF = 4, early = { FV = 1, ATESLA = 1, CMIN = 1, GAREFN = 1, GAPOWR = 1, GAWEAP = 1 } },
+  { ADOG = 2, "FV+E1" = 2, "FV+GGI" = 2, MTNK = 2, SREF = 4, early = { ATESLA = 1, ENGINEER = 2, GAPOWR = 1, GAWEAP = 1 } },
+  { ADOG = 2, "FV+E1" = 2, "FV+ENGINEER" = 2, MTNK = 3, SREF = 4, early = { ATESLA = 1, ENGINEER = 2, GAPOWR = 1, GAWEAP = 1 } },
+  { ADOG = 2, MTNK = 3, SREF = 4, E1 = 6, early = { FV = 1, ATESLA = 1, ENGINEER = 2, GAPOWR = 1, GAWEAP = 1 } },
+]
+anti_infantry = ["FV", "FV+E1", "MGTK", "JUMPJET", "BFRT", "E1"]
+min_anti_infantry = 4
+max_units = 40
+fail_frames = 48000
+min_frames = 12000
+robust_prefer = { frames = 1.0, win_rate = 0.0, spent = 0.05, survive = 0.05 }
+# 先蓋（單位跟主力一起出發，建築留在家守）：電腦第 8 分鐘左右第一波（磁爆步兵、犀牛、磁能坦克）。
+# CMIN = 超時空採礦車，GAREFN = 礦場，ENGINEER 去佔油井（上限 = 油井數）。
+# 礦石精煉器（GAOREP）經濟模型沒有做，先不放。
+early = ["MTNK", "FV", "GAPILL", "NASAM", "ATESLA", "CMIN", "GAREFN", "ENGINEER", "GAPOWR", "GAWEAP", "GAOREP"]
+max_early = 8
+garrison = 5        # 開局的美國大兵進駐民房（Occupier=yes）
+# GI、重裝大兵：模擬器會自動部署，但實機的進攻程式不會下部署指令（同蘇聯那邊排除 SCHP、DESO 的理由）。
+# CLEG、SPY、ENGINEER 本來就不會出手（模擬器不支援）。
+# GI and Guardian GI back in (2026-12-19): the live controller deploys them now (assault.DIG_*).
+exclude = ["GHOST", "TANY"]
+gunners = ["E1", "GGI", "ENGINEER"]
+travel_factor = 0.6
+pop_size = 60
+generations = 40
+workers = 12
