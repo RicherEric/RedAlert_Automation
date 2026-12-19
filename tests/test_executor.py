@@ -293,6 +293,9 @@ def test_policy_executor_counts_garrisoned_infantry(db):
     ex.deploy_frame = 0
     state = ex._state(game.snapshot())
     assert state.owned["E2"] == 0  # 1 on the map + 2 inside - the 3 we started with
+    # Live 2026-12-19 (amer_mirage3 game 2): starting units died, so what was built hid behind them.
+    ex.events = [(10, "start", "E2"), (20, "done", "E2"), (30, "start", "E2"), (40, "done", "E2")]
+    assert ex._state(game.snapshot()).owned["E2"] == 2
 
 
 def test_defence_placed_from_the_defence_queue(db):

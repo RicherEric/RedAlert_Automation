@@ -62,15 +62,18 @@ class PolicyExecutor(BuildExecutor):
         without building them. Paradrops (gifts) count as built: live series_v20 game 3 they gave
         14 conscripts, the build count stayed at 6 of 7 and the stage never ended; what stood did
         not show it either, as the 12 starting conscripts are taken off (army)."""
+        built = self._built()
+        have = Counter(self.owned(self._snap)) + self.hidden - self.army
+        return Counter({t: max(built[t], have[t]) for t in set(built) | set(have)})
+
+    def _built(self) -> Counter:
         built = Counter(t for _, k, t in self.events if k == "done")
         # A refinery's free harvester has no "done" event of its own. Live 2026-11-06 stage 1 asked
         # for 5 harvesters, 4 were built + 1 free: the model saw 5 and never built another, the
         # stage never ended and it rebuilt lost HTKs for 50000 frames instead of teching up.
         built += Counter(self.db.technos[t].free_unit for t, n in list(built.items()) for _ in range(n)
                          if self.db.technos.get(t) is not None and self.db.technos[t].free_unit)
-        built += self.gifts
-        have = Counter(self.owned(self._snap)) + self.hidden - self.army
-        return Counter({t: max(built[t], have[t]) for t in set(built) | set(have)})
+        return built + self.gifts
 
     def _next_stage(self) -> bool:
         """Move to the next stage; False when this was the last."""
@@ -151,6 +154,14 @@ class PolicyExecutor(BuildExecutor):
         state = state_from_snapshot(self.env.sim, snap)
         state.owned += self.hidden  # garrisoned infantry is off the map but still ours
         state.owned -= self.army
+        # Units count as in _have (built or standing, the larger): live 2026-12-19 (amer_mirage3
+        # game 2) 3 of the 5 starting Grizzlies died defending, each Grizzly built after them only
+        # refilled the starting 5 that `army` takes off, the model saw 0 of its 2 and built 7 more
+        # instead of the Mirage and Prism tanks, and the army left 4800 frames late.
+        for t, n in self._built().items():
+            tech = self.db.technos.get(t)
+            if tech is not None and tech.kind != "building" and n > state.owned.get(t, 0):
+                state.owned[t] = n
         offset = self.deploy_frame or 0
         state.frame = float(snap.frame - offset)
         state.spent = self.spent
