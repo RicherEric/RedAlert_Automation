@@ -268,15 +268,20 @@ class EconomySim:
             for arrival in [a for a in state.captures if a <= frame]:
                 state.captures.remove(arrival)
                 self._capture(state, arrival)
+        power_out, drain = self.power(state.owned)
+        # Ore Purifier (2026-12-19, user): every load a harvester unloads at a refinery pays
+        # PurifierBonus (25%) more while one stands with enough power; derricks are not ore.
+        purified = 1.0 + (db.purifier_bonus if drain <= power_out and any(
+            n and db.technos[b].ore_purifier for b, n in state.owned.items() if b in db.technos) else 0.0)
         for h in state.harvesters:
             while h[0] <= frame:
-                state.money += h[1]
-                state.income += h[1]
+                paid = h[1] * purified if h[3] else h[1]
+                state.money += paid
+                state.income += paid
                 if h[3]:
                     state.mined += h[1]
                 self._schedule(state, h, h[0])
 
-        power_out, drain = self.power(state.owned)
         state.min_balance = min(state.min_balance, power_out - drain)
         power_speed = 1.0
         if drain > power_out:

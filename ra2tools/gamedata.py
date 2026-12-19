@@ -160,6 +160,7 @@ class Techno:
     # which fires the weapon the GI's IFVMode picks; `heal` is a repair weapon (an engineer aboard).
     carrier: str | None = None
     passenger: str | None = None
+    ore_purifier: bool = False  # OrePurifier=yes: refinery unloads pay PurifierBonus more while powered
     heal: Weapon | None = None
 
     @property
@@ -192,6 +193,7 @@ class GameData:
         self.generic_prereqs = {tok: rules.get_list("General", key) for tok, key in GENERIC_PREREQS.items()}
         self.generic_prereqs["PROC"] += rules.get_list("General", "PrerequisiteProcAlternate")
         self.ore_value = rules.get_int("Riparius", "Value", 25)
+        self.purifier_bonus = float(g.get("PurifierBonus", "0.25"))
         for registry, kind in TECHNO_REGISTRIES.items():
             for tid in rules.registry(registry):
                 if rules.section(tid) and tid not in self.technos:
@@ -349,6 +351,7 @@ class GameData:
             cash_startup=r.get_int(tid, "ProduceCashStartup"),
             cash_amount=r.get_int(tid, "ProduceCashAmount"),
             cash_delay=r.get_int(tid, "ProduceCashDelay"),
+            ore_purifier=_yes(sec.get("OrePurifier")),
             requires_stolen_tech=any(_yes(sec.get(f"RequiresStolen{x}Tech")) for x in ("Allied", "Soviet", "Third")),
             cost_bonus={cat: r.get_float(tid, key, 1.0) for cat, key in COST_BONUS.items()}
             if _yes(sec.get("FactoryPlant")) else {},

@@ -150,3 +150,19 @@ def test_special_weapons_have_plain_stand_ins(db):
     strike = w("BORIS")["airstrike"]
     assert strike.verses[concrete] > 0 and strike.verses[plate] == 0  # the laser marks buildings
     assert simulate(db, {"V3": 4}, {"GAPILL": 2}).winner == "A"       # outranges the pillboxes
+
+
+def test_ore_purifier_pays_a_quarter_more_per_load(db):
+    # 2026-12-19 (user): the Ore Purifier was not in the economy, so no plan ever built it.
+    from collections import Counter
+    assert db.technos["GAOREP"].ore_purifier and db.purifier_bonus == 0.25
+    paid = {}
+    for name, extra in (("plain", {}), ("purifier", {"GAOREP": 1}), ("no power", {"GAOREP": 1, "GATECH": 3})):
+        sim = EconomySim(db, "Americans")
+        st = sim.initial_state()
+        st.owned = Counter({"GACNST": 1, "GAPOWR": 2, "GAREFN": 1, **extra})
+        st.harvesters = [[st.frame, 100.0, 500.0, True, 0.0], [st.frame, 50.0, 500.0, False, 0.0, "cash"]]
+        before = st.money
+        sim.tick_start(st)
+        paid[name] = st.money - before
+    assert paid["plain"] == 150 and paid["purifier"] == 175 and paid["no power"] == 150
