@@ -726,3 +726,40 @@ def test_gun_reach_counts_from_the_building_edge(db):
     assert a._half(house) == 2.0 and a._half(tank) == 0.0
     assert a._under_towers(tank, [house])
     assert _seg_dist((5, 5), (0, 0), (10, 0)) == 5.0 and _seg_dist((15, 0), (0, 0), (10, 0)) == 5.0
+
+
+def test_gis_dig_in_at_home_and_against_enemies(db):
+    # 2026-12-19 (user): the live controllers never deployed GIs, so paratroopers fought with rifles.
+    from ra2tools.assault import DIG_IDLE, DIG_QUIET, DIG_TIME, Assault, Defence
+    rec = Recorder()
+    d = Defence(db, rec, AI, yard_guard=0)
+    yard = obj(1, "GACNST", ME, 10, 10, 1000, "building")
+    gi = obj(2, "E1", ME, 12, 10, 125, "infantry")
+    d.tick(snap(100, [yard, gi]))
+    assert not any(c[0] == "deploy" for c in rec.calls)          # not idle long enough yet
+    d.tick(snap(100 + DIG_IDLE, [yard, gi]))
+    assert ("deploy", 2) in rec.calls                            # idle at home: sandbags up
+    rec.calls.clear()
+    conscript = obj(30, "E2", AI, 20, 10, 125, "infantry")       # a raider in range of others
+    for f in (300, 300 + DIG_QUIET + 10):
+        d.tick(snap(f, [yard, gi, conscript]))
+    assert rec.calls == [c for c in rec.calls if c[1] != 2]      # dug in at home: never ordered
+    assert not any(c[1] == 2 for c in rec.calls)
+
+    # In the attack: a GI walking digs in when an armed enemy is within its deployed range,
+    # and takes the sandbags down once nothing has been in reach for DIG_QUIET frames.
+    rec = Recorder()
+    a = Assault(db, rec, AI, gather_distance=0)
+    gi = obj(2, "E1", ME, 40, 40, 125, "infantry")
+    base = obj(50, "NACNST", AI, 80, 80, 1000, "building")
+    e2 = obj(30, "E2", AI, 45, 40, 125, "infantry")
+    a.tick(snap(1000, [gi, base, e2]))
+    assert ("deploy", 2) in rec.calls and not any(c[0] == "attack" and c[1] == 2 for c in rec.calls)
+    rec.calls.clear()
+    a.tick(snap(1000 + DIG_TIME, [gi, base]))                    # the conscript died
+    assert rec.calls == []
+    a.tick(snap(1000 + DIG_QUIET, [gi, base]))
+    assert rec.calls == [("deploy", 2)]                          # sandbags down
+    rec.calls.clear()
+    a.tick(snap(1000 + DIG_QUIET + DIG_TIME, [gi, base]))
+    assert ("attack", 2, 50) in rec.calls                        # commanded again

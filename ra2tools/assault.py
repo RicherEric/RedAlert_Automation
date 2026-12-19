@@ -40,6 +40,19 @@ SUPERWEAPONS = {"GAWEAT", "GACSPH", "NAMISL", "NAIRON", "YAGNTC", "YAPPET"}
 ARTILLERY_RANGE = 14.0  # a unit outranging this (V3, 18 cells) shells buildings from beyond the Prism Towers (8)
 
 
+# GI sandbags (2026-12-19, user): the GI's deployed gun (Para: 25 damage every 15 frames, 5 cells)
+# is ~2x its rifle (M60: 15 / 20, 4 cells) and the only one the sim gives it once deployed, but the
+# live controllers never deployed; the 8 paratroopers of each American drop just stood about.
+# A GI (any infantry with DeployFire) digs in when an enemy is within its deployed range plus
+# DIG_REACH, or at home after DIG_IDLE frames idle; dug in, the controllers give it no orders
+# (it fires at what comes in range) until nothing has been in reach for DIG_QUIET frames, then a
+# second DEPLOY takes the sandbags down and it is commanded again DIG_TIME frames later.
+DIG_REACH = 1.0
+DIG_IDLE = 90
+DIG_QUIET = 150
+DIG_TIME = 30
+
+
 ENGAGED_SHARE = 0.5  # share of the army (by cost) at the rally before a fight there starts the attack
 # Live series_v11 game 1 (2026-11-09): after the order to gather, the 17 vehicles stayed at home
 # for 3800 frames although a MOVE went to each every 300 frames, while the infantry and Boris
@@ -154,6 +167,11 @@ class Assault:
     _unstick: dict[int, int] = field(default_factory=dict)       # our unit -> times sent aside
     _leg_to: dict[int, tuple] = field(default_factory=dict)      # our unit -> its last leg's cell
     _rally_at: dict[int, int] = field(default_factory=dict)      # our unit -> frame of its last MOVE to the rally
+    _dug: dict[int, int] = field(default_factory=dict)           # our GI -> frame of its DEPLOY (sandbags up)
+    _undug: dict[int, int] = field(default_factory=dict)         # our GI -> frame its sandbags went down
+    _reach_at: dict[int, int] = field(default_factory=dict)      # our dug-in GI -> last frame an enemy was in reach
+    _still: dict[int, tuple] = field(default_factory=dict)       # our GI -> (frame, x, y) since it has not moved
+    dig_log: list = field(default_factory=list)                  # (frame, unit type, x, y, "up" | "down", why)
 
     def army(self, snap: Snapshot) -> list[ObjectState]:
         out = []
@@ -598,6 +616,72 @@ class Assault:
         side = 1 if n % 2 == 0 else -1
         return round(unit.x - dy * 3 * side + dx * 2), round(unit.y + dx * 3 * side + dy * 2)
 
+    def _digger(self, o: ObjectState):
+        """The deployed weapon of a GI-like unit (DeployFire infantry with two weapons), else None."""
+        t = self.db.technos.get(o.type_id)
+        if t is None or t.kind != "infantry" or not t.deploy_fire or len(t.combat_weapons) < 2:
+            return None
+        return t.combat_weapons[1]
+
+    def _dig_in(self, snap: Snapshot, army: list[ObjectState], enemies: list[ObjectState],
+                home: tuple[float, float] | None = None, home_radius: float = 0.0) -> set:
+        """GI sandbags (see DIG_REACH). Returns the addresses the controller leaves alone this tick:
+        dug in, or with sandbags going up or down."""
+        busy: set = set()
+        alive = {o.address for o in army}
+        for d in (self._dug, self._undug, self._reach_at, self._still):
+            for k in [k for k in d if k not in alive]:
+                d.pop(k)
+        for u in army:
+            w = self._digger(u)
+            if w is None:
+                continue
+            reach = w.range + DIG_REACH
+            near = any(not self.db.technos[o.type_id].is_air and self._armed(o)
+                       and math.dist((u.x, u.y), (o.x, o.y)) <= reach + self._half(o)
+                       for o in enemies if o.type_id in self.db.technos)
+            pos = self._still.get(u.address)
+            if pos is None or math.dist((u.x, u.y), pos[1:]) > STUCK_MOVE:
+                self._still[u.address] = pos = (snap.frame, u.x, u.y)
+            if u.address in self._dug:
+                if near:
+                    self._reach_at[u.address] = snap.frame
+                if snap.frame - self._dug[u.address] < DIG_TIME:
+                    busy.add(u.address)
+                    continue
+                at_home = home is not None and math.dist((u.x, u.y), home) <= home_radius
+                quiet = snap.frame - self._reach_at.get(u.address, self._dug[u.address]) >= DIG_QUIET
+                if at_home or not quiet:
+                    busy.add(u.address)
+                    continue
+                if self._deploy(snap, u, "down", "quiet"):
+                    self._dug.pop(u.address)
+                    self._undug[u.address] = snap.frame
+                busy.add(u.address)
+                continue
+            if snap.frame - self._undug.get(u.address, -10**9) < DIG_TIME:
+                busy.add(u.address)
+                continue
+            idle = (home is not None and math.dist((u.x, u.y), home) <= home_radius
+                    and snap.frame - pos[0] >= DIG_IDLE
+                    and snap.frame - self._ordered_at.get(u.address, -10**9) >= DIG_IDLE)
+            if near or idle:
+                if self._deploy(snap, u, "up", "enemy" if near else "home"):
+                    self._dug[u.address] = snap.frame
+                    self._reach_at[u.address] = snap.frame
+                    self._target.pop(u.address, None)
+                    busy.add(u.address)
+        return busy
+
+    def _deploy(self, snap: Snapshot, unit: ObjectState, way: str, why: str) -> bool:
+        try:
+            self.commander.deploy(unit.address)
+        except BridgeError:
+            return False
+        self.dig_log.append((snap.frame, unit.type_id, round(unit.x), round(unit.y), way, why))
+        self.orders += 1
+        return True
+
     def _order_move(self, snap: Snapshot, unit: ObjectState, cell: tuple[int, int], why: str = "defend") -> bool:
         """MOVE through the bridge, the result (ok or the bridge's error) kept in move_log."""
         try:
@@ -614,6 +698,8 @@ class Assault:
             self.started = snap.frame
         enemies = self.enemies(snap)
         army = self.army(snap)
+        dug = self._dig_in(snap, army, enemies)
+        army = [o for o in army if o.address not in dug]
         if self.attack_started is None:
             if not self._gather(snap, army, enemies):
                 return
@@ -858,6 +944,8 @@ class Defence(Assault):
                            and o.health > 0 and o.kind == "building"]
         army = self.army(snap)
         threats = self.threats(snap)
+        dug = self._dig_in(snap, army, threats, home, self.return_distance)
+        army = [o for o in army if o.address not in dug]
         yard = self._yard(snap)
         guards: list[ObjectState] = []
         if yard is not None and self.yard_guard > 0:

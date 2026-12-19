@@ -363,10 +363,10 @@ def run_attack(args, db, gm, bridge, ex, end, hold: int = 0, guard: frozenset = 
             print(f"  {snap.frame:>6} 幀  這一波打輸了（剩 {dict(Counter(o.type_id for o in a.army(snap)))}），"
                   f"回家用 ${snap.player.credits} 重新組軍")
             log["waves"].append({"lost": snap.frame, "credits": snap.player.credits})
-            orders, order_log, move_log = a.orders, a.order_log, a.move_log
+            orders, order_log, move_log, dig_log = a.orders, a.order_log, a.move_log, a.dig_log
             plan_log = getattr(a, "plan_log", None)
             a = new_assault()
-            a.orders, a.order_log, a.move_log = orders, order_log, move_log
+            a.orders, a.order_log, a.move_log, a.dig_log = orders, order_log, move_log, dig_log
             if plan_log is not None:
                 a.plan_log = plan_log
             a.skip = claimed()
@@ -437,6 +437,9 @@ def run_attack(args, db, gm, bridge, ex, end, hold: int = 0, guard: frozenset = 
     moves = sorted([(*m, "assault") for m in a.move_log] + [(*m, "defence") for m in defence.move_log]
                    + [(*m, "home") for m in home.move_log])
     log["move_log"] = moves
+    # GI sandbags up and down (Assault._dig_in), by controller as move_log
+    log["dig_log"] = sorted([(*m, "assault") for m in a.dig_log] + [(*m, "defence") for m in defence.dig_log]
+                            + [(*m, "home") for m in home.dig_log])
     errors = Counter(m[4] for m in moves if m[4] != "ok")
     log["move_errors"] = dict(errors)
     if errors:
@@ -628,7 +631,7 @@ def run_policy(args, cfg, db) -> None:
                                "reinforced": reinforcer.log if reinforcer else [],
                                # The build-phase Defence's orders: live 2026-12-18 (amer_mirage game 15)
                                # engineers took the war factory before the attack and nothing showed why.
-                               "build_defence": {"moves": defence.move_log, "orders": defence.order_log}
+                               "build_defence": {"moves": defence.move_log, "orders": defence.order_log, "digs": defence.dig_log}
                                if defence is not None else None},
                               ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"記錄已存到 {log}")
