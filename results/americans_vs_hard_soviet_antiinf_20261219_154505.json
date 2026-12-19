@@ -1,0 +1,2579 @@
+{
+ "games": [
+  "observe_hard_americans_vs_russians_1",
+  "observe_hard_americans_vs_russians_2",
+  "observe_hard_americans_vs_russians_3",
+  "observe_hard_americans_vs_russians_4",
+  "observe_hard_americans_vs_russians_5",
+  "observe_hard_americans_vs_russians_6",
+  "observe_hard_americans_vs_russians_7",
+  "observe_hard_americans_vs_russians_8"
+ ],
+ "preference": {
+  "frames": 1.0,
+  "win_rate": 0.0,
+  "spent": 0.05,
+  "survive": 0.05
+ },
+ "front": [
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 4,
+    "MTNK": 2,
+    "ORCA": 1,
+    "SREF": 4
+   },
+   "early": {
+    "FV": 1,
+    "ATESLA": 1,
+    "CMIN": 1,
+    "GAREFN": 1,
+    "GAPOWR": 1,
+    "GAWEAP": 1
+   },
+   "win_rate": 1.0,
+   "mean_frame": 16407.974497838408,
+   "spent": 25200.000000000196,
+   "survive": 0.4679810049019609,
+   "ready": 12944,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": 16978.599497838408,
+    "observe_hard_americans_vs_russians_2": 15903.599497838408,
+    "observe_hard_americans_vs_russians_3": 15828.599497838408,
+    "observe_hard_americans_vs_russians_4": 16098.599497838408,
+    "observe_hard_americans_vs_russians_5": 15943.599497838408,
+    "observe_hard_americans_vs_russians_6": 17053.599497838408,
+    "observe_hard_americans_vs_russians_7": 17198.599497838408,
+    "observe_hard_americans_vs_russians_8": 16258.599497838408
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 4,
+    "MTNK": 2,
+    "ORCA": 1,
+    "SREF": 4
+   },
+   "early": {
+    "FV": 1,
+    "ATESLA": 1,
+    "CMIN": 1,
+    "ENGINEER": 2,
+    "GAPOWR": 1,
+    "GAWEAP": 1
+   },
+   "win_rate": 1.0,
+   "mean_frame": 16722.974497838408,
+   "spent": 25200.00000000019,
+   "survive": 0.39725081699346404,
+   "ready": 13064,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": 17468.599497838408,
+    "observe_hard_americans_vs_russians_2": 16893.599497838408,
+    "observe_hard_americans_vs_russians_3": 15978.599497838408,
+    "observe_hard_americans_vs_russians_4": 16218.599497838408,
+    "observe_hard_americans_vs_russians_5": 16203.599497838408,
+    "observe_hard_americans_vs_russians_6": 17163.599497838408,
+    "observe_hard_americans_vs_russians_7": 17458.599497838408,
+    "observe_hard_americans_vs_russians_8": 16398.599497838408
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 4,
+    "MTNK": 2,
+    "ORCA": 1,
+    "SREF": 4
+   },
+   "early": {
+    "FV": 1,
+    "ATESLA": 1,
+    "CMIN": 1,
+    "GAREFN": 1,
+    "ENGINEER": 2,
+    "GAPOWR": 1,
+    "GAWEAP": 1
+   },
+   "win_rate": 1.0,
+   "mean_frame": 16722.974497838408,
+   "spent": 25200.00000000019,
+   "survive": 0.39725081699346404,
+   "ready": 13064,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": 17468.599497838408,
+    "observe_hard_americans_vs_russians_2": 16893.599497838408,
+    "observe_hard_americans_vs_russians_3": 15978.599497838408,
+    "observe_hard_americans_vs_russians_4": 16218.599497838408,
+    "observe_hard_americans_vs_russians_5": 16203.599497838408,
+    "observe_hard_americans_vs_russians_6": 17163.599497838408,
+    "observe_hard_americans_vs_russians_7": 17458.599497838408,
+    "observe_hard_americans_vs_russians_8": 16398.599497838408
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 4,
+    "JUMPJET": 1,
+    "MTNK": 2,
+    "SREF": 4
+   },
+   "early": {
+    "FV": 1,
+    "ATESLA": 1,
+    "CMIN": 1,
+    "GAREFN": 1,
+    "ENGINEER": 2,
+    "GAPOWR": 1,
+    "GAWEAP": 1
+   },
+   "win_rate": 0.875,
+   "mean_frame": 22930.74235498127,
+   "spent": 24600.00000000019,
+   "survive": 0.3287907299481225,
+   "ready": 12659,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": 16768.599497838408,
+    "observe_hard_americans_vs_russians_2": 15558.599497838408,
+    "observe_hard_americans_vs_russians_3": 15538.599497838408,
+    "observe_hard_americans_vs_russians_4": 15723.599497838408,
+    "observe_hard_americans_vs_russians_5": 15953.599497838408,
+    "observe_hard_americans_vs_russians_6": 16988.599497838408,
+    "observe_hard_americans_vs_russians_7": null,
+    "observe_hard_americans_vs_russians_8": 15983.599497838408
+   }
+  },
+  {
+   "army": {
+    "FV": 4,
+    "MTNK": 2,
+    "SHAD": 1,
+    "SREF": 3
+   },
+   "early": {
+    "MTNK": 1,
+    "FV": 1,
+    "ATESLA": 1,
+    "CMIN": 1,
+    "GAPOWR": 1,
+    "GAWEAP": 1
+   },
+   "win_rate": 0.875,
+   "mean_frame": 23116.028069266984,
+   "spent": 24100.000000000193,
+   "survive": 0.2854610259052829,
+   "ready": 12509,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": 15753.599497838408,
+    "observe_hard_americans_vs_russians_3": 15638.599497838408,
+    "observe_hard_americans_vs_russians_4": 16193.599497838408,
+    "observe_hard_americans_vs_russians_5": 15745.599497838408,
+    "observe_hard_americans_vs_russians_6": 16238.599497838408,
+    "observe_hard_americans_vs_russians_7": 17588.599497838408,
+    "observe_hard_americans_vs_russians_8": 16653.599497838408
+   }
+  },
+  {
+   "army": {
+    "ADOG": 1,
+    "FV": 4,
+    "MTNK": 2,
+    "SREF": 4
+   },
+   "early": {
+    "FV": 1,
+    "ATESLA": 1
+   },
+   "win_rate": 0.875,
+   "mean_frame": 23206.028069266984,
+   "spent": 23800.00000000021,
+   "survive": 0.27132194244604313,
+   "ready": 12404,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": 17283.599497838408,
+    "observe_hard_americans_vs_russians_2": 15638.599497838408,
+    "observe_hard_americans_vs_russians_3": 15373.599497838408,
+    "observe_hard_americans_vs_russians_4": 15683.599497838408,
+    "observe_hard_americans_vs_russians_5": 15820.599497838408,
+    "observe_hard_americans_vs_russians_6": 15988.599497838408,
+    "observe_hard_americans_vs_russians_7": null,
+    "observe_hard_americans_vs_russians_8": 18653.599497838408
+   }
+  },
+  {
+   "army": {
+    "ADOG": 1,
+    "FV": 4,
+    "MTNK": 2,
+    "SREF": 4
+   },
+   "early": {
+    "FV": 1,
+    "ATESLA": 1,
+    "CMIN": 1,
+    "ENGINEER": 2,
+    "GAPOWR": 1
+   },
+   "win_rate": 0.875,
+   "mean_frame": 23275.313783552698,
+   "spent": 23800.000000000204,
+   "survive": 0.2684880845323741,
+   "ready": 12404,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": 17283.599497838408,
+    "observe_hard_americans_vs_russians_2": 15638.599497838408,
+    "observe_hard_americans_vs_russians_3": 15263.599497838408,
+    "observe_hard_americans_vs_russians_4": 15683.599497838408,
+    "observe_hard_americans_vs_russians_5": 15760.599497838408,
+    "observe_hard_americans_vs_russians_6": 16643.599497838408,
+    "observe_hard_americans_vs_russians_7": null,
+    "observe_hard_americans_vs_russians_8": 18653.599497838408
+   }
+  },
+  {
+   "army": {
+    "ADOG": 1,
+    "FV": 4,
+    "JUMPJET": 2,
+    "MTNK": 3,
+    "SREF": 3
+   },
+   "early": {
+    "FV": 1,
+    "ATESLA": 1,
+    "CMIN": 1,
+    "GAPOWR": 1
+   },
+   "win_rate": 0.875,
+   "mean_frame": 23323.59949783841,
+   "spent": 24500.000000000146,
+   "survive": 0.31485985517179593,
+   "ready": 12764,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": 16013.599497838408,
+    "observe_hard_americans_vs_russians_3": 15943.599497838408,
+    "observe_hard_americans_vs_russians_4": 16163.599497838408,
+    "observe_hard_americans_vs_russians_5": 15978.599497838408,
+    "observe_hard_americans_vs_russians_6": 16313.599497838408,
+    "observe_hard_americans_vs_russians_7": 17028.599497838408,
+    "observe_hard_americans_vs_russians_8": 17823.599497838408
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 4,
+    "MTNK": 2,
+    "SREF": 4
+   },
+   "early": {
+    "GAPILL": 1,
+    "ATESLA": 1,
+    "GAPOWR": 1,
+    "GAWEAP": 1
+   },
+   "win_rate": 0.875,
+   "mean_frame": 23471.456640695553,
+   "spent": 23900.00000000023,
+   "survive": 0.33737268518518515,
+   "ready": 13004,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": 15983.599497838408,
+    "observe_hard_americans_vs_russians_3": 16083.599497838408,
+    "observe_hard_americans_vs_russians_4": 16568.599497838408,
+    "observe_hard_americans_vs_russians_5": 16123.599497838408,
+    "observe_hard_americans_vs_russians_6": 16978.599497838408,
+    "observe_hard_americans_vs_russians_7": 17938.599497838408,
+    "observe_hard_americans_vs_russians_8": 16623.599497838408
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 4,
+    "MTNK": 2,
+    "SREF": 4
+   },
+   "early": {
+    "ATESLA": 1,
+    "GAPOWR": 1,
+    "GAWEAP": 1
+   },
+   "win_rate": 0.875,
+   "mean_frame": 23507.17092640984,
+   "spent": 22900.0000000002,
+   "survive": 0.290912037037037,
+   "ready": 12989,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": 16923.599497838408,
+    "observe_hard_americans_vs_russians_3": 16013.599497838408,
+    "observe_hard_americans_vs_russians_4": 16568.599497838408,
+    "observe_hard_americans_vs_russians_5": 16323.599497838408,
+    "observe_hard_americans_vs_russians_6": 16468.599497838408,
+    "observe_hard_americans_vs_russians_7": 17768.599497838408,
+    "observe_hard_americans_vs_russians_8": 16483.599497838408
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 4,
+    "MTNK": 3,
+    "SREF": 4
+   },
+   "early": {
+    "ATESLA": 1,
+    "GAWEAP": 1
+   },
+   "win_rate": 0.875,
+   "mean_frame": 24270.028069266984,
+   "spent": 23600.000000000287,
+   "survive": 0.30257411298271336,
+   "ready": 13379,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": 17153.599497838408,
+    "observe_hard_americans_vs_russians_2": null,
+    "observe_hard_americans_vs_russians_3": 16428.599497838408,
+    "observe_hard_americans_vs_russians_4": 17258.599497838408,
+    "observe_hard_americans_vs_russians_5": 16613.599497838408,
+    "observe_hard_americans_vs_russians_6": 16993.599497838408,
+    "observe_hard_americans_vs_russians_7": 17613.599497838408,
+    "observe_hard_americans_vs_russians_8": 19828.599497838408
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 4,
+    "MTNK": 3,
+    "SREF": 4
+   },
+   "early": {
+    "ATESLA": 1,
+    "GAPOWR": 1,
+    "GAWEAP": 1
+   },
+   "win_rate": 0.875,
+   "mean_frame": 24366.456640695553,
+   "spent": 23600.000000000287,
+   "survive": 0.31165972037707956,
+   "ready": 13379,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": 17338.599497838408,
+    "observe_hard_americans_vs_russians_3": 16348.599497838408,
+    "observe_hard_americans_vs_russians_4": 17788.599497838408,
+    "observe_hard_americans_vs_russians_5": 16653.599497838408,
+    "observe_hard_americans_vs_russians_6": 16993.599497838408,
+    "observe_hard_americans_vs_russians_7": 17613.599497838408,
+    "observe_hard_americans_vs_russians_8": 19828.599497838408
+   }
+  },
+  {
+   "army": {
+    "ADOG": 1,
+    "FV": 4,
+    "MTNK": 2,
+    "SREF": 3
+   },
+   "early": {
+    "FV": 1,
+    "ATESLA": 1
+   },
+   "win_rate": 0.75,
+   "mean_frame": 31391.26616450508,
+   "spent": 22600.00000000014,
+   "survive": 0.21024237204724408,
+   "ready": 11819,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": 15648.599497838408,
+    "observe_hard_americans_vs_russians_3": 15104.599497838408,
+    "observe_hard_americans_vs_russians_4": 15923.599497838408,
+    "observe_hard_americans_vs_russians_5": 14823.599497838408,
+    "observe_hard_americans_vs_russians_6": 14943.599497838408,
+    "observe_hard_americans_vs_russians_7": null,
+    "observe_hard_americans_vs_russians_8": 15903.599497838408
+   }
+  },
+  {
+   "army": {
+    "ADOG": 1,
+    "FV": 4,
+    "MTNK": 2,
+    "SREF": 3
+   },
+   "early": {
+    "FV": 1,
+    "ATESLA": 1,
+    "CMIN": 1,
+    "GAPOWR": 1
+   },
+   "win_rate": 0.75,
+   "mean_frame": 31420.432831171744,
+   "spent": 22600.00000000014,
+   "survive": 0.23712721456692915,
+   "ready": 11819,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": 15648.599497838408,
+    "observe_hard_americans_vs_russians_3": 14769.599497838408,
+    "observe_hard_americans_vs_russians_4": 16378.599497838408,
+    "observe_hard_americans_vs_russians_5": 14823.599497838408,
+    "observe_hard_americans_vs_russians_6": 14998.599497838408,
+    "observe_hard_americans_vs_russians_7": null,
+    "observe_hard_americans_vs_russians_8": 15903.599497838408
+   }
+  },
+  {
+   "army": {
+    "ADOG": 1,
+    "FV": 4,
+    "MTNK": 2,
+    "SREF": 3
+   },
+   "early": {
+    "FV": 1,
+    "ATESLA": 1,
+    "GAPOWR": 1
+   },
+   "win_rate": 0.75,
+   "mean_frame": 31420.432831171744,
+   "spent": 22600.00000000014,
+   "survive": 0.23712721456692915,
+   "ready": 11819,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": 15648.599497838408,
+    "observe_hard_americans_vs_russians_3": 14769.599497838408,
+    "observe_hard_americans_vs_russians_4": 16378.599497838408,
+    "observe_hard_americans_vs_russians_5": 14823.599497838408,
+    "observe_hard_americans_vs_russians_6": 14998.599497838408,
+    "observe_hard_americans_vs_russians_7": null,
+    "observe_hard_americans_vs_russians_8": 15903.599497838408
+   }
+  },
+  {
+   "army": {
+    "FV": 4,
+    "MTNK": 2,
+    "SREF": 3
+   },
+   "early": {
+    "FV": 1,
+    "ATESLA": 1,
+    "CMIN": 1,
+    "ENGINEER": 2,
+    "GAWEAP": 1
+   },
+   "win_rate": 0.75,
+   "mean_frame": 31472.932831171744,
+   "spent": 22400.00000000014,
+   "survive": 0.29444303184175485,
+   "ready": 11819,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": 14968.599497838408,
+    "observe_hard_americans_vs_russians_3": 14959.599497838408,
+    "observe_hard_americans_vs_russians_4": 15718.599497838408,
+    "observe_hard_americans_vs_russians_5": 14928.599497838408,
+    "observe_hard_americans_vs_russians_6": 16358.599497838408,
+    "observe_hard_americans_vs_russians_7": null,
+    "observe_hard_americans_vs_russians_8": 15903.599497838408
+   }
+  },
+  {
+   "army": {
+    "ADOG": 1,
+    "FV": 4,
+    "MTNK": 2,
+    "SREF": 3
+   },
+   "early": {
+    "MTNK": 1,
+    "FV": 1,
+    "ATESLA": 1,
+    "GAPOWR": 1
+   },
+   "win_rate": 0.75,
+   "mean_frame": 31573.59949783841,
+   "spent": 23300.00000000014,
+   "survive": 0.3143569910297261,
+   "ready": 12074,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": 16433.599497838408,
+    "observe_hard_americans_vs_russians_2": 15483.599497838408,
+    "observe_hard_americans_vs_russians_3": 14993.599497838408,
+    "observe_hard_americans_vs_russians_4": 15383.599497838408,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": 15538.599497838408,
+    "observe_hard_americans_vs_russians_7": null,
+    "observe_hard_americans_vs_russians_8": 15608.599497838408
+   }
+  },
+  {
+   "army": {
+    "ADOG": 1,
+    "FV": 5,
+    "MTNK": 3,
+    "SREF": 4
+   },
+   "early": {
+    "FV": 1,
+    "CMIN": 1,
+    "GAREFN": 1,
+    "ENGINEER": 2
+   },
+   "win_rate": 0.75,
+   "mean_frame": 31898.59949783841,
+   "spent": 24200.000000000273,
+   "survive": 0.35864679724287407,
+   "ready": 12629,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": 15853.599497838408,
+    "observe_hard_americans_vs_russians_3": 15458.599497838408,
+    "observe_hard_americans_vs_russians_4": 15953.599497838408,
+    "observe_hard_americans_vs_russians_5": 15713.599497838408,
+    "observe_hard_americans_vs_russians_6": 16003.599497838408,
+    "observe_hard_americans_vs_russians_7": 16408.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 13,
+    "MTNK": 4,
+    "SHAD": 2
+   },
+   "early": {
+    "ENGINEER": 2
+   },
+   "win_rate": 0.75,
+   "mean_frame": 31940.59949783841,
+   "spent": 19300.000000000065,
+   "survive": 0.2950214205039451,
+   "ready": 12404,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": 15463.599497838408,
+    "observe_hard_americans_vs_russians_3": 15668.599497838408,
+    "observe_hard_americans_vs_russians_4": 15728.599497838408,
+    "observe_hard_americans_vs_russians_5": 15925.599497838408,
+    "observe_hard_americans_vs_russians_6": 15973.599497838408,
+    "observe_hard_americans_vs_russians_7": 16883.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 4,
+    "MTNK": 2,
+    "SREF": 4
+   },
+   "early": {
+    "MTNK": 1,
+    "GAREFN": 1,
+    "ENGINEER": 2
+   },
+   "win_rate": 0.75,
+   "mean_frame": 32031.09949783841,
+   "spent": 23200.000000000233,
+   "survive": 0.32594387378924206,
+   "ready": 12569,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": 15853.599497838408,
+    "observe_hard_americans_vs_russians_3": 15548.599497838408,
+    "observe_hard_americans_vs_russians_4": 16403.599497838408,
+    "observe_hard_americans_vs_russians_5": 15708.599497838408,
+    "observe_hard_americans_vs_russians_6": 15973.599497838408,
+    "observe_hard_americans_vs_russians_7": 16698.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 4,
+    "MTNK": 2,
+    "SREF": 4
+   },
+   "early": {
+    "MTNK": 1,
+    "ENGINEER": 2
+   },
+   "win_rate": 0.75,
+   "mean_frame": 32031.09949783841,
+   "spent": 23200.000000000233,
+   "survive": 0.32594387378924206,
+   "ready": 12569,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": 15853.599497838408,
+    "observe_hard_americans_vs_russians_3": 15548.599497838408,
+    "observe_hard_americans_vs_russians_4": 16403.599497838408,
+    "observe_hard_americans_vs_russians_5": 15708.599497838408,
+    "observe_hard_americans_vs_russians_6": 15973.599497838408,
+    "observe_hard_americans_vs_russians_7": 16698.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 5,
+    "MTNK": 2,
+    "SREF": 4
+   },
+   "early": {
+    "MTNK": 1,
+    "GAREFN": 1,
+    "ENGINEER": 2
+   },
+   "win_rate": 0.75,
+   "mean_frame": 32417.76616450508,
+   "spent": 22400.000000000255,
+   "survive": 0.33527583455993015,
+   "ready": 13004,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": 15898.599497838408,
+    "observe_hard_americans_vs_russians_3": 16073.599497838408,
+    "observe_hard_americans_vs_russians_4": 16173.599497838408,
+    "observe_hard_americans_vs_russians_5": 16163.599497838408,
+    "observe_hard_americans_vs_russians_6": 16243.599497838408,
+    "observe_hard_americans_vs_russians_7": 17953.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 4,
+    "MTNK": 3,
+    "SREF": 4
+   },
+   "early": {
+    "GAREFN": 1,
+    "ENGINEER": 2,
+    "GAWEAP": 1
+   },
+   "win_rate": 0.75,
+   "mean_frame": 32652.76616450508,
+   "spent": 19800.00000000019,
+   "survive": 0.3076056338028169,
+   "ready": 12989,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": 16883.599497838408,
+    "observe_hard_americans_vs_russians_3": 16018.599497838408,
+    "observe_hard_americans_vs_russians_4": 16518.599497838408,
+    "observe_hard_americans_vs_russians_5": 16328.599497838408,
+    "observe_hard_americans_vs_russians_6": 16858.599497838408,
+    "observe_hard_americans_vs_russians_7": 17308.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 4,
+    "MTNK": 3,
+    "SREF": 4
+   },
+   "early": {
+    "ENGINEER": 2,
+    "GAPOWR": 1,
+    "GAWEAP": 1
+   },
+   "win_rate": 0.75,
+   "mean_frame": 32820.266164505076,
+   "spent": 19800.00000000017,
+   "survive": 0.3605456265910851,
+   "ready": 12959,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": 18308.599497838408,
+    "observe_hard_americans_vs_russians_3": 15913.599497838408,
+    "observe_hard_americans_vs_russians_4": 16333.599497838408,
+    "observe_hard_americans_vs_russians_5": 16028.599497838408,
+    "observe_hard_americans_vs_russians_6": 16758.599497838408,
+    "observe_hard_americans_vs_russians_7": 17578.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 5,
+    "MTNK": 3,
+    "SREF": 4
+   },
+   "early": {
+    "FV": 1,
+    "GAREFN": 1,
+    "ENGINEER": 2
+   },
+   "win_rate": 0.75,
+   "mean_frame": 32836.93283117175,
+   "spent": 23000.00000000028,
+   "survive": 0.38582893668831175,
+   "ready": 13364,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": 16428.599497838408,
+    "observe_hard_americans_vs_russians_3": 17213.599497838408,
+    "observe_hard_americans_vs_russians_4": 16768.599497838408,
+    "observe_hard_americans_vs_russians_5": 16318.599497838408,
+    "observe_hard_americans_vs_russians_6": 17193.599497838408,
+    "observe_hard_americans_vs_russians_7": 17098.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 13,
+    "MTNK": 1
+   },
+   "early": {
+    "MTNK": 1,
+    "GAREFN": 1,
+    "ENGINEER": 2
+   },
+   "win_rate": 0.625,
+   "mean_frame": 42372.19949783841,
+   "spent": 17899.999999999884,
+   "survive": 0.3867152030470491,
+   "ready": 9884,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": 13902.599497838408,
+    "observe_hard_americans_vs_russians_2": 13270.599497838408,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": 13058.599497838408,
+    "observe_hard_americans_vs_russians_5": 13585.599497838408,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 14043.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 14,
+    "JUMPJET": 1,
+    "MTNK": 1
+   },
+   "early": {},
+   "win_rate": 0.625,
+   "mean_frame": 42552.399497838414,
+   "spent": 17399.999999999854,
+   "survive": 0.19537101384548344,
+   "ready": 9914,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": 14008.599497838408,
+    "observe_hard_americans_vs_russians_2": 13505.599497838408,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": 13438.599497838408,
+    "observe_hard_americans_vs_russians_5": 13575.599497838408,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 14233.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 14,
+    "JUMPJET": 1,
+    "MTNK": 1
+   },
+   "early": {
+    "ENGINEER": 2
+   },
+   "win_rate": 0.625,
+   "mean_frame": 42552.399497838414,
+   "spent": 17399.999999999854,
+   "survive": 0.19537101384548344,
+   "ready": 9914,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": 14008.599497838408,
+    "observe_hard_americans_vs_russians_2": 13505.599497838408,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": 13438.599497838408,
+    "observe_hard_americans_vs_russians_5": 13575.599497838408,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 14233.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 13,
+    "MTNK": 2
+   },
+   "early": {
+    "MTNK": 1,
+    "ENGINEER": 2
+   },
+   "win_rate": 0.625,
+   "mean_frame": 43172.19949783841,
+   "spent": 16599.99999999989,
+   "survive": 0.3273026540119645,
+   "ready": 10544,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": 14543.599497838408,
+    "observe_hard_americans_vs_russians_2": 13543.599497838408,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": 14088.599497838408,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": 14951.599497838408,
+    "observe_hard_americans_vs_russians_7": 14733.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 13,
+    "MTNK": 2,
+    "SHAD": 2
+   },
+   "early": {},
+   "win_rate": 0.625,
+   "mean_frame": 43790.59949783841,
+   "spent": 17899.999999999865,
+   "survive": 0.3397494749532264,
+   "ready": 11084,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": 15328.599497838408,
+    "observe_hard_americans_vs_russians_2": 14138.599497838408,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": 14703.599497838408,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": 15508.599497838408,
+    "observe_hard_americans_vs_russians_7": 15273.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 13,
+    "MTNK": 2
+   },
+   "early": {
+    "FV": 1,
+    "ENGINEER": 1
+   },
+   "win_rate": 0.625,
+   "mean_frame": 43925.59949783841,
+   "spent": 15999.999999999896,
+   "survive": 0.26834100639039016,
+   "ready": 11069,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": 15303.599497838408,
+    "observe_hard_americans_vs_russians_2": 14303.599497838408,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": 14588.599497838408,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": 15943.599497838408,
+    "observe_hard_americans_vs_russians_7": 15488.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 3,
+    "FV": 14,
+    "MTNK": 1
+   },
+   "early": {
+    "FV": 1,
+    "ENGINEER": 2
+   },
+   "win_rate": 0.5,
+   "mean_frame": 61540.09949783841,
+   "spent": 16599.99999999985,
+   "survive": 0.39763394347318176,
+   "ready": 9884,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": 13677.599497838408,
+    "observe_hard_americans_vs_russians_2": 13155.599497838408,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": 13078.599497838408,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 14248.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 13,
+    "MTNK": 2
+   },
+   "early": {
+    "GAREFN": 1,
+    "ENGINEER": 2
+   },
+   "win_rate": 0.5,
+   "mean_frame": 61568.84949783841,
+   "spent": 15899.999999999904,
+   "survive": 0.3867152030470491,
+   "ready": 9884,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": 13902.599497838408,
+    "observe_hard_americans_vs_russians_2": 13270.599497838408,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": 13058.599497838408,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 14043.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 13,
+    "MTNK": 2
+   },
+   "early": {
+    "ENGINEER": 1
+   },
+   "win_rate": 0.5,
+   "mean_frame": 61784.84949783841,
+   "spent": 15399.999999999915,
+   "survive": 0.28856278980907185,
+   "ready": 10064,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": 13848.599497838408,
+    "observe_hard_americans_vs_russians_2": 13328.599497838408,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": 13803.599497838408,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 14158.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "FV": 13,
+    "MTNK": 2
+   },
+   "early": {
+    "ENGINEER": 1
+   },
+   "win_rate": 0.5,
+   "mean_frame": 61831.34949783841,
+   "spent": 14999.999999999924,
+   "survive": 0.1841499533189399,
+   "ready": 9884,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": 14222.599497838408,
+    "observe_hard_americans_vs_russians_2": 13365.599497838408,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": 13058.599497838408,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 14678.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 14
+   },
+   "early": {
+    "ENGINEER": 1
+   },
+   "win_rate": 0.375,
+   "mean_frame": 92911.93283117174,
+   "spent": 14599.999999999849,
+   "survive": 0.31243767883799556,
+   "ready": 8894,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": 13008.599497838408,
+    "observe_hard_americans_vs_russians_2": null,
+    "observe_hard_americans_vs_russians_3": 12998.599497838408,
+    "observe_hard_americans_vs_russians_4": null,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 12728.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 10,
+    "MTNK": 2
+   },
+   "early": {
+    "MTNK": 1,
+    "ENGINEER": 2
+   },
+   "win_rate": 0.375,
+   "mean_frame": 93388.59949783841,
+   "spent": 14799.99999999992,
+   "survive": 0.3144255745406556,
+   "ready": 9554,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": 13483.599497838408,
+    "observe_hard_americans_vs_russians_2": null,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": 13123.599497838408,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 13558.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 1,
+    "FV": 14,
+    "ORCA": 1
+   },
+   "early": {
+    "GAREFN": 1,
+    "ENGINEER": 2,
+    "GAWEAP": 1
+   },
+   "win_rate": 0.375,
+   "mean_frame": 93416.93283117174,
+   "spent": 17099.999999999844,
+   "survive": 0.39970788212301667,
+   "ready": 9734,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": 13453.599497838408,
+    "observe_hard_americans_vs_russians_2": null,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": 12873.599497838408,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 13923.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 13,
+    "MTNK": 1
+   },
+   "early": {
+    "GAPILL": 1,
+    "GAREFN": 1,
+    "ENGINEER": 2
+   },
+   "win_rate": 0.375,
+   "mean_frame": 93488.59949783841,
+   "spent": 15699.999999999873,
+   "survive": 0.3289792581920712,
+   "ready": 9704,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": 13553.599497838408,
+    "observe_hard_americans_vs_russians_2": null,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": 13063.599497838408,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 13848.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 3,
+    "FV": 14
+   },
+   "early": {
+    "GAREFN": 1,
+    "ENGINEER": 2
+   },
+   "win_rate": 0.25,
+   "mean_frame": 156768.5994978384,
+   "spent": 15299.999999999833,
+   "survive": 0.3209218617880869,
+   "ready": 8894,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": 12853.599497838408,
+    "observe_hard_americans_vs_russians_2": null,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": null,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 12683.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 1,
+    "FV": 14
+   },
+   "early": {
+    "GAREFN": 1,
+    "ENGINEER": 1
+   },
+   "win_rate": 0.25,
+   "mean_frame": 156851.0994978384,
+   "spent": 14399.999999999847,
+   "survive": 0.1544937698378985,
+   "ready": 8894,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": 12863.599497838408,
+    "observe_hard_americans_vs_russians_2": null,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": null,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 12838.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 10,
+    "MTNK": 2
+   },
+   "early": {
+    "GAREFN": 1,
+    "ENGINEER": 1
+   },
+   "win_rate": 0.25,
+   "mean_frame": 157086.0994978384,
+   "spent": 13599.999999999938,
+   "survive": 0.15840701219512193,
+   "ready": 8894,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": 13013.599497838408,
+    "observe_hard_americans_vs_russians_2": null,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": null,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 13158.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 3,
+    "FV": 10,
+    "MTNK": 2
+   },
+   "early": {
+    "GAREFN": 1,
+    "ENGINEER": 1
+   },
+   "win_rate": 0.25,
+   "mean_frame": 157141.0994978384,
+   "spent": 13799.999999999935,
+   "survive": 0.19360375000000002,
+   "ready": 8894,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": 13053.599497838408,
+    "observe_hard_americans_vs_russians_2": null,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": null,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 13228.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 14
+   },
+   "early": {
+    "GAREFN": 1,
+    "ENGINEER": 1
+   },
+   "win_rate": 0.25,
+   "mean_frame": 157221.0994978384,
+   "spent": 14599.999999999845,
+   "survive": 0.29581578835660405,
+   "ready": 9059,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": 13253.599497838408,
+    "observe_hard_americans_vs_russians_2": null,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": null,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 13188.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "FV": 10,
+    "MTNK": 3
+   },
+   "early": {
+    "GAREFN": 1,
+    "ENGINEER": 2,
+    "GAWEAP": 1
+   },
+   "win_rate": 0.25,
+   "mean_frame": 157486.0994978384,
+   "spent": 14399.999999999965,
+   "survive": 0.22760579951047394,
+   "ready": 9554,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": null,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": 13068.599497838408,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 13903.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "FV": 10,
+    "MTNK": 2
+   },
+   "early": {
+    "MTNK": 1,
+    "ENGINEER": 1
+   },
+   "win_rate": 0.25,
+   "mean_frame": 157513.5994978384,
+   "spent": 13899.999999999933,
+   "survive": 0.2296026685755413,
+   "ready": 9554,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": null,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": 13123.599497838408,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 13903.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 5
+   },
+   "early": {
+    "GAREFN": 1,
+    "ENGINEER": 1
+   },
+   "win_rate": 0.125,
+   "mean_frame": 346348.5994978384,
+   "spent": 9199.999999999925,
+   "survive": 0.05588212025316456,
+   "ready": 5924,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": null,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": null,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 10348.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 1,
+    "FV": 5
+   },
+   "early": {
+    "FV": 1
+   },
+   "win_rate": 0.125,
+   "mean_frame": 347223.5994978384,
+   "spent": 9099.999999999927,
+   "survive": 0.06285768072289157,
+   "ready": 6254,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": null,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": null,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 11223.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 5,
+    "MTNK": 3
+   },
+   "early": {
+    "GAREFN": 1,
+    "ENGINEER": 2,
+    "GAWEAP": 1
+   },
+   "win_rate": 0.125,
+   "mean_frame": 347808.5994978384,
+   "spent": 11800.000000000005,
+   "survive": 0.08019395736981108,
+   "ready": 7904,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": null,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": null,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 11808.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 10
+   },
+   "early": {},
+   "win_rate": 0.125,
+   "mean_frame": 347858.5994978384,
+   "spent": 11699.999999999894,
+   "survive": 0.0630762614678899,
+   "ready": 7574,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": null,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": null,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 11858.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 1,
+    "FV": 10
+   },
+   "early": {
+    "GAREFN": 1,
+    "GAWEAP": 1
+   },
+   "win_rate": 0.125,
+   "mean_frame": 348128.5994978384,
+   "spent": 11499.99999999989,
+   "survive": 0.09875146028037382,
+   "ready": 7574,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": null,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": null,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 12128.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 1,
+    "FV": 10
+   },
+   "early": {
+    "GAREFN": 1
+   },
+   "win_rate": 0.125,
+   "mean_frame": 348128.5994978384,
+   "spent": 11499.99999999989,
+   "survive": 0.09875146028037382,
+   "ready": 7574,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": null,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": null,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 12128.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "FV": 10
+   },
+   "early": {
+    "GAREFN": 1
+   },
+   "win_rate": 0.125,
+   "mean_frame": 348478.5994978384,
+   "spent": 11299.999999999894,
+   "survive": 0.09182738095238095,
+   "ready": 7574,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": null,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": null,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 12478.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "FV": 10
+   },
+   "early": {},
+   "win_rate": 0.125,
+   "mean_frame": 348478.5994978384,
+   "spent": 11299.999999999894,
+   "survive": 0.09182738095238095,
+   "ready": 7574,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": null,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": null,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 12478.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "FV": 10,
+    "MTNK": 2
+   },
+   "early": {
+    "GAREFN": 1,
+    "ENGINEER": 1
+   },
+   "win_rate": 0.125,
+   "mean_frame": 349258.5994978384,
+   "spent": 13199.999999999944,
+   "survive": 0.11826549369747899,
+   "ready": 8894,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": null,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": null,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 13258.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 5,
+    "MTNK": 3,
+    "SHAD": 2
+   },
+   "early": {
+    "GAWEAP": 1
+   },
+   "win_rate": 0.125,
+   "mean_frame": 349683.5994978384,
+   "spent": 12799.99999999998,
+   "survive": 0.1511435616785228,
+   "ready": 9404,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": null,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": null,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 13683.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 15
+   },
+   "early": {
+    "GAREFN": 1,
+    "ENGINEER": 1
+   },
+   "win_rate": 0.125,
+   "mean_frame": 349813.5994978384,
+   "spent": 15199.999999999838,
+   "survive": 0.3432671312557121,
+   "ready": 9554,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": null,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": null,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 13813.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 4,
+    "MTNK": 3,
+    "ROBO": 3
+   },
+   "early": {
+    "GAREFN": 1
+   },
+   "win_rate": 0.125,
+   "mean_frame": 349928.5994978384,
+   "spent": 12599.999999999995,
+   "survive": 0.10236777128767918,
+   "ready": 9314,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": null,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": null,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 13928.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 2,
+    "FV": 4,
+    "MTNK": 3,
+    "ROBO": 3
+   },
+   "early": {
+    "GAREFN": 1,
+    "GAWEAP": 1
+   },
+   "win_rate": 0.125,
+   "mean_frame": 349928.5994978384,
+   "spent": 12599.999999999995,
+   "survive": 0.10236777128767918,
+   "ready": 9314,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": null,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": null,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 13928.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  },
+  {
+   "army": {
+    "ADOG": 3,
+    "FV": 4
+   },
+   "early": {
+    "GAREFN": 1
+   },
+   "win_rate": 0.125,
+   "mean_frame": 350698.5994978384,
+   "spent": 8299.99999999994,
+   "survive": 0.0360625,
+   "ready": 5594,
+   "feasible": true,
+   "games": {
+    "observe_hard_americans_vs_russians_1": null,
+    "observe_hard_americans_vs_russians_2": null,
+    "observe_hard_americans_vs_russians_3": null,
+    "observe_hard_americans_vs_russians_4": null,
+    "observe_hard_americans_vs_russians_5": null,
+    "observe_hard_americans_vs_russians_6": null,
+    "observe_hard_americans_vs_russians_7": 14698.599497838408,
+    "observe_hard_americans_vs_russians_8": null
+   }
+  }
+ ],
+ "chosen": 0,
+ "history": [
+  {
+   "generation": 0,
+   "front_size": 11,
+   "feasible_share": 0.4
+  },
+  {
+   "generation": 1,
+   "front_size": 12,
+   "feasible_share": 0.8666666666666667
+  },
+  {
+   "generation": 2,
+   "front_size": 12,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 3,
+   "front_size": 15,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 4,
+   "front_size": 14,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 5,
+   "front_size": 17,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 6,
+   "front_size": 18,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 7,
+   "front_size": 19,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 8,
+   "front_size": 22,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 9,
+   "front_size": 24,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 10,
+   "front_size": 26,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 11,
+   "front_size": 33,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 12,
+   "front_size": 36,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 13,
+   "front_size": 35,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 14,
+   "front_size": 39,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 15,
+   "front_size": 41,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 16,
+   "front_size": 41,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 17,
+   "front_size": 44,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 18,
+   "front_size": 44,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 19,
+   "front_size": 48,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 20,
+   "front_size": 50,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 21,
+   "front_size": 54,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 22,
+   "front_size": 56,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 23,
+   "front_size": 52,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 24,
+   "front_size": 55,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 25,
+   "front_size": 58,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 26,
+   "front_size": 58,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 27,
+   "front_size": 59,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 28,
+   "front_size": 57,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 29,
+   "front_size": 58,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 30,
+   "front_size": 59,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 31,
+   "front_size": 60,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 32,
+   "front_size": 60,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 33,
+   "front_size": 60,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 34,
+   "front_size": 59,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 35,
+   "front_size": 57,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 36,
+   "front_size": 58,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 37,
+   "front_size": 58,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 38,
+   "front_size": 59,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 39,
+   "front_size": 60,
+   "feasible_share": 1.0
+  },
+  {
+   "generation": 40,
+   "front_size": 60,
+   "feasible_share": 1.0
+  }
+ ],
+ "settings": {
+  "scenario": "scenarios/americans_vs_hard_soviet_antiinf.toml",
+  "seed": 0,
+  "pop_size": 60,
+  "generations": 40,
+  "top_k": 15,
+  "workers": 12,
+  "tournament": 2,
+  "crossover_rate": 0.7,
+  "objectives": [
+   "-win_rate",
+   "frames_per_win",
+   "spent",
+   "-army_left"
+  ],
+  "pick": "shortest frames per win",
+  "fail_frames": 48000,
+  "min_frames": 12000,
+  "max_units": 40,
+  "max_early": 8,
+  "candidates": [
+   "ADOG",
+   "BFRT",
+   "FV",
+   "JUMPJET",
+   "MGTK",
+   "MTNK",
+   "ORCA",
+   "ROBO",
+   "SHAD",
+   "SREF"
+  ],
+  "early": [
+   "MTNK",
+   "FV",
+   "GAPILL",
+   "NASAM",
+   "ATESLA",
+   "CMIN",
+   "GAREFN",
+   "ENGINEER",
+   "GAPOWR",
+   "GAWEAP"
+  ],
+  "combat": {
+   "distance": 12,
+   "dt": 5,
+   "max_frames": 5400,
+   "crush": true,
+   "kite": true,
+   "spacing": 1.5,
+   "base_spacing": 4,
+   "b_damage": 1.5,
+   "focus": true
+  },
+  "model": "models/build",
+  "commit": "a4a4927",
+  "known_plans": 123,
+  "seeds": [
+   {
+    "army": {
+     "ADOG": 2,
+     "FV": 4,
+     "MTNK": 3,
+     "SREF": 4
+    },
+    "early": {
+     "FV": 1,
+     "ATESLA": 1,
+     "ENGINEER": 2,
+     "GAPOWR": 1,
+     "GAWEAP": 1
+    }
+   },
+   {
+    "army": {
+     "ADOG": 1,
+     "JUMPJET": 3,
+     "MGTK": 2,
+     "MTNK": 1,
+     "SREF": 4
+    },
+    "early": {
+     "MTNK": 1,
+     "ATESLA": 1,
+     "ENGINEER": 2,
+     "GAPOWR": 2,
+     "GAWEAP": 1
+    }
+   },
+   {
+    "army": {
+     "ADOG": 1,
+     "MGTK": 4,
+     "MTNK": 1,
+     "SREF": 4
+    },
+    "early": {
+     "MTNK": 1,
+     "ATESLA": 1,
+     "ENGINEER": 2,
+     "GAPOWR": 2,
+     "GAWEAP": 1
+    }
+   },
+   {
+    "army": {
+     "ADOG": 2,
+     "FV": 14,
+     "JUMPJET": 1,
+     "MTNK": 1
+    },
+    "early": {}
+   },
+   {
+    "army": {
+     "ADOG": 2,
+     "FV": 13,
+     "MTNK": 3
+    },
+    "early": {}
+   },
+   {
+    "army": {
+     "ADOG": 2,
+     "FV": 13,
+     "MTNK": 3,
+     "SHAD": 2
+    },
+    "early": {}
+   },
+   {
+    "army": {
+     "ADOG": 2,
+     "FV": 13,
+     "MTNK": 2
+    },
+    "early": {}
+   },
+   {
+    "army": {
+     "ADOG": 2,
+     "FV": 13,
+     "MTNK": 2
+    },
+    "early": {
+     "ENGINEER": 1
+    }
+   },
+   {
+    "army": {
+     "ADOG": 2,
+     "FV": 13,
+     "MTNK": 1,
+     "ORCA": 1
+    },
+    "early": {}
+   },
+   {
+    "army": {
+     "BFRT": 2,
+     "FV": 2,
+     "MTNK": 4,
+     "SREF": 3
+    },
+    "early": {
+     "ATESLA": 1,
+     "ENGINEER": 2,
+     "GAPOWR": 2,
+     "GAWEAP": 1
+    }
+   },
+   {
+    "army": {
+     "FV": 4,
+     "MTNK": 12,
+     "SREF": 4
+    },
+    "early": {
+     "GAPILL": 2,
+     "ENGINEER": 2
+    }
+   },
+   {
+    "army": {
+     "ADOG": 2,
+     "FV": 14
+    },
+    "early": {
+     "GAREFN": 1,
+     "ENGINEER": 2,
+     "GAWEAP": 1
+    }
+   },
+   {
+    "army": {
+     "ADOG": 2,
+     "FV": 14
+    },
+    "early": {}
+   },
+   {
+    "army": {
+     "ADOG": 2,
+     "FV": 10,
+     "MTNK": 3
+    },
+    "early": {}
+   },
+   {
+    "army": {
+     "ADOG": 2,
+     "FV": 9,
+     "MTNK": 3,
+     "ROBO": 3
+    },
+    "early": {}
+   }
+  ],
+  "games": [
+   "observe_hard_americans_vs_russians_1",
+   "observe_hard_americans_vs_russians_2",
+   "observe_hard_americans_vs_russians_3",
+   "observe_hard_americans_vs_russians_4",
+   "observe_hard_americans_vs_russians_5",
+   "observe_hard_americans_vs_russians_6",
+   "observe_hard_americans_vs_russians_7",
+   "observe_hard_americans_vs_russians_8"
+  ],
+  "template": "calibration/opponents/hard_russians_obs1.json",
+  "country": "Americans",
+  "started": "2026-12-19 15:45:05",
+  "finished": "2026-12-19 16:17:54"
+ },
+ "generations": [
+  {
+   "generation": 0,
+   "seconds": 77,
+   "front_size": 11,
+   "best_frames_per_win": 32560,
+   "its_win_rate": 0.75,
+   "best_win_rate": 0.75,
+   "its_spent": 24700,
+   "its_ready": 13064,
+   "its_plan": "ADOG=2 E1=5 FV=5 MTNK=8 SREF=4 | early ATESLA=1 ENGINEER=2 FV=1 GAPOWR=1 GAWEAP=1"
+  },
+  {
+   "generation": 1,
+   "seconds": 159,
+   "front_size": 12,
+   "best_frames_per_win": 31836,
+   "its_win_rate": 0.75,
+   "best_win_rate": 0.75,
+   "its_spent": 22900,
+   "its_ready": 11984,
+   "its_plan": "ADOG=2 E1=5 FV=6 MTNK=8 SREF=2 | early ATESLA=1 FV=1"
+  },
+  {
+   "generation": 2,
+   "seconds": 259,
+   "front_size": 12,
+   "best_frames_per_win": 31836,
+   "its_win_rate": 0.75,
+   "best_win_rate": 0.75,
+   "its_spent": 22900,
+   "its_ready": 11984,
+   "its_plan": "ADOG=2 E1=5 FV=6 MTNK=8 SREF=2 | early ATESLA=1 FV=1"
+  },
+  {
+   "generation": 3,
+   "seconds": 336,
+   "front_size": 15,
+   "best_frames_per_win": 23534,
+   "its_win_rate": 0.875,
+   "best_win_rate": 0.875,
+   "its_spent": 24700,
+   "its_ready": 13064,
+   "its_plan": "ADOG=2 E1=5 FV=5 MTNK=8 SREF=4 | early ATESLA=1 FV=1 GAREFN=1 GAWEAP=1"
+  },
+  {
+   "generation": 4,
+   "seconds": 425,
+   "front_size": 14,
+   "best_frames_per_win": 23534,
+   "its_win_rate": 0.875,
+   "best_win_rate": 0.875,
+   "its_spent": 24700,
+   "its_ready": 13064,
+   "its_plan": "ADOG=2 E1=5 FV=5 MTNK=8 SREF=4 | early ATESLA=1 FV=1 GAREFN=1 GAWEAP=1"
+  },
+  {
+   "generation": 5,
+   "seconds": 507,
+   "front_size": 17,
+   "best_frames_per_win": 23534,
+   "its_win_rate": 0.875,
+   "best_win_rate": 0.875,
+   "its_spent": 24700,
+   "its_ready": 13064,
+   "its_plan": "ADOG=2 E1=5 FV=5 MTNK=8 SREF=4 | early ATESLA=1 FV=1 GAREFN=1 GAWEAP=1"
+  },
+  {
+   "generation": 6,
+   "seconds": 580,
+   "front_size": 18,
+   "best_frames_per_win": 23534,
+   "its_win_rate": 0.875,
+   "best_win_rate": 0.875,
+   "its_spent": 24700,
+   "its_ready": 13064,
+   "its_plan": "ADOG=2 E1=5 FV=5 MTNK=8 SREF=4 | early ATESLA=1 FV=1 GAREFN=1 GAWEAP=1"
+  },
+  {
+   "generation": 7,
+   "seconds": 670,
+   "front_size": 19,
+   "best_frames_per_win": 23534,
+   "its_win_rate": 0.875,
+   "best_win_rate": 0.875,
+   "its_spent": 24700,
+   "its_ready": 13064,
+   "its_plan": "ADOG=2 E1=5 FV=5 MTNK=8 SREF=4 | early ATESLA=1 FV=1 GAREFN=1 GAWEAP=1"
+  },
+  {
+   "generation": 8,
+   "seconds": 733,
+   "front_size": 22,
+   "best_frames_per_win": 23415,
+   "its_win_rate": 0.875,
+   "best_win_rate": 0.875,
+   "its_spent": 24000,
+   "its_ready": 12524,
+   "its_plan": "ADOG=2 E1=5 FV=5 MTNK=7 SREF=4 | early ATESLA=1 CMIN=1 FV=1 GAPOWR=1 GAREFN=1 GAWEAP=1"
+  },
+  {
+   "generation": 9,
+   "seconds": 776,
+   "front_size": 24,
+   "best_frames_per_win": 23415,
+   "its_win_rate": 0.875,
+   "best_win_rate": 0.875,
+   "its_spent": 24000,
+   "its_ready": 12524,
+   "its_plan": "ADOG=2 E1=5 FV=5 MTNK=7 SREF=4 | early ATESLA=1 CMIN=1 FV=1 GAPOWR=1 GAREFN=1 GAWEAP=1"
+  },
+  {
+   "generation": 10,
+   "seconds": 856,
+   "front_size": 26,
+   "best_frames_per_win": 16997,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 13364,
+   "its_plan": "ADOG=1 E1=5 FV=5 MTNK=9 SREF=4 | early ATESLA=1 FV=1 MTNK=1"
+  },
+  {
+   "generation": 11,
+   "seconds": 899,
+   "front_size": 33,
+   "best_frames_per_win": 16997,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 13364,
+   "its_plan": "ADOG=1 E1=5 FV=5 MTNK=9 SREF=4 | early ATESLA=1 FV=1 MTNK=1"
+  },
+  {
+   "generation": 12,
+   "seconds": 933,
+   "front_size": 36,
+   "best_frames_per_win": 16997,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 13364,
+   "its_plan": "ADOG=1 E1=5 FV=5 MTNK=9 SREF=4 | early ATESLA=1 FV=1 MTNK=1"
+  },
+  {
+   "generation": 13,
+   "seconds": 968,
+   "front_size": 35,
+   "best_frames_per_win": 16997,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 13364,
+   "its_plan": "ADOG=1 E1=5 FV=5 MTNK=9 SREF=4 | early ATESLA=1 FV=1 MTNK=1"
+  },
+  {
+   "generation": 14,
+   "seconds": 1004,
+   "front_size": 39,
+   "best_frames_per_win": 16924,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 13364,
+   "its_plan": "ADOG=1 E1=5 FV=5 MTNK=9 SREF=4 | early ATESLA=1 FV=1 GAREFN=1 GAWEAP=1 MTNK=1"
+  },
+  {
+   "generation": 15,
+   "seconds": 1041,
+   "front_size": 41,
+   "best_frames_per_win": 16924,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 13364,
+   "its_plan": "ADOG=1 E1=5 FV=5 MTNK=9 SREF=4 | early ATESLA=1 FV=1 GAREFN=1 GAWEAP=1 MTNK=1"
+  },
+  {
+   "generation": 16,
+   "seconds": 1075,
+   "front_size": 41,
+   "best_frames_per_win": 16924,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 13364,
+   "its_plan": "ADOG=1 E1=5 FV=5 MTNK=9 SREF=4 | early ATESLA=1 FV=1 GAREFN=1 GAWEAP=1 MTNK=1"
+  },
+  {
+   "generation": 17,
+   "seconds": 1111,
+   "front_size": 44,
+   "best_frames_per_win": 16924,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 13364,
+   "its_plan": "ADOG=1 E1=5 FV=5 MTNK=9 SREF=4 | early ATESLA=1 FV=1 GAREFN=1 GAWEAP=1 MTNK=1"
+  },
+  {
+   "generation": 18,
+   "seconds": 1149,
+   "front_size": 44,
+   "best_frames_per_win": 16924,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 13364,
+   "its_plan": "ADOG=1 E1=5 FV=5 MTNK=9 SREF=4 | early ATESLA=1 FV=1 GAREFN=1 GAWEAP=1 MTNK=1"
+  },
+  {
+   "generation": 19,
+   "seconds": 1196,
+   "front_size": 48,
+   "best_frames_per_win": 16924,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 13364,
+   "its_plan": "ADOG=1 E1=5 FV=5 MTNK=9 SREF=4 | early ATESLA=1 FV=1 GAREFN=1 GAWEAP=1 MTNK=1"
+  },
+  {
+   "generation": 20,
+   "seconds": 1230,
+   "front_size": 50,
+   "best_frames_per_win": 16924,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 13364,
+   "its_plan": "ADOG=1 E1=5 FV=5 MTNK=9 SREF=4 | early ATESLA=1 FV=1 GAREFN=1 GAWEAP=1 MTNK=1"
+  },
+  {
+   "generation": 21,
+   "seconds": 1266,
+   "front_size": 54,
+   "best_frames_per_win": 16924,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 13364,
+   "its_plan": "ADOG=1 E1=5 FV=5 MTNK=9 SREF=4 | early ATESLA=1 FV=1 GAREFN=1 GAWEAP=1 MTNK=1"
+  },
+  {
+   "generation": 22,
+   "seconds": 1302,
+   "front_size": 56,
+   "best_frames_per_win": 16924,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 13364,
+   "its_plan": "ADOG=1 E1=5 FV=5 MTNK=9 SREF=4 | early ATESLA=1 FV=1 GAREFN=1 GAWEAP=1 MTNK=1"
+  },
+  {
+   "generation": 23,
+   "seconds": 1338,
+   "front_size": 52,
+   "best_frames_per_win": 16408,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 12944,
+   "its_plan": "ADOG=2 E1=5 FV=5 MTNK=7 ORCA=1 SREF=4 | early ATESLA=1 CMIN=1 FV=1 GAPOWR=1 GAREFN=1 GAWEAP=1"
+  },
+  {
+   "generation": 24,
+   "seconds": 1376,
+   "front_size": 55,
+   "best_frames_per_win": 16408,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 12944,
+   "its_plan": "ADOG=2 E1=5 FV=5 MTNK=7 ORCA=1 SREF=4 | early ATESLA=1 CMIN=1 FV=1 GAPOWR=1 GAREFN=1 GAWEAP=1"
+  },
+  {
+   "generation": 25,
+   "seconds": 1411,
+   "front_size": 58,
+   "best_frames_per_win": 16408,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 12944,
+   "its_plan": "ADOG=2 E1=5 FV=5 MTNK=7 ORCA=1 SREF=4 | early ATESLA=1 CMIN=1 FV=1 GAPOWR=1 GAREFN=1 GAWEAP=1"
+  },
+  {
+   "generation": 26,
+   "seconds": 1448,
+   "front_size": 58,
+   "best_frames_per_win": 16408,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 12944,
+   "its_plan": "ADOG=2 E1=5 FV=5 MTNK=7 ORCA=1 SREF=4 | early ATESLA=1 CMIN=1 FV=1 GAPOWR=1 GAREFN=1 GAWEAP=1"
+  },
+  {
+   "generation": 27,
+   "seconds": 1490,
+   "front_size": 59,
+   "best_frames_per_win": 16408,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 12944,
+   "its_plan": "ADOG=2 E1=5 FV=5 MTNK=7 ORCA=1 SREF=4 | early ATESLA=1 CMIN=1 FV=1 GAPOWR=1 GAREFN=1 GAWEAP=1"
+  },
+  {
+   "generation": 28,
+   "seconds": 1536,
+   "front_size": 57,
+   "best_frames_per_win": 16408,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 12944,
+   "its_plan": "ADOG=2 E1=5 FV=5 MTNK=7 ORCA=1 SREF=4 | early ATESLA=1 CMIN=1 FV=1 GAPOWR=1 GAREFN=1 GAWEAP=1"
+  },
+  {
+   "generation": 29,
+   "seconds": 1567,
+   "front_size": 58,
+   "best_frames_per_win": 16408,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 12944,
+   "its_plan": "ADOG=2 E1=5 FV=5 MTNK=7 ORCA=1 SREF=4 | early ATESLA=1 CMIN=1 FV=1 GAPOWR=1 GAREFN=1 GAWEAP=1"
+  },
+  {
+   "generation": 30,
+   "seconds": 1600,
+   "front_size": 59,
+   "best_frames_per_win": 16408,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 12944,
+   "its_plan": "ADOG=2 E1=5 FV=5 MTNK=7 ORCA=1 SREF=4 | early ATESLA=1 CMIN=1 FV=1 GAPOWR=1 GAREFN=1 GAWEAP=1"
+  },
+  {
+   "generation": 31,
+   "seconds": 1636,
+   "front_size": 60,
+   "best_frames_per_win": 16408,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 12944,
+   "its_plan": "ADOG=2 E1=5 FV=5 MTNK=7 ORCA=1 SREF=4 | early ATESLA=1 CMIN=1 FV=1 GAPOWR=1 GAREFN=1 GAWEAP=1"
+  },
+  {
+   "generation": 32,
+   "seconds": 1670,
+   "front_size": 60,
+   "best_frames_per_win": 16408,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 12944,
+   "its_plan": "ADOG=2 E1=5 FV=5 MTNK=7 ORCA=1 SREF=4 | early ATESLA=1 CMIN=1 FV=1 GAPOWR=1 GAREFN=1 GAWEAP=1"
+  },
+  {
+   "generation": 33,
+   "seconds": 1708,
+   "front_size": 60,
+   "best_frames_per_win": 16408,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 12944,
+   "its_plan": "ADOG=2 E1=5 FV=5 MTNK=7 ORCA=1 SREF=4 | early ATESLA=1 CMIN=1 FV=1 GAPOWR=1 GAREFN=1 GAWEAP=1"
+  },
+  {
+   "generation": 34,
+   "seconds": 1745,
+   "front_size": 59,
+   "best_frames_per_win": 16408,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 12944,
+   "its_plan": "ADOG=2 E1=5 FV=5 MTNK=7 ORCA=1 SREF=4 | early ATESLA=1 CMIN=1 FV=1 GAPOWR=1 GAREFN=1 GAWEAP=1"
+  },
+  {
+   "generation": 35,
+   "seconds": 1787,
+   "front_size": 57,
+   "best_frames_per_win": 16408,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 12944,
+   "its_plan": "ADOG=2 E1=5 FV=5 MTNK=7 ORCA=1 SREF=4 | early ATESLA=1 CMIN=1 FV=1 GAPOWR=1 GAREFN=1 GAWEAP=1"
+  },
+  {
+   "generation": 36,
+   "seconds": 1822,
+   "front_size": 58,
+   "best_frames_per_win": 16408,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 12944,
+   "its_plan": "ADOG=2 E1=5 FV=5 MTNK=7 ORCA=1 SREF=4 | early ATESLA=1 CMIN=1 FV=1 GAPOWR=1 GAREFN=1 GAWEAP=1"
+  },
+  {
+   "generation": 37,
+   "seconds": 1860,
+   "front_size": 58,
+   "best_frames_per_win": 16408,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 12944,
+   "its_plan": "ADOG=2 E1=5 FV=5 MTNK=7 ORCA=1 SREF=4 | early ATESLA=1 CMIN=1 FV=1 GAPOWR=1 GAREFN=1 GAWEAP=1"
+  },
+  {
+   "generation": 38,
+   "seconds": 1895,
+   "front_size": 59,
+   "best_frames_per_win": 16408,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 12944,
+   "its_plan": "ADOG=2 E1=5 FV=5 MTNK=7 ORCA=1 SREF=4 | early ATESLA=1 CMIN=1 FV=1 GAPOWR=1 GAREFN=1 GAWEAP=1"
+  },
+  {
+   "generation": 39,
+   "seconds": 1931,
+   "front_size": 60,
+   "best_frames_per_win": 16408,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 12944,
+   "its_plan": "ADOG=2 E1=5 FV=5 MTNK=7 ORCA=1 SREF=4 | early ATESLA=1 CMIN=1 FV=1 GAPOWR=1 GAREFN=1 GAWEAP=1"
+  },
+  {
+   "generation": 40,
+   "seconds": 1969,
+   "front_size": 60,
+   "best_frames_per_win": 16408,
+   "its_win_rate": 1.0,
+   "best_win_rate": 1.0,
+   "its_spent": 25200,
+   "its_ready": 12944,
+   "its_plan": "ADOG=2 E1=5 FV=5 MTNK=7 ORCA=1 SREF=4 | early ATESLA=1 CMIN=1 FV=1 GAPOWR=1 GAREFN=1 GAWEAP=1"
+  }
+ ]
+}

@@ -146,6 +146,7 @@ def victory_problem(db: GameData, cfg: dict, cal: Calibration, opponents, model:
         feed_rate=v.get("feed_rate", 0.0), feed_batch=v.get("feed_batch", 4000.0),
         deadline_frames=v.get("deadline_frames"),
         min_win_rate=v.get("min_win_rate"), min_left=v.get("min_left", 0.0), fail_frames=v.get("fail_frames"),
+        anti_infantry=list(v.get("anti_infantry", [])), min_anti_infantry=v.get("min_anti_infantry", 0),
     )
 
 

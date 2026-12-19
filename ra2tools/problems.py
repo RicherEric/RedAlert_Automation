@@ -266,6 +266,12 @@ class VictoryProblem(MissionProblem):
     # objective is the expected time per win over the games, (sum of victory frames + fail_frames
     # per loss) / wins, so a faster plan only pays when it does not lose too many more games.
     fail_frames: float | None = None
+    # Anti-infantry (2026-12-19, user): 3 of 10 live losses vs the hard Soviet AI ended with our
+    # tanks eaten by ~24 conscripts and garrisoned battle bunkers, which the recorded games used
+    # as opponents never showed. At least `min_anti_infantry` units (main army plus early units)
+    # of the `anti_infantry` types, else the violation "anti_infantry".
+    anti_infantry: list[str] = field(default_factory=list)
+    min_anti_infantry: int = 0
 
     LOSS_FRAMES = 60000.0  # above any win: builds may run to HORIZON, then march and fight
 
@@ -643,6 +649,9 @@ class VictoryProblem(MissionProblem):
         units = sum(built.values())
         if self.max_units is not None and units > self.max_units:
             v["max_units"] = float(units - self.max_units)
+        anti_inf = sum(n for t, n in built.items() if t in self.anti_infantry)
+        if anti_inf < self.min_anti_infantry:
+            v["anti_infantry"] = float(self.min_anti_infantry - anti_inf)
         events = getattr(self, "last_events", None) if built or towers else None
         firsts = getattr(self.planner, "options", [])[1:] if early else []
         if firsts:  # the early block really first (live: execute.py --early): the plan that fights best
