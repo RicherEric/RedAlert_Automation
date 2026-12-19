@@ -763,3 +763,27 @@ def test_gis_dig_in_at_home_and_against_enemies(db):
     rec.calls.clear()
     a.tick(snap(1000 + DIG_QUIET + DIG_TIME, [gi, base]))
     assert ("attack", 2, 50) in rec.calls                        # commanded again
+
+
+def test_loader_puts_passengers_into_empty_ifvs(db):
+    # 2026-12-19 (user): an IFV takes the weapon of who rides in it; the plan says "FV+E1".
+    from ra2tools.gunner import Loader
+    db.add_gunners(["E1", "ENGINEER"])
+    rec = Recorder()
+    claimed = {9}
+    ld = Loader(db, rec, {"FV+E1": 1, "FV+ENGINEER": 1}, claimed=claimed)
+    ifv1, ifv2 = obj(1, "FV", ME, 10, 10, 200, "vehicle"), obj(2, "FV", ME, 12, 10, 200, "vehicle")
+    gi, held, eng = obj(3, "E1", ME, 11, 12, 125, "infantry"), obj(9, "E1", ME, 10, 11, 125, "infantry"), \
+        obj(4, "ENGINEER", ME, 13, 12, 75, "infantry")
+    ld.tick(snap(100, [ifv1, ifv2, gi, held, eng]))
+    assert ("enter", 3, 1) in rec.calls or ("enter", 3, 2) in rec.calls
+    assert not any(c[1] == 9 for c in rec.calls)          # a claimed GI (garrison) is left alone
+    assert {3, 4} <= claimed and not ld.done()
+    aboard = lambda o: ObjectState(o.address, o.kind, o.type_id, ME, o.health, o.x, o.y, False, False)
+    ld.tick(snap(200, [ifv1, ifv2, aboard(gi), held, aboard(eng)]))
+    assert ld.done() and sorted(ld.rides.values()) == ["FV+E1", "FV+ENGINEER"]
+    assert len(ld.medics()) == 1 and 3 not in claimed
+    from ra2tools.assault import Assault
+    a = Assault(db, rec, AI, rides=ld.rides)
+    medic = next(iter(ld.medics()))
+    assert a._techno(obj(medic, "FV", ME, 0, 0, 200, "vehicle")).heal is not None

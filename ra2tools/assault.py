@@ -51,6 +51,8 @@ DIG_REACH = 1.0
 DIG_IDLE = 90
 DIG_QUIET = 150
 DIG_TIME = 30
+TEND_REACH = 12.0  # cells: a repair IFV goes to hurt vehicles this close
+TEND_EVERY = 150   # frames between its MOVEs
 
 
 ENGAGED_SHARE = 0.5  # share of the army (by cost) at the rally before a fight there starts the attack
@@ -172,6 +174,10 @@ class Assault:
     _reach_at: dict[int, int] = field(default_factory=dict)      # our dug-in GI -> last frame an enemy was in reach
     _still: dict[int, tuple] = field(default_factory=dict)       # our GI -> (frame, x, y) since it has not moved
     dig_log: list = field(default_factory=list)                  # (frame, unit type, x, y, "up" | "down", why)
+    # IFVs with a passenger aboard (gunner.Loader.rides: address -> "FV+E1"): their weapon is the
+    # passenger's, and the repair ones (medics) follow the army instead of being sent at enemies.
+    rides: dict = field(default_factory=dict)
+    _tended: dict[int, int] = field(default_factory=dict)        # medic -> frame of its last MOVE
 
     def army(self, snap: Snapshot) -> list[ObjectState]:
         out = []
@@ -202,6 +208,8 @@ class Assault:
         fires its occupants' guns, a Chrono Legionnaire erases, Tanya's C4. Live series_v17 game 1
         (2026-11-14) the Apocalypses ignored a Chrono Legionnaire erasing one of them and drove past
         the AI's garrisoned castle: to the rule both were unarmed."""
+        if o.address in self.rides and self.rides[o.address] in self.db.technos:
+            return self.db.technos[self.rides[o.address]]
         t = self.db.technos.get(o.type_id)
         if t is None:
             return None
@@ -493,7 +501,7 @@ class Assault:
             self._ordered_at.clear()  # and order everyone on to it below
         lead = (self._lead_limit(army, cost, REGROUP_REAR, REGROUP_LEAD) if self.regrouping
                 else self._lead_limit(army, cost))
-        fighting = self._fight_on_the_way(snap, army, enemies)
+        fighting = self._fight_on_the_way(snap, [o for o in army if o.address not in self._medics()], enemies)
         for unit in army:
             if near(unit):
                 self._moved_from.pop(unit.address, None)
@@ -705,7 +713,39 @@ class Assault:
                 return
             self.attack_started = snap.frame
             self._ordered_at.clear()
-        self._engage(snap, army, enemies)
+        medics = self._medics()
+        self._engage(snap, [o for o in army if o.address not in medics], enemies)
+        self._tend(snap, [o for o in army if o.address in medics], army)
+
+    def _medics(self) -> set:
+        return {a for a, v in self.rides.items() if v in self.db.technos and self.db.technos[v].heal is not None}
+
+    def _tend(self, snap: Snapshot, medics: list[ObjectState], army: list[ObjectState]) -> None:
+        """Repair IFVs drive to the most hurt vehicle of the army within TEND_REACH (the game
+        repairs it once in range), else keep to the army's middle. A MOVE every TEND_EVERY frames."""
+        if not medics:
+            return
+        ground = [o for o in army if o.kind == "vehicle" and o.address not in {m.address for m in medics}
+                  and not self.db.technos[o.type_id].is_air]
+        if not ground:
+            return
+        med = lambda v: sorted(v)[len(v) // 2]
+        middle = (med([o.x for o in ground]), med([o.y for o in ground]))
+        for m in medics:
+            if snap.frame - self._tended.get(m.address, -10**9) < TEND_EVERY:
+                continue
+            hurt = [(o.health / max(1, self.db.technos[o.type_id].strength), o) for o in ground
+                    if math.dist((m.x, m.y), (o.x, o.y)) <= TEND_REACH and self.db.technos[o.type_id].strength]
+            hurt = [h for h in hurt if h[0] < 0.9]
+            if hurt:
+                cell = min(hurt, key=lambda h: h[0])[1]
+                cell = (round(cell.x), round(cell.y))
+            elif math.dist((m.x, m.y), middle) > 4:
+                cell = (round(middle[0]), round(middle[1]))
+            else:
+                continue
+            if self._order_move(snap, m, cell, "tend"):
+                self._tended[m.address] = snap.frame
 
     def _core(self, army: list[ObjectState], enemies: list[ObjectState]):
         """(base centre, distance of the slowest ground units to it, their centre), or None."""
@@ -944,7 +984,7 @@ class Defence(Assault):
                            and o.health > 0 and o.kind == "building"]
         army = self.army(snap)
         threats = self.threats(snap)
-        dug = self._dig_in(snap, army, threats, home, self.return_distance)
+        dug = self._dig_in(snap, army, threats, home, self.return_distance) | self._medics()
         army = [o for o in army if o.address not in dug]
         yard = self._yard(snap)
         guards: list[ObjectState] = []

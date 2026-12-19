@@ -118,6 +118,7 @@ def predict_victory(args, db, country, cal, targets, policy, early: dict | None 
 
 
 _camera_at = {"frame": -10**9}
+LOAD_WAIT = 900  # frames the army waits after the build for passengers to board their IFVs (gunner.Loader)
 RECALL_SHARE = 0.25  # an AI wave worth this share of our army calls it back while gathering
 WAVE_LOST = 0.15  # the attacking army down to this share of its value: the wave is lost, rebuild
 NEXT_WAVE = 0.7   # the next wave leaves at this share of the first one's value (or once broke at 0.3)
@@ -322,6 +323,10 @@ def run_attack(args, db, gm, bridge, ex, end, hold: int = 0, guard: frozenset = 
                                                 and math.dist((o.x, o.y), centre) <= home.radius))
         if steward:
             steward.tick(snap)
+            loader = getattr(steward, "loader", None)
+            if loader is not None:  # IFVs rebuilt during the attack get their passengers too
+                loader.tick(snap)
+                a.rides = home.rides = defence.rides = loader.rides
             for frame, line in steward.news:
                 print(f"  {frame:>6} 幀  {line}")
             steward.news.clear()
@@ -473,7 +478,14 @@ def run_policy(args, cfg, db) -> None:
             out[tid.upper()] = int(n or 1)
         return out
     targets, early = parse(args.targets), parse(args.early)
+    # IFVs with a passenger ("FV+E1", gunner.Loader): built as the IFV and the GI, loaded after.
+    gunners = {t: n for t, n in targets.items() if "+" in t}
+    plan_targets = dict(targets)  # as the search scored it (the sim and the home guard)
+    if gunners:
+        db.add_gunners(sorted({t.split("+", 1)[1] for t in gunners}))
+        targets = db.split_gunners(targets)
     total = dict(Counter(targets) + Counter(early))
+    plan_total = dict(Counter(plan_targets) + Counter(early))
     weights = {"frames": args.weight, "spent": 1 - args.weight}
     policy = BuildPolicy(Path(args.model))
     pids = launcher.process_ids()
@@ -490,7 +502,7 @@ def run_policy(args, cfg, db) -> None:
         print(f"國家 {country}，目標 {targets}" + (f"，先蓋 {early}" if early else "") + f"，權重 時間 {weights['frames']:.2f} / 花費 {weights['spent']:.2f}")
         print(f"模擬（同一個模型）：{' → '.join(plan)}")
         print(f"  預測第 {pred_finish:.0f} 幀{'完成' if pred_ok else '仍未完成'}，花費 ${pred_spent:.0f}")
-        victory = predict_victory(args, db, country, cal, targets, policy, early) if args.attack else None
+        victory = predict_victory(args, db, country, cal, plan_targets, policy, early) if args.attack else None
 
         from ra2tools.live_policy import first_stage
         env = BuildEnv(db, country, first_stage(db, country, early) if early else total, cal, vocab=policy.vocab)
@@ -509,6 +521,11 @@ def run_policy(args, cfg, db) -> None:
             if args.paradrop:
                 from ra2tools.paradrop import Paradrop
                 steward.paradrop = Paradrop(db, bridge)
+            loader = None
+            if gunners:
+                from ra2tools.gunner import Loader
+                loader = Loader(db, bridge, gunners, claimed=steward.claimed)
+            steward.loader = loader
             steward.power_reserve = args.power_reserve
             combat = CombatSettings(**{**cfg.get("combat", {}), **vcfg.get("combat", {})})
             counters = sorted({t for t in [*targets, *early, *ADAPT_UNITS] if t in policy.vocab
@@ -533,6 +550,10 @@ def run_policy(args, cfg, db) -> None:
                 snap = gm.snapshot()
                 ex.tick(snap)
                 steward.tick(snap)
+                if loader is not None:
+                    loader.tick(snap)
+                    if defence is not None:
+                        defence.rides = loader.rides
                 if steward.paradrop is not None:
                     ex.gifts = steward.paradrop.dropped
                 if args.scout:
@@ -573,15 +594,31 @@ def run_policy(args, cfg, db) -> None:
                     print(f"  {frame:>6} 幀  安全網：強制結束建造階段 {stage}（{why}）")
                 forced_seen = len(ex.forced)
                 time.sleep(args.interval)
+            if args.attack and ex.done and loader is not None and not loader.done():
+                # The passengers walk to their IFVs before the army leaves (at most LOAD_WAIT frames).
+                waited_from = gm.snapshot(with_objects=False).frame
+                while time.monotonic() < end:
+                    snap = gm.snapshot()
+                    loader.tick(snap)
+                    steward.tick(snap)
+                    if defence is not None:
+                        defence.rides = loader.rides
+                        defence.tick(snap)
+                    if loader.done() or snap.frame - waited_from >= LOAD_WAIT:
+                        print(f"  {snap.frame:>6} 幀  IFV 載人：{dict(Counter(loader.rides.values()))}"
+                              f"（計畫 {loader.plan}）")
+                        break
+                    time.sleep(args.interval)
             if args.attack and ex.done:
                 hold = 0
                 if victory and victory.get("depart"):
                     hold = max(0, round(victory["depart"] - victory["ready"]))
                 from ra2tools.problems import home_guard
-                guard = frozenset(home_guard(db, Counter(total), victory.get("start_army") or {}))
+                # From the plan as searched: GIs only riding in IFVs leave the others home as the guard.
+                guard = frozenset(home_guard(db, Counter(plan_total), victory.get("start_army") or {}))
                 if args.reinforce:
                     reinforcer = Reinforcer(db, bridge, cal, combat, defence.enemy, counters,
-                                            home=Counter(home_guard(db, Counter(total), start_army)))
+                                            home=Counter(home_guard(db, Counter(plan_total), start_army)))
                 steward.rebuild = True  # the build is done: the production queues are free
                 from ra2tools.adapt import Rebuilder
                 rebuilder = Rebuilder(db, bridge, targets, factory=db.basics(country).get("factory"),
@@ -628,6 +665,9 @@ def run_policy(args, cfg, db) -> None:
                                "steward": steward.log, "adapted": adapted,
                                "surveys": steward.surveys, "strategies": STRATEGIES,
                                "paradrops": steward.paradrop.log if steward.paradrop else [],
+                               "gunners": {"plan": steward.loader.plan, "log": steward.loader.log,
+                                           "rides": {f"0x{k:08x}": v for k, v in steward.loader.rides.items()}}
+                               if getattr(steward, "loader", None) else None,
                                "reinforced": reinforcer.log if reinforcer else [],
                                # The build-phase Defence's orders: live 2026-12-18 (amer_mirage game 15)
                                # engineers took the war factory before the attack and nothing showed why.
