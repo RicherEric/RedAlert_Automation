@@ -213,7 +213,7 @@ def scout(steward, snap, ex, plan: dict) -> None:
 
 
 def run_attack(args, db, gm, bridge, ex, end, hold: int = 0, guard: frozenset = frozenset(),
-               steward=None, reinforcer=None, rebuilder=None) -> dict:
+               steward=None, reinforcer=None, rebuilder=None, sandbags=None) -> dict:
     """After the build: every combat unit (the free starting ones too) attacks until the AI is out.
 
     Like VictoryProblem.fight, the army first stays home for `hold` frames when an AI wave is due
@@ -231,13 +231,22 @@ def run_attack(args, db, gm, bridge, ex, end, hold: int = 0, guard: frozenset = 
         worker = PlannerWorker(snap.player.country if snap.player else "Russians", mode=args.tactics)
         print(f"\n戰術：規劃器（{args.tactics}）")
 
+    # Which GIs are dug in, shared by every controller: the build-time Defence's record (`sandbags`)
+    # carries on, so the assault undeploys the GIs dug in at home before it moves them.
+    bags = sandbags if sandbags is not None else Defence(db, None, enemy)
+
     def new_assault():
         if worker is None:
-            return Assault(db, bridge, enemy, exclude=guard)
-        return PlannedAssault(db, bridge, enemy, exclude=guard, worker=worker)
+            x = Assault(db, bridge, enemy, exclude=guard)
+        else:
+            x = PlannedAssault(db, bridge, enemy, exclude=guard, worker=worker)
+        x.share_sandbags(bags)
+        return x
     a = new_assault()
     defence = Defence(db, bridge, enemy)  # everyone defends until the attack starts
     home = Defence(db, bridge, enemy, only=guard)  # then the guard alone (and the reinforcements)
+    defence.share_sandbags(bags)
+    home.share_sandbags(bags)
     claimed = lambda: steward.claimed if steward else set()
     kept = lambda: reinforcer.units if reinforcer else set()
     hold_until = snap.frame + hold
@@ -623,7 +632,8 @@ def run_policy(args, cfg, db) -> None:
                 from ra2tools.adapt import Rebuilder
                 rebuilder = Rebuilder(db, bridge, targets, factory=db.basics(country).get("factory"),
                                       placer=spreader) if args.waves else None
-                attack_log = run_attack(args, db, gm, bridge, ex, end, hold, guard, steward, reinforcer, rebuilder)
+                attack_log = run_attack(args, db, gm, bridge, ex, end, hold, guard, steward, reinforcer, rebuilder,
+                                        sandbags=defence)
             elif args.defend:  # observation game: stay home until the timeout, the AI plays on
                 print(f"  {snap.frame:>6} 幀  蓋完，只守家（觀察局）")
                 steward.rebuild = True

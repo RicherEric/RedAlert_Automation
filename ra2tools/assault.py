@@ -636,7 +636,9 @@ class Assault:
         """GI sandbags (see DIG_REACH). Returns the addresses the controller leaves alone this tick:
         dug in, or with sandbags going up or down."""
         busy: set = set()
-        alive = {o.address for o in army}
+        # _dug/_undug/_reach_at may be shared with the other controllers (share_sandbags), so only
+        # the dead are dropped, not GIs another controller commands
+        alive = {o.address for o in snap.objects} | {o.address for o in army}
         for d in (self._dug, self._undug, self._reach_at, self._still):
             for k in [k for k in d if k not in alive]:
                 d.pop(k)
@@ -680,6 +682,12 @@ class Assault:
                     self._target.pop(u.address, None)
                     busy.add(u.address)
         return busy
+
+    def share_sandbags(self, other: "Assault") -> None:
+        """Use `other`'s record of which GIs are dug in. The sandbags belong to the GI, not to the
+        controller: a GI dug in at home while the army was built ignores the assault's MOVEs until
+        it is undeployed (amer_girush 1: 15 of 19 GIs stayed home), so the assault must know."""
+        self._dug, self._undug, self._reach_at = other._dug, other._undug, other._reach_at
 
     def _deploy(self, snap: Snapshot, unit: ObjectState, way: str, why: str) -> bool:
         try:

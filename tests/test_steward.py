@@ -765,6 +765,31 @@ def test_gis_dig_in_at_home_and_against_enemies(db):
     assert ("attack", 2, 50) in rec.calls                        # commanded again
 
 
+def test_assault_undeploys_gis_dug_in_while_building(db):
+    # Live 2026-12-21 (amer_girush 1): 15 of 19 GIs dug in at home during the build ignored the
+    # assault's MOVEs, so 5 tanks and 4 GIs attacked. The assault shares the build Defence's record.
+    from ra2tools.assault import DIG_IDLE, DIG_TIME, Assault, Defence
+    rec = Recorder()
+    d = Defence(db, rec, AI, yard_guard=0)
+    yard = obj(1, "GACNST", ME, 10, 10, 1000, "building")
+    gi = obj(2, "E1", ME, 12, 10, 125, "infantry")
+    base = obj(50, "NACNST", AI, 80, 80, 1000, "building")
+    d.tick(snap(100, [yard, gi]))
+    d.tick(snap(100 + DIG_IDLE, [yard, gi]))
+    assert ("deploy", 2) in rec.calls
+    rec.calls.clear()
+    a = Assault(db, rec, AI, gather_distance=0)
+    a.share_sandbags(d)
+    home = Defence(db, rec, AI, only=frozenset({"GACNST"}))
+    home.share_sandbags(d)
+    home.tick(snap(1000, [yard, gi, base]))                      # the guard does not forget it
+    a.tick(snap(1000, [yard, gi, base]))
+    assert rec.calls == [("deploy", 2)]                          # sandbags down first
+    rec.calls.clear()
+    a.tick(snap(1000 + DIG_TIME, [yard, gi, base]))
+    assert any(c[1] == 2 and c[0] in ("attack", "move") for c in rec.calls)
+
+
 def test_loader_puts_passengers_into_empty_ifvs(db):
     # 2026-12-19 (user): an IFV takes the weapon of who rides in it; the plan says "FV+E1".
     from ra2tools.gunner import Loader
