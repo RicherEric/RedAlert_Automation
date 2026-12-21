@@ -208,7 +208,7 @@ pres.addSection({ title: "問題" });
   text(s, "方案 x*", { x: 4.88, y: by + 0.06, w: 0.79, h: 0.24, fontSize: 11, bold: true, color: C.accent1, align: "center" });
   arrow(s, 4.95, by + bh / 2, 0.65, 0, { line: { color: C.accent1, width: 2.25, endArrowType: "triangle" }, objectName: "plan to battle" });
   source(s, "圖示為遊戲內單位圖示（合理使用）");
-  s.addNotes("（約 35 秒）先把問題寫成最佳化。變數是 13 種兵各蓋幾隻，和開局先多蓋什麼；目標是勝率高、贏得快、花費少、剩的兵多；限制是主力最多 40 隻。整個做法分兩部分。開打前是方案搜索：用模擬器評分，用 NSGA-II 搜尋，再用沒看過的對手驗證，得到最好的方案 x*。開打後是實際戰鬥：照 x* 蓋兵、集合、進攻。先講方案怎麼找。");
+  s.addNotes("（約 35 秒）要蓋什麼兵才打得贏？先把它寫成最佳化問題。變數是 13 種兵各蓋幾隻，和開局先多蓋什麼；目標是勝率高、贏得快、花費少、剩的兵多；限制是主力最多 40 隻。整個做法分兩部分。開打前是方案搜索：用模擬器評分，用 NSGA-II 搜尋，再用沒看過的對手驗證，得到最好的方案 x*。開打後是實際戰鬥：照 x* 蓋兵、集合、進攻。");
 }
 
 // ================================================================ 3. ① scoring: the simulator I wrote (~25 s)
@@ -232,7 +232,7 @@ pres.addSection({ title: "方法" });
   stat(s, 0.6, 3.1, 2.8, "25 分 → 2 秒", "算一場：實機 → 模擬器");
   stat(s, 3.7, 3.1, 2.7, "76 場取平均", "對各種對手都好（樣本平均近似）", C.text1);
   next(s, "→ 模擬器準不準？拿 110 場實機紀錄對答案");
-  s.addNotes("（約 25 秒）第一步，評分。勝率沒有公式，打完才知道，實機一場要 25 分鐘，所以我自己寫模擬器，一場只要 2 秒。它先算兵什麼時候蓋齊，再算走過去要多久，最後把仗打完。每個方案都打 76 場取平均，要的是對各種對手都好，不是剛好贏一場。");
+  s.addNotes("（約 25 秒）怎麼知道一個方案好不好？勝率沒有公式，打完才知道，實機一場要 25 分鐘，所以我自己寫模擬器，一場只要 2 秒。它先算兵什麼時候蓋齊，再算走過去要多久，最後把仗打完。每個方案都打 76 場取平均，要的是對各種對手都好。");
 }
 
 // ================================================================ 4. ① scoring: checking it against the live logs (~20 s)
@@ -286,7 +286,7 @@ pres.addSection({ title: "方法" });
   text(s, "60 個 → 再生 60 個 → 從前緣開始留 60 個", { x: 5.0, y: 3.55, w: 4.4, h: 0.35, fontSize: 14 });
   next(s, "→ 不用先決定哪個目標重要，跑完再挑");
   source(s, "Deb 等人 2002");
-  s.addNotes("（約 35 秒）第二步，搜尋。想贏就要多花錢，目標互相衝突。看左邊，A 比 B 便宜，勝率也不輸，就說 A 支配 B，B 被比下去。沒人比得下去的這一排，就是前緣。每一代 60 個方案再生 60 個，從前緣開始留，留滿 60 個。這樣不用先決定勝率和花費哪個重要，跑完再挑。");
+  s.addNotes("（約 35 秒）評分有了，方案那麼多，怎麼找？想贏就要多花錢，目標互相衝突。看左邊，A 比 B 便宜，勝率也不輸，就說 A 支配 B，B 被比下去。沒人比得下去的這一排，就是前緣。每一代 60 個方案再生 60 個，從前緣開始留，留滿 60 個。這樣不用先決定勝率和花費哪個重要，跑完再挑。");
 }
 
 // ================================================================ 6. ② search: my settings (~20 s)
@@ -306,7 +306,7 @@ pres.addSection({ title: "方法" });
   ].map((r, i) => i === 0 ? r : r.map((c, j) => ({ text: c, options: { bold: j === 0, color: j === 0 ? HEX.dk2 : HEX.dk1 } })));
   s.addTable(rows, { x: 5.4, y: 1.3, w: 4.0, colW: [1.25, 2.75], fontSize: 12, fontFace: "Microsoft JhengHei",
     border: { type: "solid", color: "E5E7EB", pt: 0.75 }, rowH: 0.62, valign: "middle", margin: 0.06, objectName: "parameters" });
-  s.addNotes("（約 20 秒）套到我的問題，最後挑平均贏一場最快的。輸一場要加 48,000 幀，所以常輸的會很慢，又快又穩的才會勝出。總共模擬大約 18.7 萬場，跑了 8 個小時。");
+  s.addNotes("（約 20 秒）前緣上有很多方案，挑哪一個？我挑平均贏一場最快的。輸一場要加 48,000 幀，所以常輸的會很慢，又快又穩的才會勝出。總共模擬大約 18.7 萬場，跑了 8 個小時。");
 }
 
 // ================================================================ 7. ② search: result (~20 s)
@@ -335,14 +335,22 @@ pres.addSection({ title: "結果" });
     title: `第 40 代：${FRONT.length} 個方案，越右下越好`, ...AXIS, objectName: "pareto front",
   });
   const g0 = GENS[0], gb = GENS.find((g) => Math.round(g.best_frames_per_win) === Math.round(PICK.mean_frame));
-  next(s, "→ 換成沒看過的對手，還行嗎？");
+  next(s, `→ 模擬勝率 ${pct(g0.its_win_rate)} → ${pct(gb.its_win_rate)}。換成沒看過的對手，還行嗎？`);
+  // 挑中的方案 x*：完整列出，照數量排
+  const NAME = { APOC: "天啟坦克", HTK: "防空履帶車", V3: "V3 火箭車", HTNK: "犀牛坦克", E2: "動員兵", FLAKT: "防空步兵", BORIS: "Boris", SHK: "特斯拉步兵",
+    HARV: "採礦車", SENGINEER: "工程師", NAINDP: "工業工廠" };
   const total = Object.values(PICK.army).reduce((a, b) => a + b, 0);
-  box(s, [
-    { text: `挑中的 x*（共 ${total} 隻）　`, options: { bold: true, color: C.accent1 } },
-    { text: `模擬勝率 ${pct(g0.its_win_rate)} → ${pct(gb.its_win_rate)}`, options: { bold: true, color: C.accent1, breakLine: true } },
-    { text: `天啟坦克 ${PICK.army.APOC}、防空履帶車 ${PICK.army.HTK}、V3 火箭車 ${PICK.army.V3}……`, options: { bold: true } },
-  ], 0.6, 3.85, 8.8, 0.78, { align: "left", fontSize: 14, margin: 0.1, fill: { color: C.background2 }, line: { color: C.accent1, width: 1 }, objectName: "picked plan" });
-  s.addNotes("（約 20 秒）結果，左邊，第 13 代就收斂，勝率從 68% 升到 88%。右邊藍點是挑中的，比紅點的舊方案更快、勝率更高。它以天啟坦克和防空履帶車為主。但這些對手都看過，所以要驗證。");
+  const sorted = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]);
+  const army = sorted(PICK.army), early = sorted(PICK.early), all = [...army, ...early];
+  const isArmy = (k) => k < army.length;
+  s.addTable([
+    [{ text: `挑中的 x*：主力共 ${total} 隻`, options: { colspan: army.length, bold: true, color: HEX.lt1, fill: { color: HEX.accent1 } } },
+      { text: "開局先多蓋", options: { colspan: early.length, bold: true, color: HEX.lt1, fill: { color: HEX.dk2 } } }],
+    all.map(([k]) => ({ text: NAME[k] || k, options: { fontSize: 10, color: HEX.dk2 } })),
+    all.map(([, n], k) => ({ text: String(n), options: { fontSize: 14, bold: true, color: isArmy(k) ? HEX.accent1 : HEX.dk2 } })),
+  ], { x: 0.6, y: 3.78, w: 8.8, colW: all.map(() => 8.8 / all.length), rowH: [0.27, 0.27, 0.33], fontSize: 11, fontFace: "Microsoft JhengHei",
+    border: { type: "solid", color: "E5E7EB", pt: 0.75 }, align: "center", valign: "middle", margin: 0.02, objectName: "picked plan" });
+  s.addNotes("（約 20 秒）結果找到什麼？左邊，第 13 代就收斂，勝率從 68% 升到 88%。右邊藍點是挑中的，比紅點的舊方案更快、勝率更高。下面是完整方案，以天啟坦克和防空履帶車為主。");
 }
 
 // ================================================================ 8. ③ validation on held-out games (~15 s)
@@ -365,7 +373,7 @@ pres.addSection({ title: "結果" });
   text(s, "換新對手都會變差（過度配適）", { x: 6.0, y: 3.1, w: 3.4, h: 0.35, fontSize: 13, color: C.text2 });
   text(s, "掉得少 = 比較穩", { x: 6.0, y: 3.55, w: 3.4, h: 0.4, fontSize: 17, bold: true, color: C.accent1 });
   next(s, "→ x* 決定了，怎麼照著打贏？");
-  s.addNotes("（約 15 秒）第三步，驗證。換成沒看過的 38 場，NSGA-II 找的掉到 74%，舊方案掉到 50%，所以演算法找的比較穩。方案 x* 就決定了。");
+  s.addNotes("（約 15 秒）換成沒看過的對手，還行嗎？拿另外 38 場來考，NSGA-II 找的掉到 74%，舊方案掉到 50%，所以演算法找的比較穩。方案 x* 就決定了。");
 }
 
 // ================================================================ 9. how the two algorithms fit together: NSGA-II writes the list, LightGBM builds it (~25 s)
@@ -398,17 +406,17 @@ pres.addSection({ title: "實戰" });
     if (i < 3) arrow(s, x + sw + 0.05, 3.395, sg - 0.1, 0);
   });
   next(s, "→ LightGBM 怎麼知道先蓋哪個？");
-  s.addNotes("（約 25 秒）方案有了，兩個演算法怎麼搭配？NSGA-II 在開打前跑一次，開出一張清單 x*：蓋什麼、各幾隻。LightGBM 在開打後照清單蓋：每次工廠空了，就看現在有什麼、還缺什麼，選下一個先蓋哪個，一場大約選 180 次，直到蓋齊。");
+  s.addNotes("（約 25 秒）清單有了，怎麼變成部隊？NSGA-II 在開打前跑一次，開出清單 x*：蓋什麼、各幾隻。LightGBM 在開打後照清單蓋：每次工廠空了，就看現在有什麼、還缺什麼，選下一個先蓋哪個，一場大約選 180 次，直到蓋齊。");
 }
 
-// ================================================================ 10. LightGBM: what it is and how it was trained (~40 s)
-// 數字：models/build/dagger.json 最後一輪（66,462 筆、驗證準確率 0.896、老師 404 ms、模型 0.67 ms）
+// ================================================================ 10. LightGBM: what it is and how it was trained (~30 s)
+// 數字：models/build/dagger.json 最後一輪（66,462 筆、模型 0.67 ms）
 {
-  const s = slide("實戰", "LightGBM：跟老師學先蓋哪個");
+  const s = slide("實戰", "LightGBM：在模擬器裡學會先蓋哪個");
   crumb(s, 1);
   const G = C.accent5;
   // 左：是什麼（一棵小樹的示意）
-  text(s, "是什麼：很多棵小決策樹", { x: 0.6, y: 1.2, w: 4.2, h: 0.32, fontSize: 15, bold: true, color: G });
+  text(s, "像一連串的是非題", { x: 0.6, y: 1.2, w: 4.2, h: 0.32, fontSize: 15, bold: true, color: G });
   const ask = (t, x, y) => box(s, t, x, y, 1.45, 0.42, { fontSize: 12.5, bold: true, line: { color: G, width: 1.25 }, objectName: `ask ${t}` });
   const leaf = (t, x, y) => box(s, t, x, y, 1.25, 0.42, { fontSize: 12.5, fill: { color: C.background2 }, line: { color: C.accent3, width: 0.75 }, objectName: `leaf ${t}` });
   const branch = (x1, y1, x2, y2, t) => {
@@ -420,20 +428,21 @@ pres.addSection({ title: "實戰" });
   leaf("先蓋電廠", 0.6, 2.5); ask("缺前置建築？", 2.4, 2.5);
   branch(3.125, 2.92, 2.225, 3.3, "是"); branch(3.125, 2.92, 4.025, 3.3, "否");
   leaf("先補前置", 1.6, 3.3); leaf("蓋清單的兵", 3.4, 3.3);
-  text(s, "（示意）後面的樹修正前面的錯，分數加起來", { x: 0.6, y: 3.84, w: 4.3, h: 0.26, fontSize: 11, color: C.text2 });
+  text(s, "（示意：其中一棵決策樹）", { x: 0.6, y: 3.84, w: 4.3, h: 0.26, fontSize: 11, color: C.text2 });
   // 右：怎麼學
-  text(s, "怎麼學：看老師示範", { x: 5.3, y: 1.2, w: 4.1, h: 0.32, fontSize: 15, bold: true, color: G });
-  box(s, two("老師：另一個基因演算法", "在模擬器裡示範 6.6 萬筆"), 5.3, 1.7, 4.1, 0.62, { fontSize: 13, objectName: "teacher" });
-  arrow(s, 7.35, 2.34, 0, 0.2);
-  box(s, two("LightGBM 學「局面 → 先蓋哪個」", "九成選得跟老師一樣"), 5.3, 2.56, 4.1, 0.62, { fontSize: 13, line: { color: G, width: 1.5 }, objectName: "student" });
-  stat(s, 5.3, 3.3, 4.1, "0.4 秒 → 0.7 毫秒", "選一次：老師 → LightGBM，實機才來得及", G);
+  text(s, "在模擬器裡學", { x: 5.3, y: 1.2, w: 4.1, h: 0.32, fontSize: 15, bold: true, color: G });
+  [["模擬器", "隨機出題，玩上千局", C.accent1], ["6.6 萬個例子", "這個局面 → 先蓋哪個", C.accent3], ["LightGBM", "不到 1 毫秒就選好", G]].forEach(([h, d, color], i) => {
+    const y = 1.7 + i * 0.88;
+    box(s, [{ text: h, options: { bold: true, fontSize: 15, breakLine: true } }, { text: d, options: { fontSize: 12, color: C.text2 } }], 5.3, y, 4.1, 0.62, { line: { color, width: 1.5 }, objectName: `learn ${i + 1}` });
+    if (i < 2) arrow(s, 7.35, y + 0.64, 0, 0.21);
+  });
   // 下：蓋齊之後＋成績
   const win = avg(LIVE_WINS.map((g) => g.victory));
   text(s, [
     { text: "蓋齊 → 集合 → 進攻　", options: { color: C.text1 } },
     { text: `${LIVE.length} 戰 ${LIVE_WINS.length} 勝，平均 ${mins(win)} 分鐘`, options: { color: G } },
   ], { x: 0.6, y: 4.5, w: 8.8, h: 0.42, fontSize: 17, bold: true });
-  s.addNotes("（約 40 秒）LightGBM 怎麼知道先蓋哪個？它是很多棵小決策樹，像是先問缺不缺電，再問缺不缺前置建築；一棵接一棵，後面的修正前面的錯，最後把分數加起來。老師是另一個基因演算法，在模擬器裡示範每個局面該蓋什麼，一共 6.6 萬筆。學完有九成選得跟老師一樣，而且老師要想 0.4 秒，它不到 1 毫秒，實機才來得及。蓋齊之後，就照規則集合、進攻，連打 10 場全贏。來看其中一場。");
+  s.addNotes("（約 30 秒）LightGBM 怎麼知道先蓋哪個？它就像一連串的是非題：缺電嗎？先蓋電廠。缺前置建築嗎？先補。這些判斷是學來的：在模擬器裡隨機出題、玩了上千局，把每次該先蓋什麼記下來，一共 6.6 萬個例子。場上沒時間慢慢搜尋，它不到 1 毫秒就選好。蓋齊之後集合、進攻，連打 10 場全贏。來看其中一場。");
 }
 
 // ================================================================ 11. video (~90 s)
