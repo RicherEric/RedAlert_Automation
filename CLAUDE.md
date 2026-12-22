@@ -18,7 +18,7 @@ Optimization Problem*（CCC 2019, IEEE），最後用紅色警戒 2 賣關子。
 | `thesis/update_script.py` | 從 pptx 的備忘稿重建講稿 md 的「使用方式」和「逐頁講稿」兩段 |
 | `thesis/images/`、`thesis/videos/` | 論文截圖（式子、表 1、表 3、圖 1、圖 2）、遊戲圖示、實機影片 |
 | `thesis/NotebookLM_逐字稿.txt` | NotebookLM 對這篇論文的講解，可參考它的講法 |
-| `thesis/build_final.js` → `thesis/最佳化方法_期末報告_M1527488.pptx` | 期末投影片（11 頁、約 6 分 50 秒，講稿在備忘稿）：數字讀 `results/soviet_vs_hard_robust_20261213_131002.json`、`results/v22_compare_20261213.json`、`logs/series_v23_20261214.tsv`；第 10 頁影片 `thesis/videos/dash_hard_v22_music_150.mp4`（`tools/make_side_by_side.py thesis/videos/raw_hard_v22_wide --fast-step 21 --step 7 --music thesis/videos/grinder.wav --color-names "紅（蘇聯）,藍（美國）"` 產生；配樂和內嵌它的 pptx 有著作權，不進 git） |
+| `thesis/build_final.js` → `thesis/最佳化方法_期末報告_M1527488.pptx` | 期末投影片（11 頁、約 6 分 25 秒，講稿在備忘稿）：數字讀 `results/soviet_vs_hard_robust_20261213_131002.json`、`results/v22_compare_20261213.json`、`logs/series_v23_20261214.tsv`；第 10 頁影片 `thesis/videos/dash_hard_v24_music_150.mp4`（`tools/make_side_by_side.py thesis/videos/raw_hard_v24_wide --fast-step 21 --step 7 --music thesis/videos/grinder.wav --color-names "紅（蘇聯）,藍（美國）"` 產生；配樂和內嵌它的 pptx 有著作權，不進 git） |
 | `thesis/期末報告講稿_5分鐘.md` | 期末講稿：主線、數字一覽、時間表、逐頁講稿、可能被問的問題、名詞小抄；原文在 `build_final.js` 的 `addNotes`，改了要同步；線上版（Claude Docs）https://claude.ai/artifact/UwJD2CNrEmkNZoargLXbVG 也要同步 |
 
 論文 PDF 因授權不在 git 裡（學校從 IEEE Xplore 下載），要自己放到 `thesis/`。

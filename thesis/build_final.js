@@ -448,7 +448,7 @@ pres.addSection({ title: "實戰" });
     { text: "蓋齊 → 集合 → 進攻　", options: { color: C.text1 } },
     { text: `${LIVE.length} 戰 ${LIVE_WINS.length} 勝，平均 ${mins(win)} 分鐘`, options: { color: G } },
   ], { x: 0.6, y: 4.5, w: 8.8, h: 0.42, fontSize: 17, bold: true });
-  s.addNotes("（約 30 秒）LightGBM 怎麼知道先蓋哪個？它就像一連串的是非題：缺電嗎？先蓋電廠。缺前置建築嗎？先補。這些判斷是學來的：在模擬器裡隨機出題、玩了上千局，把每次該先蓋什麼記下來，一共 6.6 萬個例子。場上沒時間慢慢搜尋，它不到 1 毫秒就選好。蓋齊之後集合、進攻，連打 10 場全贏。來看其中一場。");
+  s.addNotes("（約 30 秒）LightGBM 怎麼知道先蓋哪個？它就像一連串的是非題：缺電嗎？先蓋電廠。缺前置建築嗎？先補。這些判斷是學來的：在模擬器裡隨機出題、玩了上千局，把每次該先蓋什麼記下來，一共 6.6 萬個例子。場上沒時間慢慢搜尋，它不到 1 毫秒就選好。蓋齊之後集合、進攻，連打 10 場全贏。來看一場實機錄影。");
 }
 
 // ================================================================ 10. video (~90 s)
@@ -456,17 +456,18 @@ pres.addSection({ title: "實戰" });
 {
   const s = slide("結果", "實機影片：蓋兵 → 集合 → 進攻");
   crumb(s, 1);
-  text(s, "左上：遊戲畫面　右上：同一時間的全地圖（紅：我的 AI（蘇聯），藍：電腦（美國））　下：雙方兵力", { x: 0.6, y: 1.13, w: 8.8, h: 0.26, fontSize: 10.5, color: C.text2, align: "center" });
-  const video = V + "dash_hard_v22_music_150.mp4", cover = V + "dash_hard_v22_music_150_cover.png";
-  const vh = 3.4, vw = vh * 16 / 9;
+  text(s, "左上：遊戲畫面　右上：同一時間的全地圖（紅：我的 AI（蘇聯），藍：電腦（美國））　下：雙方兵力", { x: 0.6, y: 1.08, w: 8.8, h: 0.24, fontSize: 10.5, color: C.text2, align: "center" });
+  text(s, "部隊數＝場上所有的兵：方案 40 隻 ＋ 開局送的 7 隻，所以最多 47 隻", { x: 0.6, y: 1.32, w: 8.8, h: 0.24, fontSize: 10.5, bold: true, color: C.accent1, align: "center" });
+  const video = V + "dash_hard_v24_music_150.mp4", cover = V + "dash_hard_v24_music_150_cover.png";
+  const vh = 3.25, vw = vh * 16 / 9;
   if (fs.existsSync(video)) {
     s.addMedia({ type: "video", path: video, cover: fs.existsSync(cover) ? "data:image/png;base64," + fs.readFileSync(cover).toString("base64") : undefined,
-      x: (10 - vw) / 2, y: 1.45, w: vw, h: vh, objectName: "live video" });
+      x: (10 - vw) / 2, y: 1.6, w: vw, h: vh, objectName: "live video" });
   } else {
-    text(s, "（影片 thesis/videos/dash_hard_v22_music_150.mp4 還沒產生）", { x: 1.4, y: 2.8, w: 7.2, h: 0.5, align: "center", color: C.accent3 });
+    text(s, "（影片 thesis/videos/dash_hard_v24_music_150.mp4 還沒產生）", { x: 1.4, y: 2.8, w: 7.2, h: 0.5, align: "center", color: C.accent3 });
   }
   text(s, "配樂：Frank Klepacki\n〈Grinder〉紅警 2 原聲帶", { x: 0.4, y: 5.05, w: 1.55, h: 0.4, fontSize: 8, color: C.accent3 });
-  s.addNotes("（約 145 秒，影片有配樂、自己會播，不用一直講）左上是遊戲畫面，右上是同一時間的全地圖，紅色是我的 AI（蘇聯）、藍色是電腦（美國），下面是雙方兵力。可以對照剛才的三步：前面是蓋兵，也派工程師去佔油井；兵到齊了就一起出門，先在電腦基地外面集合；最後衝進去。可以看下面電腦的建築數字一路往下掉，最後電腦被打敗。");
+  s.addNotes("（約 120 秒，影片有配樂、自己會播，不用一直講）左上是遊戲畫面，右上是同一時間的全地圖，紅色是我的 AI（蘇聯）、藍色是電腦（美國），下面是雙方兵力。部隊數最多到 47，比 40 多，因為它算的是場上所有的兵：方案的 40 隻，加上開局送的 7 隻。可以對照剛才的三步：前面是蓋兵，也派工程師去佔油井；兵到齊了就一起出門，先在電腦基地外面集合；最後衝進去。可以看下面電腦的建築數字一路往下掉，最後電腦被打敗。");
 }
 
 // ================================================================ 11. wrap-up (~15 s)
