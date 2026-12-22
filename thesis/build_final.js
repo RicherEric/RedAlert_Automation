@@ -301,12 +301,13 @@ pres.addSection({ title: "方法" });
   const rows = [
     [hdr("參數"), hdr("設定")],
     ["族群／代數", `${SET.pop_size} 個，跑 ${SET.generations} 代`],
+    ["第 0 代", "舊搜尋的前 15 名 ＋ 45 個隨機"],
     ["總共算了", `${fmt(TOTAL_PLANS)} 個 × ${RUN.games.length} 場 ≈ ${Math.round(TOTAL_PLANS * RUN.games.length / 1e3) / 10} 萬場`],
     ["花多久", "12 核心約 8 小時"],
   ].map((r, i) => i === 0 ? r : r.map((c, j) => ({ text: c, options: { bold: j === 0, color: j === 0 ? HEX.dk2 : HEX.dk1 } })));
   s.addTable(rows, { x: 5.4, y: 1.3, w: 4.0, colW: [1.25, 2.75], fontSize: 12, fontFace: "Microsoft JhengHei",
-    border: { type: "solid", color: "E5E7EB", pt: 0.75 }, rowH: 0.62, valign: "middle", margin: 0.06, objectName: "parameters" });
-  s.addNotes("（約 20 秒）前緣上有很多方案，挑哪一個？我挑平均贏一場最快的。輸一場要加 48,000 幀，所以常輸的會很慢，又快又穩的才會勝出。總共模擬大約 18.7 萬場，跑了 8 個小時。");
+    border: { type: "solid", color: "E5E7EB", pt: 0.75 }, rowH: 0.56, valign: "middle", margin: 0.06, objectName: "parameters" });
+  s.addNotes("（約 25 秒）前緣上有很多方案，挑哪一個？我挑平均贏一場最快的。輸一場要加 48,000 幀，所以常輸的會很慢，又快又穩的才會勝出。第 0 代有 15 個是以前搜尋結果的前 15 名，其他隨機。總共模擬大約 18.7 萬場，跑了 8 個小時。");
 }
 
 // ================================================================ 7. ② search: result (~20 s)
