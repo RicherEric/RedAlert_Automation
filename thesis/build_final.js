@@ -214,7 +214,7 @@ pres.addSection({ title: "問題" });
 // ================================================================ 3. ① scoring: the simulator I wrote (~25 s)
 pres.addSection({ title: "方法" });
 {
-  const s = slide("方法", "① 評分：自己用 Python 寫的模擬器");
+  const s = slide("方法", "① 評分：自製 Python 模擬器");
   crumb(s, 0);
   const steps = [
     ["經濟模擬", "兵什麼時候蓋齊？", C.accent1],
