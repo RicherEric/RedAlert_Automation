@@ -35,6 +35,8 @@ BACKUP_SUFFIX = ".autostart-backup"
 # AI player types by difficulty, all verified against HouseClass::AIDifficulty (memory) on
 # 2026-11-01; the difficulty is still checked and reported after every start.
 AI_TYPES = {"easy": 6, "medium": 5, "hard": 4}
+# Skirmish menu colours, in menu order ([MultiPlayer] Color and the last field of SlotNN; -2 = random).
+COLORS = {"gold": 0, "red": 1, "blue": 2, "green": 3, "orange": 4, "teal": 5, "purple": 6, "pink": 7}
 PROFILE = {
     "Intro": {"Play": "no"},
     # Video.Windowed: the spawner takes windowed mode from here, not from -WIN; without it the
@@ -231,8 +233,9 @@ def start(args) -> None:
         shutil.copy2(ini, backup)
         print(f"已備份你的設定到 {backup.name}")
     w, _, h = args.resolution.partition("x")
-    profile = {**PROFILE, "MultiPlayer": {"Side": args.side},
-               "Skirmish": {**PROFILE["Skirmish"], "Slot01": f"{AI_TYPES[args.ai]},{COUNTRIES[args.ai_country]},-2"},
+    ai_color = COLORS[args.ai_color] if args.ai_color else -2
+    profile = {**PROFILE, "MultiPlayer": {"Side": args.side, **({"Color": str(COLORS[args.color])} if args.color else {})},
+               "Skirmish": {**PROFILE["Skirmish"], "Slot01": f"{AI_TYPES[args.ai]},{COUNTRIES[args.ai_country]},{ai_color}"},
                "Video": {**PROFILE["Video"], "ScreenWidth": w, "ScreenHeight": h}}
     apply_profile(ini, profile)
     if not args.menu and spawner_built():
@@ -308,6 +311,8 @@ def main() -> None:
     ap.add_argument("--side", choices=list(COUNTRIES), default="Russians", help="我方國家")
     ap.add_argument("--ai-country", choices=list(COUNTRIES), default="Americans", help="電腦的國家")
     ap.add_argument("--menu", action="store_true", help="點選單進入（不用 spawner）")
+    ap.add_argument("--color", choices=list(COLORS), help="我方顏色（預設沿用你 RA2MD.INI 的設定）")
+    ap.add_argument("--ai-color", choices=list(COLORS), help="電腦的顏色（預設隨機）")
     ap.add_argument("--resolution", default="800x600",
                     help="遊戲解析度 WxH（錄影用大一點看得到更多戰場；選單畫面仍是置中的 800x600）")
     ap.add_argument("--stop-at", choices=[s for s, _, _ in STEPS], help="停在這個選單畫面（不點擊）")

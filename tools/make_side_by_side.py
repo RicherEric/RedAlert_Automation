@@ -51,6 +51,8 @@ def main() -> None:
     ap.add_argument("--title", default="NSGA-II 方案 vs 困難 AI")
     ap.add_argument("--us", default="我方", help="label for our side")
     ap.add_argument("--them", default="AI", help="label for the opponent")
+    ap.add_argument("--colors", help="our colour,their colour on the map and chart (battle_movie default: red, blue)")
+    ap.add_argument("--color-names", help="names of those colours for the legend, e.g. 藍綠,綠")
     ap.add_argument("--music", help="audio file laid under the clip, faded in and out to its length")
     ap.add_argument("--volume", type=float, default=0.8)
     args = ap.parse_args()
@@ -77,7 +79,8 @@ def main() -> None:
     top = tmp / "top.mp4"
     subprocess.run([PY, "battle_movie.py", str(raw.with_suffix(".jsonl")), "--from", str(start), "--to", str(end),
                     "--step", str(args.step), "--fps", str(args.fps), "--execute", str(ex_path),
-                    "--title", args.title, "--us", args.us, "--them", args.them, "--layout", args.layout, "--fast-until", str(fast_until),
+                    "--title", args.title, "--us", args.us, "--them", args.them, "--layout", args.layout,
+                    *(["--colors", args.colors] if args.colors else []), *(["--color-names", args.color_names] if args.color_names else []), "--fast-until", str(fast_until),
                     "--fast-step", str(args.fast_step), "--frames-out", str(tmp / "frames.json"),
                     "-o", str(top)], cwd=ROOT, check=True)
     drawn = json.loads((tmp / "frames.json").read_text(encoding="utf-8"))

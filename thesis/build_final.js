@@ -41,7 +41,6 @@ const FRONT = RUN.front;
 const TOTAL_PLANS = SET.pop_size * RUN.generations.length;  // generation 0 plus 60 children in each of 40 generations
 const PICK = FRONT[RUN.chosen];
 const cmp = (plan, split) => CMP.find((r) => r.plan === plan && r.split === split);
-const BASE_TRAIN = cmp("live_APOC10", "train");
 const LIVE = fs.readFileSync(path.join(ROOT, "logs/series_v23_20261214.tsv"), "utf8").trim().split(/\r?\n/).slice(1)
   .map((l) => l.split("\t")).map((c) => ({ game: +c[0], result: c[2], victory: +c[3], depart: +c[5], spent: +c[6] }));
 const LIVE_WINS = LIVE.filter((g) => g.result === "贏");
@@ -329,14 +328,12 @@ pres.addSection({ title: "結果" });
     title: "每一代最好的 T(x)（千幀）", ...AXIS, objectName: "convergence frames",
   });
   const pts = FRONT.map((p, i) => ({ x: Math.round(p.win_rate * 100), y: +(Math.min(p.mean_frame, 160000) / 1000).toFixed(1), pick: i === RUN.chosen }));
-  const base = { x: Math.round(BASE_TRAIN.win_rate * 100), y: +(BASE_TRAIN.per_win / 1000).toFixed(1) };
   s.addChart(pres.charts.SCATTER, [
-    { name: "X", values: [...pts.map((p) => p.x), base.x] },
-    { name: "前緣", values: [...pts.map((p) => (p.pick ? null : p.y)), null] },
-    { name: "挑中的", values: [...pts.map((p) => (p.pick ? p.y : null)), null] },
-    { name: "舊方案", values: [...pts.map(() => null), base.y] },
+    { name: "X", values: pts.map((p) => p.x) },
+    { name: "前緣", values: pts.map((p) => (p.pick ? null : p.y)) },
+    { name: "挑中的 x*", values: pts.map((p) => (p.pick ? p.y : null)) },
   ], {
-    x: 5.0, y: 1.15, w: 4.5, h: 2.6, chartColors: [HEX.accent3, HEX.accent1, HEX.accent2], lineSize: 0,
+    x: 5.0, y: 1.15, w: 4.5, h: 2.6, chartColors: [HEX.accent3, HEX.accent1], lineSize: 0,
     lineDataSymbol: "circle", lineDataSymbolSize: 7, showLegend: true, legendPos: "b",
     valAxisMinVal: 0, valAxisMaxVal: 160, catAxisMinVal: 0, catAxisMaxVal: 100,
     showValAxisTitle: true, valAxisTitle: "贏一場（千幀）", showCatAxisTitle: true, catAxisTitle: "勝率（%）",
@@ -358,30 +355,31 @@ pres.addSection({ title: "結果" });
     all.map(([, n], k) => ({ text: String(n), options: { fontSize: 14, bold: true, color: isArmy(k) ? HEX.accent1 : HEX.dk2 } })),
   ], { x: 0.6, y: 3.78, w: 8.8, colW: all.map(() => 8.8 / all.length), rowH: [0.27, 0.27, 0.33], fontSize: 11, fontFace: "Microsoft JhengHei",
     border: { type: "solid", color: "E5E7EB", pt: 0.75 }, align: "center", valign: "middle", margin: 0.02, objectName: "picked plan" });
-  s.addNotes("（約 25 秒）結果找到什麼？左邊，第 13 代就收斂，勝率從 68% 升到 88%。右邊每個點是一個方案，越往右越常贏、越往下贏得越快；左上那些雖然常輸，但很便宜，所以也留在前緣上。藍點是挑中的，比紅點的舊方案更快、勝率更高。下面是完整方案，以天啟坦克和防空履帶車為主。");
+  s.addNotes("（約 25 秒）結果找到什麼？左邊，第 13 代就收斂，勝率從 68% 升到 88%。右邊每個點是一個方案，越往右越常贏、越往下贏得越快；左上那些雖然常輸，但很便宜，所以也留在前緣上。藍點是挑中的，在最右下。下面是完整方案，以天啟坦克和防空履帶車為主。");
 }
 
 // ================================================================ 7. ③ validation on held-out games (~15 s)
 {
   const s = slide("結果", "③ 驗證：換成沒看過的對手");
   crumb(s, 0);
-  const plans = [["v22_pick", "NSGA-II 找的"], ["live_APOC10", "舊方案"]];
-  const rate = (k, split) => Math.round(cmp(k, split).win_rate * 100);
+  const rate = (split) => Math.round(cmp("v22_pick", split).win_rate * 100);
+  const nTrain = cmp("v22_pick", "train").games, nHeld = cmp("v22_pick", "held").games;
   s.addChart(pres.charts.BAR, [
-    { name: `找方案時用的 ${cmp("v22_pick", "train").games} 場`, labels: plans.map((p) => p[1]), values: plans.map(([k]) => rate(k, "train")) },
-    { name: `沒看過的 ${cmp("v22_pick", "held").games} 場`, labels: plans.map((p) => p[1]), values: plans.map(([k]) => rate(k, "held")) },
+    { name: "x* 的模擬勝率", labels: [`看過的 ${nTrain} 場（搜尋時用）`, `沒看過的 ${nHeld} 場`], values: [rate("train"), rate("held")] },
   ], {
-    x: 0.5, y: 1.2, w: 5.1, h: 3.5, barDir: "col", barGrouping: "clustered", chartColors: [HEX.accent3, HEX.accent1],
+    x: 0.5, y: 1.2, w: 5.1, h: 3.5, barDir: "col", chartColors: [HEX.accent1], barGapWidthPct: 80,
     showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: '0"%"', valAxisMinVal: 0, valAxisMaxVal: 100,
-    valAxisLabelFormatCode: '0"%"', showLegend: true, legendPos: "b", title: "模擬勝率", ...AXIS, objectName: "validation chart",
+    valAxisLabelFormatCode: '0"%"', showLegend: false, title: "x* 的模擬勝率", ...AXIS, objectName: "validation chart",
   });
-  const drop = (k) => `−${rate(k, "train") - rate(k, "held")}`;
-  stat(s, 6.0, 1.5, 1.7, drop("v22_pick"), "百分點\nNSGA-II 找的", C.accent1);
-  stat(s, 7.8, 1.5, 1.6, drop("live_APOC10"), "百分點\n舊方案", C.accent3);
-  text(s, "換新對手都會變差（過度配適）", { x: 6.0, y: 3.1, w: 3.4, h: 0.35, fontSize: 13, color: C.text2 });
-  text(s, "掉得少 = 比較穩", { x: 6.0, y: 3.55, w: 3.4, h: 0.4, fontSize: 17, bold: true, color: C.accent1 });
+  text(s, `x* 的模擬勝率：看過的 ${nTrain} 場 → 沒看過的 ${nHeld} 場`, { x: 5.85, y: 1.45, w: 3.6, h: 0.3, fontSize: 12, bold: true, color: C.text2 });
+  text(s, [
+    { text: `${rate("train")}% → ${rate("held")}%`, options: { fontSize: 32, bold: true, color: C.accent1 } },
+    { text: `　掉 ${rate("train") - rate("held")} 點`, options: { fontSize: 14, color: C.text2 } },
+  ], { x: 5.85, y: 1.85, w: 3.6, h: 0.7, valign: "middle" });
+  text(s, "換新對手難免變差（過度配適）", { x: 5.85, y: 2.95, w: 3.6, h: 0.3, fontSize: 13, color: C.text2 });
+  text(s, "但還有七成多 → x* 定案", { x: 5.85, y: 3.35, w: 3.6, h: 0.4, fontSize: 18, bold: true, color: C.accent1 });
   next(s, "→ x* 決定了，怎麼照著打贏？");
-  s.addNotes("（約 15 秒）換成沒看過的對手，還行嗎？拿另外 38 場來考，NSGA-II 找的掉到 74%，舊方案掉到 50%，所以演算法找的比較穩。方案 x* 就決定了。");
+  s.addNotes("（約 20 秒）換成沒看過的對手，還行嗎？拿另外 38 場搜尋時沒用過的錄影來考，勝率從 88% 掉到 74%。換新對手難免變差，但還有七成多，方案 x* 就決定了。");
 }
 
 // ================================================================ 8. how the two algorithms fit together: NSGA-II writes the list, LightGBM builds it (~25 s)
@@ -458,17 +456,17 @@ pres.addSection({ title: "實戰" });
 {
   const s = slide("結果", "實機影片：蓋兵 → 集合 → 進攻");
   crumb(s, 1);
-  text(s, "左上：遊戲畫面　右上：同一時間的全地圖（紅：我的 AI，藍：電腦）　下：雙方兵力", { x: 0.6, y: 1.13, w: 8.8, h: 0.26, fontSize: 10.5, color: C.text2, align: "center" });
-  const video = V + "dash_hard_v22_music.mp4", cover = V + "dash_hard_v22_music_cover.png";
+  text(s, "左上：遊戲畫面　右上：同一時間的全地圖（紅：我的 AI（蘇聯），藍：電腦（美國））　下：雙方兵力", { x: 0.6, y: 1.13, w: 8.8, h: 0.26, fontSize: 10.5, color: C.text2, align: "center" });
+  const video = V + "dash_hard_v22_music_150.mp4", cover = V + "dash_hard_v22_music_150_cover.png";
   const vh = 3.4, vw = vh * 16 / 9;
   if (fs.existsSync(video)) {
     s.addMedia({ type: "video", path: video, cover: fs.existsSync(cover) ? "data:image/png;base64," + fs.readFileSync(cover).toString("base64") : undefined,
       x: (10 - vw) / 2, y: 1.45, w: vw, h: vh, objectName: "live video" });
   } else {
-    text(s, "（影片 thesis/videos/dash_hard_v22_music.mp4 還沒產生）", { x: 1.4, y: 2.8, w: 7.2, h: 0.5, align: "center", color: C.accent3 });
+    text(s, "（影片 thesis/videos/dash_hard_v22_music_150.mp4 還沒產生）", { x: 1.4, y: 2.8, w: 7.2, h: 0.5, align: "center", color: C.accent3 });
   }
   text(s, "配樂：Frank Klepacki\n〈Grinder〉紅警 2 原聲帶", { x: 0.4, y: 5.05, w: 1.55, h: 0.4, fontSize: 8, color: C.accent3 });
-  s.addNotes("（約 90 秒，影片有配樂、自己會播，不用一直講）左上是遊戲畫面，右上是同一時間的全地圖，紅色是我的 AI、藍色是電腦，下面是雙方兵力。可以對照剛才的三步：前面是蓋兵，也派工程師去佔油井；兵到齊了就一起出門，先在電腦基地外面集合；最後衝進去。可以看下面電腦的建築數字一路往下掉，最後電腦被打敗。");
+  s.addNotes("（約 145 秒，影片有配樂、自己會播，不用一直講）左上是遊戲畫面，右上是同一時間的全地圖，紅色是我的 AI（蘇聯）、藍色是電腦（美國），下面是雙方兵力。可以對照剛才的三步：前面是蓋兵，也派工程師去佔油井；兵到齊了就一起出門，先在電腦基地外面集合；最後衝進去。可以看下面電腦的建築數字一路往下掉，最後電腦被打敗。");
 }
 
 // ================================================================ 11. wrap-up (~15 s)
@@ -476,7 +474,7 @@ pres.addSection({ title: "總結" });
 {
   const s = slide("總結", "總結：先找出方案，再照方案打贏");
   const rows = [
-    ["一、方案搜索", "NSGA-II 找出清單：蓋什麼、各幾隻", `沒看過的對局，模擬勝率 ${pct(cmp("v22_pick", "held").win_rate)}（舊方案 ${pct(cmp("live_APOC10", "held").win_rate)}）`, C.accent1],
+    ["一、方案搜索", "NSGA-II 找出清單：蓋什麼、各幾隻", `沒看過的對局，模擬勝率 ${pct(cmp("v22_pick", "held").win_rate)}`, C.accent1],
     ["二、實際戰鬥", "LightGBM 照清單蓋兵，再集合、進攻", `實機 ${LIVE.length} 戰 ${LIVE_WINS.length} 勝`, C.accent5],
   ];
   rows.forEach(([tag, q, r, color], i) => {

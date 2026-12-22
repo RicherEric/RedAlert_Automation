@@ -35,6 +35,8 @@ def main() -> None:
     ap.add_argument("--early", nargs="*", default=[])
     ap.add_argument("--tactics", default=None, help="execute.py --tactics (hard: order, as in live_series)")
     ap.add_argument("--scenario", default=None, help="hard: scenarios/soviet_vs_hard_quantile.toml, as in live_series")
+    ap.add_argument("--color", help="autostart.py --color，我方顏色，例如 red")
+    ap.add_argument("--ai-color", help="autostart.py --ai-color，電腦的顏色，例如 blue")
     ap.add_argument("--resolution", default="800x600", help="autostart.py --resolution，例如 1600x900")
     ap.add_argument("--idle", type=float, default=120, help="使用者閒置幾秒才開局（開局會動到滑鼠）")
     ap.add_argument("--out", required=True)
@@ -50,7 +52,8 @@ def main() -> None:
     while idle_seconds() < args.idle:
         time.sleep(5)
 
-    start = subprocess.Popen([PY, "autostart.py", "start", "--menu", "--ai", args.ai, "--resolution", args.resolution], cwd=ROOT)
+    start = subprocess.Popen([PY, "autostart.py", "start", "--menu", "--ai", args.ai, "--resolution", args.resolution,
+                              *(["--color", args.color] if args.color else []), *(["--ai-color", args.ai_color] if args.ai_color else [])], cwd=ROOT)
     if start.wait() != 0:
         subprocess.run([PY, "autostart.py", "stop"], cwd=ROOT)
         sys.exit("開局失敗")

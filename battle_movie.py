@@ -47,6 +47,7 @@ def load(path: Path, start: int, end: int) -> list[dict]:
 
 
 def main() -> None:
+    global OURS, THEIRS  # --colors replaces the defaults
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("log")
@@ -58,6 +59,8 @@ def main() -> None:
     ap.add_argument("--title", default="")
     ap.add_argument("--us", default="我方", help="label for our side")
     ap.add_argument("--them", default="AI", help="label for the opponent")
+    ap.add_argument("--colors", default=f"{OURS},{THEIRS}", help="our colour,their colour (e.g. the in-game house colours)")
+    ap.add_argument("--color-names", default="紅,藍", help="names of those colours for the legend")
     ap.add_argument("--max-half", type=float, default=22.0, help="camera: at most this many cells from centre to top")
     ap.add_argument("--layout", choices=("wide", "dash"), default="wide",
                     help="dash: 1920x1080 with the top-left 1280x720 left for game footage")
@@ -66,6 +69,8 @@ def main() -> None:
     ap.add_argument("--frames-out", help="write the list of game frames drawn (JSON)")
     ap.add_argument("-o", "--out", default="battle.mp4")
     args = ap.parse_args()
+    OURS, THEIRS = args.colors.split(",")
+    us_name, them_name = args.color_names.split(",")
 
     db = load_db()
     recs = load(Path(args.log), args.start, args.end)
@@ -91,7 +96,9 @@ def main() -> None:
         t = db.technos.get(o["type_id"])
         if o["kind"] == "building":
             return "building"
-        if t is None or not t.combat_weapons or t.harvester:
+        # TechLevel -1: not buildable, i.e. V3/Dreadnought missiles and planes called in (Boris's
+        # MiGs, paradrop planes); counted as units they pushed our army past its 40 (2026-12-22)
+        if t is None or not t.combat_weapons or t.harvester or t.techlevel < 0:
             return "other"
         return "unit"
 
@@ -227,7 +234,7 @@ def main() -> None:
             side.text(0.06, 0.52, f"陣亡　{args.us} {lost[me]}　{args.them} {lost[ai]}", color=MUTED, fontsize=12, va="top")
             if past:
                 side.text(0.06, 0.45, "▶ " + past[-1], color="#fca311", fontsize=14, weight="bold", va="top")
-            side.text(0.06, 0.39, f"部隊數量（紅：{args.us}　藍：{args.them}）　×：陣亡", color=MUTED, fontsize=10, va="top")
+            side.text(0.06, 0.39, f"部隊數量（{us_name}：{args.us}　{them_name}：{args.them}）　×：陣亡", color=MUTED, fontsize=10, va="top")
 
         chart.clear(); chart.set_facecolor(PANEL)
         hf = [h[0] / FPS / 60 for h in history]
@@ -240,7 +247,7 @@ def main() -> None:
             sp.set_color("#2b3a55")
         chart.set_xlabel("分鐘", color=MUTED, fontsize=9)
         if dash:
-            chart.set_title(f"部隊數量（紅：{args.us}　藍：{args.them}）　地圖：方塊＝建築　×＝陣亡", color=MUTED, fontsize=12, loc="left")
+            chart.set_title(f"部隊數量（{us_name}：{args.us}　{them_name}：{args.them}）　地圖：方塊＝建築　×＝陣亡", color=MUTED, fontsize=12, loc="left")
 
     writer = FFMpegWriter(fps=args.fps, bitrate=4000, codec="libx264", extra_args=["-pix_fmt", "yuv420p"])
     with writer.saving(fig, args.out, dpi=100):
